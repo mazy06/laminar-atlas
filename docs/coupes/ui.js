@@ -2399,7 +2399,8 @@ function amasCard(g,i){
  const ouvrable=!amasArn||amasArn.has(i);
  const un=g.fovs.length===1;
  const titre=slide+' '+g.slide+' &middot; '+(un?field:L('Champs','Fields'))+' '+g.fovs.join('/');
- const u='../champ.html'+url('',{coupe:'c:'+i});
+ const entree=g.fields[0].k;
+ const u='./'+url(entree);
  const vue=amasRendu.has(i)
   ? `<span class="amasVue"><img src="./amas/${i}.webp" alt="" loading="lazy" decoding="async"></span>`
   : `<span class="amasVue" data-fields="${g.fields.map(f=>f.k).join(',')}"></span>`;
