@@ -7,6 +7,17 @@ const N=(n,d=0)=>Number(n).toLocaleString(L('fr-FR','en-GB'),{maximumFractionDig
 // restent listés mais éteints, plutôt que de mener à un écran vide.
 let ouvrables=null;
 const champOuvrable=k=>!ouvrables||ouvrables.has(k);
+// Le selecteur du visualiseur offre ce que la galerie offre : les fenetres
+// Xenium et les amas CosMx. Un amas sans transcrits y figure, eteint.
+function optionsAmas(g,sel){
+ return `<optgroup label="CosMx">`+g.map((a,i)=>{
+  const ouvrable=!amasArn||amasArn.has(i),un=a.fovs.length===1;
+  const t=slide+' '+a.slide+' \u00b7 '+(un?field:L('Champs','Fields'))+' '+a.fovs.join('/');
+  return `<option value="c:${i}" ${sel==='c:'+i?'selected':''} ${ouvrable?'':'disabled'}>${t}${ouvrable?'':L(' \u00b7 \u00e0 venir',' \u00b7 pending')}</option>`
+ }).join('')+`</optgroup>`
+}
+// Une valeur de selecteur mene soit a une fenetre Xenium, soit a un amas.
+const allerVers=v=>location.assign(windows2D[v]?sectionUrl(v,forecasts.params(false)):'./'+url('',{coupe:v}));
 const optionsChamp=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${String(v)===k?'selected':''} ${champOuvrable(k)?'':'disabled'}>${t}${champOuvrable(k)?'':L(' · à venir',' · pending')}</option>`).join('');
 const palette=['#8994a8','#d36a52','#508ed7','#e7b345'],names=[L('Autres','Other'),'PanCK '+L('élevé','high'),L('Immunitaire','Immune'),L('Fibroblastique','Fibroblast-like')],statusNames={encoded:L('Encodé','Encoded'),pending:L('Retenu en attente','Selected, pending'),other:L('Non retenu','Not selected')},marks={encoded:'✓',pending:'◷',other:'○'};
 const dot=c=>`<i class="dot" style="background:${c}"></i>`,slide=L('Lame','Slide'),field=L('Champ','Field'),title=L('Jeu de données · coupes','Dataset · sections'),gallery=$('gallery'),stage=$('stage'),nav=$('nav');
@@ -1297,9 +1308,8 @@ async function openSection(k){
  const o=windows2D[k],keys=Object.keys(windows2D),i=keys.indexOf(k),ref=k==='10x'?L('Annotations','Annotations'):L('Profil estimé','Estimated profile');
  document.body.classList.add('view','xview');gallery.hidden=true;stage.hidden=false;
  document.title=xeniumTitle(k)+' · Xenium · Succinylation Atlas';
- viewerNav(k,sectionOptions(k)+`<optgroup label="CosMx">${optionsChamp(Object.fromEntries(rows.map(r=>[r.key,r.key+' · '+N(r.cells)])))}</optgroup>`,
-  '');
- $('choose').onchange=e=>location.assign(windows2D[e.target.value]?sectionUrl(e.target.value,forecasts.params(false)):'./'+url(e.target.value,forecasts.on()?{...forecasts.params(false),pred:'ACTA2'}:{}));
+ viewerNav(k,sectionOptions(k)+optionsAmas(await loadAmas(),''),'');
+ $('choose').onchange=e=>allerVers(e.target.value);
  $('prev').onclick=()=>location.assign(sectionUrl(keys[(i+keys.length-1)%keys.length],forecasts.params(false)));
  $('next').onclick=()=>location.assign(sectionUrl(keys[(i+1)%keys.length],forecasts.params(false)));
  const title=L('Champ de tissu','Tissue field');
@@ -2399,8 +2409,7 @@ function amasCard(g,i){
  const ouvrable=!amasArn||amasArn.has(i);
  const un=g.fovs.length===1;
  const titre=slide+' '+g.slide+' &middot; '+(un?field:L('Champs','Fields'))+' '+g.fovs.join('/');
- const entree=g.fields[0].k;
- const u='./'+url(entree);
+ const u='./'+url('',{coupe:'c:'+i});
  const vue=amasRendu.has(i)
   ? `<span class="amasVue"><img src="./amas/${i}.webp" alt="" loading="lazy" decoding="async"></span>`
   : `<span class="amasVue" data-fields="${g.fields.map(f=>f.k).join(',')}"></span>`;
@@ -2408,6 +2417,32 @@ function amasCard(g,i){
  ${vue}
  <b>${titre}${ouvrable?' <span aria-hidden="true">&#8599;</span>':''}</b>
  <small>${N(g.cells)} ${L('cellules','cells')}<br>${arn?N(arn)+' '+L('transcrits','transcripts'):L('contours seuls','outlines only')}${ouvrable?'':` &middot; <em>${L('à venir','pending')}</em>`}</small></a>`
+}
+// Un amas tient plusieurs champs ; c'est le visualiseur d'atlas qui sait les
+// assembler, celui que champ.html sert deja. On le monte ici pour que la carte
+// reste sur l'ecran des coupes au lieu d'en partir.
+async function openAmas(v){
+ const g=await loadAmas(),i=Number(String(v).slice(2)),a=g[i];
+ if(!a){makeGallery();return}
+ document.body.classList.add('view','xview');gallery.hidden=true;stage.hidden=false;
+ const un=a.fovs.length===1;
+ const titre=slide+' '+a.slide+' \u00b7 '+(un?field:L('Champs','Fields'))+' '+a.fovs.join('/');
+ document.title=titre+' \u00b7 CosMx \u00b7 Succinylation Atlas';
+ const ouvrables=g.map((_,j)=>j).filter(j=>!amasArn||amasArn.has(j)),k=ouvrables.indexOf(i);
+ viewerNav('c:'+i,sectionOptions('')+optionsAmas(g,'c:'+i),'');
+ $('choose').onchange=e=>allerVers(e.target.value);
+ const saut=d=>{if(!ouvrables.length)return;
+  allerVers('c:'+ouvrables[(k+d+ouvrables.length)%ouvrables.length])};
+ $('prev').onclick=()=>saut(-1);$('next').onclick=()=>saut(1);
+ const lg=html.lang==='en'?'en':'fr';
+ stage.innerHTML=`<div id="amasScene"><iframe id="amasCadre" title="${titre}"`
+  +` src="../atlas/vue-${lg}.html?coupe=c:${i}&lang=${lg}"></iframe></div>`;
+ // Comme champ.html : la coque herite du theme de la page, sinon elle trace
+ // ses empreintes en clair sur un fond sombre.
+ const c=$('amasCadre');
+ c.addEventListener('load',()=>{const s=c.contentDocument;if(!s)return;
+  s.documentElement.dataset.theme=html.dataset.theme||'light';
+  c.contentWindow.draw?.()})
 }
 async function drawAmas(){
  const g=await loadAmas();
@@ -2423,11 +2458,11 @@ async function drawAmas(){
 function peindreAmas(){
  if(amasVu)amasVu.disconnect();
  amasVu=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){amasVu.unobserve(e.target);peindreUn(e.target)}},{rootMargin:'320px'});
- for(const el of document.querySelectorAll('.amasVue'))amasVu.observe(el)
+ for(const el of document.querySelectorAll('.amasVue[data-fields]'))amasVu.observe(el)
 }
 function peindreUn(el){
  if(el.dataset.fait)return;el.dataset.fait='1';
- const fs=el.dataset.fields.split(',').map(k=>map[k]).filter(Boolean);
+ const fs=(el.dataset.fields||'').split(',').map(k=>map[k]).filter(Boolean);
  if(!fs.length)return;
  const W=984.96,H=656.64;
  const x0=Math.min(...fs.map(f=>f.x)),y1=Math.max(...fs.map(f=>f.y));
@@ -2454,6 +2489,7 @@ async function refresh(first=false){
  }
  if(first&&Object.hasOwn(labModes,q.get('lab')))await renderStudy();
  else if(first&&Object.hasOwn(windows2D,q.get('section')))await openSection(q.get('section'));
+ else if(first&&String(q.get('coupe')||'').startsWith('c:'))await openAmas(q.get('coupe'));
  else if(first&&map[q.get('field')]&&typeof startViewer==='function')startViewer(q.get('field'));
  else if(viewer)viewer.refresh();else if(first)makeGallery();else drawAmas();
 }
