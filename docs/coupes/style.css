@@ -843,7 +843,3 @@ body.view{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  .maskRows tbody td[data-label]::before{display:block;content:attr(data-label);font:500 11px/1.35 var(--sans);color:var(--muted);padding-bottom:3px}
  .maskRows tbody td[data-label]:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;background:var(--wash);color:var(--ink)}
 }
-/* La coque du visualiseur d'amas occupe la scene entiere, comme le plan de
-   travail d'une fenetre Xenium. */
-#amasScene{flex:1;min-height:0;display:flex;background:var(--paper)}
-#amasScene iframe{flex:1;min-height:0;width:100%;border:0;display:block}
