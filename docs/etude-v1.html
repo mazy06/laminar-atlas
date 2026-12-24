@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Succinylation Atlas · Can Laminar predict IDO1 expression in pancreatic cancer?</title>
+<meta name="description" content="A four-phase Laminar study of pancreatic cancer. Explore spatial predictions in five sections, IDO1 counts in 13 tumors, a proposed prediction test and the metabolic questions raised by Newman and Ben-Sahra.">
+<meta property="og:title" content="Can Laminar predict IDO1 expression in pancreatic cancer? · Succinylation Atlas">
+<meta property="og:description" content="From fibroblast proximity in 318 regions to IDO1 counts in 13 tumors. A new prediction question inspired by two studies of formate metabolism.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mazy06.github.io/laminar-atlas/laminar.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Can Laminar predict IDO1 expression in pancreatic cancer? For fibroblast proximity, regional AUC rose from 0.588 to 0.703. IDO1 prediction is still untested.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html{background:#fcfbf7;color:#152239;font:16px/1.5 system-ui;--ink:#345eab;--line:#d5dce7}
+body{display:grid;place-items:center;min-height:90vh;margin:0}
+main{width:min(88%,30rem);padding:2rem 0}
+h1{font:normal clamp(2.1rem,6.6vw,3.35rem)/1 Georgia,serif;letter-spacing:-.04em;margin:20px 0}
+p{margin:0;color:var(--ink);font:500 12px/1.5 ui-monospace,monospace;letter-spacing:.13em}
+progress{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--line);margin:18px 0;accent-color:var(--ink)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--ink);transition:width .25s ease}
+a{color:inherit;text-underline-offset:3px}
+@media (prefers-color-scheme:dark){html{background:#10141c;color:#f8f6f1;--ink:#a8c3fe;--line:#364054}}
+</style>
+</head>
+<body>
+<main>
+<p>LAMINAR &nbsp; / &nbsp; XENIUM + COSMX</p>
+<h1>Succinylation Atlas</h1>
+<div id="status" role="status">Opening the interactive guide…</div>
+<progress id="progress" value="0" max="13" aria-labelledby="status"></progress>
+<noscript>Enable JavaScript to view the interactive figures.</noscript>
+<a hidden id="retry" href="">Try again</a>
+</main>
+<!-- OFFLINE_PACKAGE -->
+<script>
+(async function openAtlas() {
+  const params = new URLSearchParams(location.search);
+  const section = ['10x','VR01','VR06','VR23','VR35'].includes(params.get('coupe')) ? params.get('coupe') : '10x';
+  const dest = location.hash.slice(1);
+  let locale = params.get('lang');
+  if (!locale) { try { locale = localStorage.getItem('succinylation-language'); } catch {} }
+  locale = locale === 'fr' ? 'fr' : 'en';
+  document.documentElement.lang = locale;
+  const french = locale === 'fr';
+  const status = document.getElementById('status');
+  const bar = document.getElementById('progress');
+  const pack = document.getElementById('offline');
+  const local = pack ? JSON.parse(pack.textContent) : null;
+  status.textContent = (french ? 'Ouverture du guide et de la coupe ' : 'Opening the guide and section ') + section + '…';
+  // The downloaded edition carries the same inputs for each view as the hosted edition.
+  async function read(path) {
+    let bytes;
+    if (local) {
+      const file = atob(local[path]);
+      bytes = new Uint8Array(file.length);
+      for (let i=0; i<file.length; i++) bytes[i] = file.charCodeAt(i);
+    } else {
+      const response = await fetch(path + '?v=1.9.0');
+      if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
+      bytes = new Uint8Array(await response.arrayBuffer());
+    }
+    const zipped = bytes[0] === 31 && bytes[1] === 139;
+    const value = zipped ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(bytes);
+    bar.value++;
+    return value;
+  }
+  try {
+    const [header,chapter,study,common,layer,module,results,microscope,linked,windows,detail,shiau,stats] = await Promise.all([
+      read('guide/start-'+locale+'.txt'), read('guide/'+section+'-'+locale+'.txt'),
+      read('data/study.bin'), read('data/common.bin'), read('data/'+section+'.bin'),
+      read('guide/research.txt'), read('data/research.bin'), read('guide/microscopy.txt'),
+      read('guide/comparison.txt'), read('data/comparison.bin'),
+      read('data/detail-'+section+'.bin'), read('guide/shiau.txt'), read('data/shiau.bin')
+    ]);
+    const blocks = {...JSON.parse(common), ...JSON.parse(layer)};
+    // The viewer is an iframe. Escape its script once for the srcdoc attribute.
+    const code = microscope.replace('__RNA_INDEX__', () => detail).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    const page = (header+chapter).replace('/*__MICROSCOPY__*/', () => code).replace(/@@BLOC([0-9a-f]{16})@@/g, (token,hash) => {
+      if (!(hash in blocks)) throw new Error('Missing tissue data '+hash);
+      return blocks[hash];
+    }).replace('"__ETUDE_COMMUNE__"', () => study);
+    const end = page.lastIndexOf('</body>');
+    const extra = module.replace('__ATLAS_RESULTS__', () => results) + linked.replace('__WINDOWS__', () => windows) + shiau.replace('__SHIAU_DATA__', () => stats);
+    document.open();
+    document.write(page.slice(0, end) + extra + page.slice(end));
+    document.close();
+    if (dest && !window.restoreReading?.(dest)) {
+      const node = document.getElementById(dest);
+      if (node) {
+        const jump = () => node.scrollIntoView({block:'start',behavior:'instant'});
+        jump();
+        requestAnimationFrame(() => requestAnimationFrame(jump));
+      }
+    }
+  } catch (error) {
+    console.error(error);
+    status.textContent = french ? 'Impossible de charger cette coupe. Réessayez avec une version récente de votre navigateur.' : 'This section could not be loaded. Try again in a current browser.';
+    const retry = document.getElementById('retry');
+    retry.textContent = french ? 'Réessayer' : 'Try again';
+    retry.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

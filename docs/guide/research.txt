@@ -1,0 +1,810 @@
+<style>
+/* Inline figures share the reader's typography, theme and content width. */
+.la{--gain:var(--blue);--loss:var(--warm);--rule:var(--line);font:400 15px/1.53 var(--sans);font-variant-numeric:tabular-nums;color:var(--copy);container-type:inline-size;border-block:1px solid var(--rule);margin:26px 0 34px;min-width:0;max-width:100%;isolation:isolate}
+.la *{min-width:0}
+.la .la-head,.la .la-controls,.la .la-row,.la .la-foot,.la .la-key{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.la .la-head{justify-content:space-between;margin:0;padding:16px 0 13px;border-bottom:1px solid var(--rule);line-height:1.28}
+.la .la-head strong{font:600 clamp(17px,2.7cqw,20px)/1.32 var(--sans);color:var(--ink);letter-spacing:-.02em}
+.la .la-label{font:600 12px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.085em;color:var(--accent)}
+.la .la-controls{padding:14px 0;gap:10px 18px;align-items:end}
+.la .la-controls label,.la .la-labelpick{font:500 13px/1.42 var(--sans);display:grid;gap:5px;color:var(--muted);max-width:100%}
+.la :is(select,button){border-radius:5px;border:1px solid var(--stroke);padding:8px 12px;font:550 14px/1.35 var(--sans);color:var(--ink);background:var(--paper);cursor:pointer;min-height:39px;max-width:100%;letter-spacing:normal}
+.la select{padding-inline:9px 14px;text-overflow:ellipsis}
+.la button:disabled{opacity:.52;cursor:default}
+.la button:hover,.la button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.la :is(a,select,button):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.la .la-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px clamp(15px,3.8cqw,32px);align-items:start;padding:5px 0 12px}
+.la .la-columns.la-visual{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.la .la-aside{padding:15px 17px;background:var(--figure);border-left:2px solid var(--accent)}
+.la .la-foot{max-width:none;border-top:1px solid var(--rule);padding:11px 0 13px;gap:7px 20px;font-size:13px;color:var(--muted);margin:0;text-align:left}
+.la .la-foot a,.la a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.la .la-note,.la .la-read,.la .la-help{font:400 14px/1.55 var(--sans);margin:12px 0;color:var(--copy);max-width:none;padding:0}
+.la .la-help{color:var(--muted);font-size:13px}
+.la .la-read{margin:0 0 14px;font-size:15px}
+.la .la-num{font:500 clamp(24px,4.7cqw,34px)/1.15 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink);letter-spacing:-.035em;display:block}
+.la .la-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-block:19px;color:var(--muted);font-size:13px}
+.la .la-kpis span{display:block;margin-top:5px}
+.la .la-pos,.la .la-pos b{color:var(--gain)}
+.la .la-neg,.la .la-neg b{color:var(--loss)}
+.la .la-row{justify-content:space-between;gap:5px 10px;padding-block:4px;line-height:1.42;font-size:14px}
+.la .la-row b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.la .la-row+.la-row{border-top:1px solid var(--rule)}
+.la .la-map{position:relative;display:block;width:100%;aspect-ratio:2048/2184;background:#1a2533 no-repeat center/100% 100%;border-radius:5px;overflow:hidden}
+.la .la-map .la-tile{position:absolute;display:grid;place-items:center;min-height:0;padding:0;min-width:0;width:6.25%;height:5.860806%;border:1px solid #203040bb;color:#fff;background:rgba(35,119,197,.65);border-radius:1px;font:600 clamp(10px,2.2cqw,17px)/1 var(--sans);text-shadow:0 1px 3px #000;transition:opacity .25s,background .25s;touch-action:manipulation}
+.la .la-map .la-tile[data-dir="−"]{background:rgba(209,85,36,.75)}
+.la .la-map .la-tile[data-dir="="]{background:rgba(93,100,121,.71)}
+.la .la-map .la-tile[data-origin="true"]{box-shadow:inset 0 0 0 2px #ffda79}
+.la .la-map .la-tile:is(:hover,[aria-pressed=true],:focus-visible){z-index:2;outline:2px solid white;outline-offset:-1px;box-shadow:0 0 0 2px #121a27}
+.la .la-map .la-tile[data-origin="true"][aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd365,0 0 0 1px #121a27;outline:1.5px solid white;outline-offset:1px}
+.la .la-map .la-tile[data-hide="true"]{pointer-events:none;opacity:0}
+.la .la-map .la-tile[data-blank="true"]{opacity:0;pointer-events:none}
+.la .la-key{gap:4px 14px;font-size:13px;margin:10px 0 2px;color:var(--muted)}
+.la .la-key i{display:inline-grid;place-items:center;width:16px;height:16px;font:600 13px/1 var(--sans);border-radius:2px;background:#266db0;color:#fff;font-style:normal}
+.la .la-key i.la-down{background:#b24b22}
+.la .la-key i.la-even{background:#606778}
+.la .la-key i.la-original{background:#243042;box-shadow:inset 0 0 0 2px #e6b242}
+.la .la-matrix{display:grid;gap:2px;max-width:304px;margin:12px auto;aspect-ratio:22/23;width:100%}
+.la .la-matrix i{background:color-mix(in srgb,var(--stroke) 31%,var(--paper));border-radius:1px}
+.la .la-matrix[data-stage="1"] i[data-v="+"],.la .la-matrix[data-stage="2"] i[data-v="+"]{background:var(--gain)}
+.la .la-matrix[data-stage="2"] i[data-v="−"]{background:var(--loss)}
+.la .la-select{margin:8px 0 11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.la .la-select select{flex:1}
+.la .la-select button{min-width:38px;min-height:39px}
+.la .la-scores{border-top:1px solid var(--line);margin:12px 0 0;padding-top:10px}
+.la .la-sub{font:600 16px/1.4 var(--sans);margin:12px 0 6px;color:var(--ink)}
+.la .la-flow{margin:0 0 15px;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0 11px}
+.la .la-flow span{font-size:13px;line-height:1.4;color:var(--muted)}
+.la .la-flow b{display:block;font:550 21px/1.45 var(--sans);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.la .la-active{background:var(--wash);padding-inline:5px}
+.la .la-gap{margin:10px 0;background:var(--wash);padding:12px 15px;font-size:14px;color:var(--ink)}
+.la .la-route{display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0 18px;font-size:15px}
+.la .la-run{margin-left:auto}
+.la .la-run,.la #lgPlay{min-width:9.5em}
+.la[data-playback=paused] :is(.lgSteps svg *,.la-matrix i){animation-play-state:paused!important}
+.la.atlas-still :is(.lgSteps svg *,.la-matrix i){animation:none!important}
+.la .la-key strong{font-weight:600}
+.la .la-matrix[data-stage="2"] i:not([data-v="="]),.la .la-matrix[data-stage="1"] i[data-v="+"]{animation:laIn .38s ease-out both}
+@keyframes laIn{from{opacity:.15;transform:scaleX(.65);transform-origin:left}to{opacity:1;transform:scaleX(1);transform-origin:left}}
+@container(max-width:610px){
+ .la .la-columns,.la .la-columns.la-visual{grid-template-columns:1fr;gap:6px}
+ .la .la-controls{gap:9px 12px}
+ .la .la-table{font-size:13px}
+ .la .la-table :is(th,td){padding:8px 3px}
+ .la .la-table .la-spark{width:23%}
+ .la .la-head{gap:6px 14px}
+ .la .la-map .la-tile{font-size:clamp(11px,4cqw,18px)}
+ .la .la-run{margin-left:0}
+ .la .la-kpis{gap:12px;grid-template-columns:1fr 1fr}
+ .la .la-kpis>div:last-child{grid-column:span 2}
+ .la .la-flow b{font-size:19px}
+ .la .la-compact{display:none}
+ .la .la-matrix{max-width:270px}
+ .la .la-map{max-width:420px;margin:auto}
+ .la .la-table button{font-size:13px}
+}
+@container(max-width:395px){
+ .la .la-table .la-spark{width:18%}
+ .la .la-table{font-size:12px}
+ .la .la-table button{font-size:12px}
+ .la .la-table :is(th,td){padding-inline:2px}
+ .la .la-controls label{width:100%}
+ .la .la-label{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.la *{animation:none!important;transition:none!important}}
+@media print{.la .la-run,.la .la-select button{display:none}.la .la-map,.la .la-matrix{print-color-adjust:exact;break-inside:avoid}}
+
+/* Scientific plates use the reader palette, including dark and print themes. */
+#lecture :is(#study-scale,#verone,#vrStudy,#annotations,#diagnostic,#generalisation,#evidence,#vr23,#study-explorer,.la,[data-anchor]){scroll-margin-block-start:18px}
+#lecture .la{margin:1.55rem 0 2.4rem;--zero:var(--ink);--soft:color-mix(in srgb,var(--accent) 6%,var(--paper));--loss:var(--warm);--gain:var(--blue)}
+#lecture .la .la-head{justify-content:start;gap:8px 20px}
+#lecture .la .la-head strong{text-wrap:balance}
+#lecture .la .la-note,#lecture .sci-fine{font:400 14px/1.55 var(--sans);margin:14px 0;color:var(--copy);max-width:100%}
+#lecture .la .la-help{font:400 13px/1.55 var(--sans);color:var(--muted);max-width:none;margin:10px 0}
+#lecture .la .la-foot{letter-spacing:normal;text-transform:none}
+#lecture .la .la-head,.sc-key,.sc-data,.sc-layout,.sc-grid,.paper-numbers{font-variant-numeric:tabular-nums}
+#lecture .la .sc-layout{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(16px,3cqw,26px);margin:10px 0}
+#lecture .la .sc-graph{width:100%;display:block;max-height:none;overflow:visible;margin:0 auto}
+.sc-graph text{font:500 12px var(--sans);font-variant-numeric:tabular-nums;fill:var(--copy)}
+.sc-graph text.sc-title{font-weight:620;fill:var(--ink)}
+.sc-graph .grid-line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.sc-graph .sc-axis{stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
+.sc-graph .neutral{stroke:var(--muted);stroke-width:1.25;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.sc-graph .sc-hover{cursor:pointer;outline:none}
+.sc-graph .sc-hover:is(:hover,:focus-visible){stroke:var(--ink);stroke-width:1.8}
+.sc-graph .sc-picked{fill:none;stroke:var(--ink);stroke-width:1.4;pointer-events:none}
+.sc-graph .sc-label{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;pointer-events:none;font-weight:650}
+.sc-key{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 13px/1.55 var(--sans);align-items:center;margin:15px 0 5px}
+.sc-key span{display:inline-flex;align-items:center;gap:6px}
+.sc-key svg{height:16px;width:16px;flex-shrink:0}
+.sc-panel{border-block:1px solid var(--line);background:var(--soft);padding:12px 14px;margin:12px 0}
+.sc-panel :is(b,strong){font-feature-settings:'tnum';color:var(--ink)}
+.sc-panel .la-row{font-size:14px;padding-block:6px;gap:3px 8px;align-items:baseline}
+.sc-panel .la-row b{white-space:nowrap}
+.sc-panel>strong{font-size:1.06rem}
+#lecture .sc-data{border-collapse:collapse;min-width:0;width:100%;table-layout:auto;font:400 14px/1.43 var(--sans);font-variant-numeric:tabular-nums;margin:10px 0;color:var(--copy);background:none}
+#lecture .sc-data tr{background:none}
+#lecture .sc-data :is(th,td){padding:9px 5px;color:inherit;background:transparent;font:inherit;letter-spacing:0;border:0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;text-transform:none}
+#lecture .sc-data th{font-weight:560}
+#lecture .sc-data thead th{font-size:12px;line-height:1.4;vertical-align:bottom;color:var(--muted);white-space:normal;overflow-wrap:normal}
+#lecture .sc-data tr>:first-child{text-align:left;padding-left:1px}
+#lecture .sc-data tr>:last-child{padding-right:1px}
+#lecture .sc-data .sc-mark,#lecture .sc-data .sc-mark>*{background:var(--soft);color:var(--ink);font-weight:650}
+#lecture .sc-data td.plus{color:var(--gain);font-weight:600}
+#lecture .sc-data td.minus{color:var(--loss);font-weight:600}
+#lecture .sc-data caption{text-align:left;font:550 14px/1.4 var(--sans);color:var(--ink);padding:4px 0 8px}
+#lecture .sc-data.sc-control-table :is(td,th){vertical-align:top;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.53;padding:13px 10px 13px 0}
+#lecture .sc-control-table th[scope=row]{width:21%;color:var(--ink)}
+#lecture .sc-control-table td:nth-child(2){width:40%}
+#lecture .sc-data .sc-fill{background:color-mix(in srgb,var(--blue) var(--shade),var(--paper));border:2px solid var(--paper);color:var(--ink);text-align:center;font-size:1.1em;font-weight:600;padding:11px 6px}
+.sc-panel .sc-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#lecture .sc-panel button{font-size:13px;background:var(--paper)}
+#lecture .sc-panel button:hover{background:var(--wash)}
+#lecture .la .sc-choices{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}
+#lecture .la .sc-choices label{font-size:13px;display:grid;flex:1;gap:4px}
+#lecture .la .sc-choices select{max-width:100%;width:100%}
+#lecture .paper-numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 12px;font-size:13px;color:var(--muted);line-height:1.5}
+#lecture .paper-numbers b{display:block;color:var(--ink);font:550 1.28rem/1.6 var(--sans);font-variant-numeric:tabular-nums}
+#lecture .sci-fine{font-size:13px;color:var(--muted)}
+#lecture #cxScores{display:block;overflow:visible;margin-top:12px}
+#lecture .counts-grid{font:500 14px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+#lecture .counts-grid>*{display:grid;width:100%;grid-template-columns:repeat(4,1fr);align-items:center;border:0;background:transparent;color:var(--ink);border-radius:0;font:inherit;gap:0;padding:10px 8px;border-block-end:1px solid var(--line);text-align:right}
+#lecture .counts-grid.final>*{grid-template-columns:repeat(6,1fr)}
+#lecture .counts-grid>div{color:var(--muted);font-size:13px}
+#lecture .counts-grid>*>:first-child{text-align:left}
+#lecture .counts-grid button:is(:hover,[aria-pressed=true]){background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
+#lecture .counts-grid button[data-muted=true]{text-decoration:line-through;color:var(--muted)}
+#lecture .la .swarm-wrap{max-width:700px;margin:0 auto}
+#lecture .la .swarm-wrap+.sc-data{margin-top:0}
+#lecture .la .sc-narrow{max-width:420px}
+#lecture .la .la-flow{font-variant-numeric:tabular-nums}
+@container(max-width:680px){
+ #lecture .la .sc-layout{grid-template-columns:1fr;gap:10px}
+ #lecture .la .sc-layout>.sc-graph{max-width:440px}
+ #lecture .la .sc-data{font-size:13px}
+ #lecture .sc-data :is(th,td){padding:8px 3px}
+ #lecture .la .la-head{display:grid}
+ #lecture .la .sc-data.sc-control-table,#lecture .la .sc-data.sc-control-table :is(tbody,tr,th,td){display:block;width:100%}
+ #lecture .la .sc-data.sc-control-table thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+ #lecture .la .sc-data.sc-control-table tr{border-top:1px solid var(--line);padding-block:11px}
+ #lecture .la .sc-data.sc-control-table :is(th,td){padding:2px 0;border:0;font-size:14px}
+ #lecture .la .sc-data.sc-control-table :is(th,td strong){font-weight:620}
+ #lecture .la .sc-data.sc-control-table td:last-child{color:var(--muted)}
+ #lecture .paper-numbers{grid-template-columns:repeat(2,1fr)}
+}
+@container(max-width:380px){
+ #lecture .la .sc-data{font-size:12px}
+ #lecture .la .sc-data :is(th,td){padding-inline:1px}
+ #lecture .la .sc-data thead th{font-size:11px}
+ #lecture .la .sc-graph text{font-size:13px}
+ #lecture .counts-grid.final>*{font-size:11px;padding-inline:0}
+}
+@media print{.sc-graph,.sc-fill,.la-matrix{print-color-adjust:exact;-webkit-print-color-adjust:exact}.la .sc-graph{break-inside:avoid}}
+
+
+.la .confusion{--cm-base:color-mix(in srgb,var(--copy) 7%,var(--paper))}
+#lecture .la .sc-layout.confusion{grid-template-columns:1.55fr 1fr}
+#lecture .la .confusion .sc-choices{display:grid}
+#lecture #cmPlot svg{max-width:545px}
+#lecture #cmPlot text{font-size:11.5px}
+#cmPlot rect{cursor:pointer}
+#cmPlot rect:hover,#cmPlot .cm-current{stroke:var(--ink);stroke-width:2}
+.cm-scale{margin-top:7px;display:flex;align-items:center;gap:8px;font-size:12px}
+.cm-scale i{background:linear-gradient(to right,var(--cm-base),var(--blue));height:10px;width:28%}
+.cm-empty{width:14px;height:14px;margin-left:10px;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--muted) 3px 4px)}
+#lecture .la .sc-data thead th:not(:first-child):has(br){text-align:center}
+@container(max-width:750px){
+ #lecture .la .sc-layout.confusion{grid-template-columns:1fr}
+ #lecture .la .confusion .sc-choices{display:flex}
+}
+@container(max-width:405px){
+ #lecture .la .confusion .sc-choices{display:grid}
+ #lecture #cmPlot text{font-size:10px}
+}
+
+.sc-exceptions label{display:flex;align-items:center;gap:8px 18px;font-size:14px;flex-wrap:wrap}
+.sc-exceptions{margin:8px 0 16px}
+#lecture .la .sc-data td.plus,#lecture .la .sc-data td.minus{font-variant-numeric:tabular-nums}
+#lecture .sc-graph g.sc-hover:hover>*{stroke:var(--ink);stroke-width:2}
+
+</style>
+<script>
+// Keep the remainder of an explanatory step across pauses and scrolling.
+function atlasStepLoop(button,steps,ms,display,initial=0){
+ const figure=button.closest('figure'),fr=document.documentElement.lang==='fr';
+ const live=figure.querySelectorAll('[aria-live="polite"],#lgStory');
+ let playing=!reducedMotion.matches,visible=false,index=initial;
+ let timer=null,remaining=ms,deadline=0,started=false;
+ const left=()=>timer===null?remaining:Math.max(0,deadline-performance.now());
+ function hold(){
+  if(timer===null)return;
+  remaining=left();clearTimeout(timer);timer=null
+ }
+ function run(){
+  const active=playing&&visible;
+  figure.dataset.playback=active?'running':'paused';
+  button.setAttribute('aria-pressed',String(playing));
+  const label=playing?'Pause':started?(fr?'Reprendre':'Resume'):(fr?'Lire':'Play');
+  button.textContent=(playing?'Ⅱ ':'▷ ')+label;
+  button.setAttribute('aria-label',label);
+  live.forEach(n=>n.setAttribute('aria-live',playing?'off':'polite'));
+  if(!active){hold();return}
+  if(timer!==null)return;
+  started=true;
+  deadline=performance.now()+remaining;
+  timer=setTimeout(()=>{
+   timer=null;remaining=ms;index=(index+1)%steps;display(index);run()
+  },remaining)
+ }
+ function select(i,auto=false,delay=ms){
+  if(!Number.isInteger(i)||i<0||i>=steps)return;
+  hold();index=i;playing=auto;remaining=delay;started=true;
+  figure.classList.toggle('atlas-still',!playing);
+  display(index);run()
+ }
+ function pause(){playing=false;run()}
+ button.onclick=()=>{
+  playing=!playing;
+  if(playing)figure.classList.remove('atlas-still');
+  run()
+ };
+ reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)pause()});
+ watchAtlasFigure(figure,shown=>{visible=shown;run()});
+ figure.classList.toggle('atlas-still',!playing);
+ display(index);run();
+ const api={select,pause,state:()=>({index,playing,left:left()}),
+  restore:s=>select(s.index,s.playing&&!reducedMotion.matches,Math.max(0,Math.min(ms,s.left)))};
+ atlasLoops.set(button.id,api);
+ return api
+}
+(()=>{
+'use strict';
+
+// The four stops illustrate a published tracer experiment, not measured flux in this atlas.
+(()=>{
+ const figure=document.getElementById('animation-newman');
+ if(!figure)return;
+ const stops=Array.from(figure.querySelectorAll('[data-nw-index]'));
+ const player=atlasStepLoop(document.getElementById('nwPlay'),stops.length,9200,i=>{
+  figure.dataset.stage=String(i);
+  stops.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ });
+ stops.forEach((b,j)=>b.addEventListener('click',()=>player.select(j)));
+})();
+const data=__ATLAS_RESULTS__;
+const fr=document.documentElement.lang==='fr', L=(a,b)=>fr?a:b;
+const active=document.getElementById('s15').dataset.coupe;
+const $=id=>document.getElementById(id);
+const put=(id,v)=>{$(id).innerHTML=v};
+const lang=fr?'fr-FR':'en-US';
+const num=(n,k=0)=>Number(n).toLocaleString(lang,{minimumFractionDigits:k,maximumFractionDigits:k}).replace('-','−');
+const auc=n=>num(n,3), delta=(n,k=3)=>(+n>0?'+':'')+num(n,k), pct=(n,k=1)=>num(n*100,k)+L(' %','%');
+const cls=n=>n>0?'la-pos':n<0?'la-neg':'';
+const sign=n=>n>0?'+':n<0?'−':'=';
+const db={};
+for(const [name,raw] of Object.entries(data.csv)){
+ const [header,...lines]=raw.trim().split('\n'), keys=header.split(',');
+ db[name]=lines.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i],v!==''&&Number.isFinite(+v)?+v:v])));
+}
+const view=(id,head,body,foot='')=>`<figure class="la" id="${id}">${head}${body}${foot?`<figcaption class="la-foot">${foot}</figcaption>`:''}</figure>`;
+const heading=(label,title)=>`<div class="la-head"><span class="la-label">${label}</span><strong>${title}</strong></div>`;
+const select=(id,label,opts,value)=>`<label for="${id}">${label}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}"${k===String(value)?' selected':''}>${v}</option>`).join('')}</select></label>`;
+const row=(a,b,c='')=>`<div class="la-row"><span>${a}</span><b class="${c}">${b}</b></div>`;
+const hint=v=>`<p class="la-help">${v}</p>`;
+const csv=(name,label)=>`<a href="#" data-file="${name}">${label} ↓ CSV</a>`;
+const link=(k,s)=>`<a href="#${k}">${s}</a>`;
+const methods='https://github.com/mazy06/laminar-atlas/blob/main/METHODS.md';
+const ref=(k)=>`<a href="${methods}#${k}" target="_blank" rel="noopener">${L('Méthode détaillée (EN)','Methods and checks')} ↗</a>`;
+const run=id=>`<button type="button" class="la-run" id="${id}" aria-pressed="false">▷ ${L('Animer','Play')}</button>`;
+function sequence(button,selectId,values,ms=5400){
+ const b=$(button),s=$(selectId),figure=b.closest('figure');
+ const loop=atlasStepLoop(b,values.length,ms,i=>{
+  s.value=String(values[i]);s.dispatchEvent(new Event('change'))
+ },reducedMotion.matches?Math.max(0,values.map(String).indexOf(s.value)):0);
+ s.addEventListener('change',e=>{
+  if(e.isTrusted)loop.select(values.map(String).indexOf(s.value))
+ });
+ // Inspecting a region or changing a filter holds the current explanation.
+ // Reading, scrolling and touch gestures alone must not cancel autoplay.
+ function inspect(e){
+  const control=e.target.closest('button,select,input,[role="button"]');
+  if(control&&control!==b)loop.pause()
+ }
+ figure.addEventListener('click',inspect,true);
+ figure.addEventListener('change',e=>{if(e.isTrusted)inspect(e)},true)
+}
+const train={within_patient:L('Autres bandes du patient','Other strips, same patient'),other_patients:L('Trois autres patients','Three other patients'),other_slide:L('Autre lame','Other slide')};
+const training=L('Apprentissage','Training set'), meanGain=L('Gain moyen','Mean gain'), quarterGap=L('Écart entre quarts','Quarter gap');
+const dual={within_patient:train.within_patient,other_patients:train.other_patients};
+const patients=['VR01','VR06','VR23','VR35'];
+const ten=active==='10x';
+const origin=L('Coupe 10x','10x section');
+const scope=ten?origin:active;
+// Shared plotting primitives. Data positions use the unrounded scores.
+const ink='var(--ink)',gain='var(--gain)',loss='var(--loss)',paper='var(--paper)',grey='var(--muted)';
+const txt=(x,y,label,align='middle',style='',extra='')=>`<text x="${x}" y="${y}" class="${style}" text-anchor="${align}" ${extra}>${label}</text>`;
+const line=(x,y,u,v,style='grid-line',extra='')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" class="${style}" ${extra}/>`;
+const pt=(x,y,r,fill,stroke=fill,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.6" ${extra}/>`;
+const shape=(x,y,r,kind,fill,stroke=fill,extra='')=>kind==='dot'?pt(x,y,r,fill,stroke,extra):`<path d="${kind==='square'?`M${x-r},${y-r}h${2*r}v${2*r}h-${2*r}Z`:kind==='diamond'?`M${x},${y-r}l${r},${r} -${r},${r} -${r},-${r}Z`:`M${x-r},${y-r*.78}h${r*2}l-${r},${r*1.9}Z`}" fill="${fill}" stroke="${stroke}" stroke-width="1.4" ${extra}/>`;
+const key=(items)=>`<div class="sc-key">${items.map(([a,b,c,d])=>`<span><svg viewBox="0 0 16 16" aria-hidden="true">${shape(8,8,4.6,b,c,d)}</svg>${a}</span>`).join('')}</div>`;
+const graph=(w,h,label,inside)=>`<svg viewBox="0 0 ${w} ${h}" class="sc-graph" role="img" aria-label="${label}"><title>${label}</title>${inside}</svg>`;
+const matrix=(heads,rows,title='',extra='')=>`<table class="simple sc-data ${extra}">${title?'<caption>'+title+'</caption>':''}<thead><tr>${heads.map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${rows.map(([t,...cells])=>`<tr><th scope="row">${t}</th>${cells.map(v=>`<td class="${String(v).startsWith('+')?'plus':String(v).startsWith('−')?'minus':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const reference=L('Référence','Baseline'),augmented=L('Avec couleur','With color'),nZones=L('Zones','Regions');
+const summaryRows=db['xenium-summary'];
+const notes=v=>`<p class="la-note">${v}</p>`;
+const symbolKeys=[[L('Gain','Gain'),'dot',gain],[L('Baisse','Loss'),'triangle',loss],[L('Égalité','Tie'),'square',paper,grey]];
+const gainKey=key(symbolKeys);
+const summaryFor=(design,where)=>summaryRows.find(d=>d.design===design&&d.scope===where);
+const mainRows=['10x',...patients].map(k=>summaryFor('within_patient',k));
+function pairPlot(){
+ const x=i=>64+64*i,y=v=>225-197*v;
+ const axes=[0,.25,.5,.75,1].map(t=>line(39,y(t),352,y(t),t===.5?'neutral':'grid-line')+txt(32,y(t)+4,num(t,t%1?2:0),'end')).join('');
+ const glyphs=mainRows.map((d,i)=>{
+   const a=x(i)-10,b=x(i)+10;
+   return line(a,y(d.baseline_auc),b,y(d.with_color_auc),'','stroke="'+grey+'" stroke-width="1.8"')+pt(a,y(d.baseline_auc),4.6,paper,ink)+shape(b,y(d.with_color_auc),4,'square',gain)+txt(x(i),246,d.scope,'middle','sc-title')+txt(x(i),263,'n='+d.regions);
+ }).join('');
+ return graph(363,272,L('AUC moyenne par coupe, mêmes zones avant et après ajout des couleurs','Mean AUC in the same regions of each section, before and after adding color'),txt(39,14,L('AUC locale moyenne','Mean local AUC'),'start','sc-title')+axes+glyphs);
+}
+put('study-scale',view('study-overview',heading('Fig. 14 · Xenium',L('Le gain varie d’une coupe à l’autre','The gain varies from section to section')),
+ key([[reference,'dot',paper,ink],[augmented,'square',gain]])+
+ `<div class="sc-layout">${pairPlot()}<div>${matrix([L('Coupe','Section'),L('Réf.','Base'),L('Avec RVB','With RGB'),'ΔAUC'],mainRows.map(r=>[r.scope,auc(r.baseline_auc),auc(r.with_color_auc),delta(r.mean_delta)]))}${hint(L('Chaque trait relie deux moyennes sur les mêmes n zones. Le pointillé marque le hasard (0,50). Les écarts sont calculés avant arrondi.','Each line links two means over the same n regions. The dashed line marks chance (0.50). Changes use unrounded scores.'))}</div></div>`+
+ notes(L('Les cinq fenêtres Xenium contiennent 21 132 618 transcrits et 156 578 cellules. Après exclusion des bords, 17 743 centres portent une annotation tumorale. Le seuil de cinq cellules proches et cinq éloignées par carré en retient 12 056. Une cellule peut participer à plusieurs paires.','The five Xenium windows contain 21,132,618 transcripts and 156,578 cells. After excluding the edges, 17,743 tumor-labeled centers remain. Requiring five near and five far cells per square retains 12,056. A cell can contribute to multiple pairs.'))+
+ hint(L('Laminar-b reste figé. Huit décalages de grille servent à encoder les ARN. La régression utilise trois composantes projetées à partir des 1 024 valeurs du modèle. La couleur décrit un contexte moléculaire et ne mesure pas l’activité de SHMT2.','Laminar-b stays frozen. We use eight grid offsets to encode RNA. The regression uses three channels projected from the model’s 1,024 values. Color describes molecular context and does not measure SHMT2 activity.')),
+ csv('regions',L('318 zones','318 regions'))+csv('xenium-summary',L('Par patient','By patient'))+ref('checking-the-four-regressions')));
+// Distance and permutation envelope. No fitted curve or inferred sampling interval.
+const contacts=window.spatialAnalysis.contacts;
+const popNames={'Toutes':L('Ensemble','All tumor cells'),'Tumor Cells':L('Tumeur','Tumor cells'),'CFTR- Tumor Cells':L('Tumeur CFTR−','CFTR− tumor cells'),'Gauche':L('Moitié gauche','Left half'),'Droite':L('Moitié droite','Right half')};
+const pops=Object.fromEntries([...new Set(contacts.map(q=>q[4]))].filter(k=>contacts.filter(q=>q[4]===k).length>=7).map(k=>[k,popNames[k]||k]));
+put('proximity-slot',view('proximite',heading('Fig. 15A · '+active,L('À quelle fréquence trouve-t-on un fibroblaste à proximité ?','How often is a fibroblast nearby?')),
+ `<div class="la-controls">${select('laPop',L('Cellules tumorales','Tumor cells'),pops,'Toutes')}</div>`+
+ key([[L('Observation','Observed'),'dot',gain],[L('Moyenne des permutations','Permutation mean'),'diamond',paper,loss]])+
+ '<div class="sc-layout" id="contactFig" aria-live="polite"></div>'+
+ hint(L('Les segments verticaux couvrent les 95 % centraux des permutations d’étiquettes dans des blocs de 128 µm à positions fixes. Cette redistribution peut effacer des amas. Les segments décrivent la simulation sur cette coupe, sans mesurer la variabilité entre patients.','Vertical lines span the central 95% of label permutations in 128 µm blocks at fixed positions. This redistribution can erase cell clusters. Intervals describe simulations on this section, without measuring between-patient variation.')),
+ link('export-local',L('Accéder aux données de la coupe','Go to the section data'))));
+function contactPlot(){
+ const rows=contacts.filter(a=>a[4]===$('laPop').value&&a[1]===128&&!a[2]&&a[3]==='toutes').sort((a,b)=>a[0]-b[0]);
+ const y=v=>207-1.8*v,x=i=>88+i*98;
+ const ticks=[0,25,50,75,100].map(v=>line(41,y(v),335,y(v))+txt(32,y(v)+4,v,'end')).join('');
+ const glyphs=rows.map((r,i)=>{
+  const a=x(i)-9,b=x(i)+9,lo=y(r[11]),hi=y(r[12]);
+  const seg=(x1,y1,x2,y2)=>line(x1,y1,x2,y2,'','stroke="'+loss+'" stroke-width="1.7"');
+  return seg(b,lo,b,hi)+seg(b-6,lo,b+6,lo)+seg(b-6,hi,b+6,hi)+shape(b,y(r[9]),4,'diamond',paper,loss)+pt(a,y(r[8]),4.6,gain)+txt(x(i),228,r[0]+' µm');
+ }).join('');
+ const label=L('Centres proches (%)','Near centers (%)');
+ put('contactFig',graph(346,240,label,txt(41,14,label,'start','sc-title')+ticks+glyphs)+'<div>'+matrix([L('Rayon','Radius'),L('Observé','Observed'),L('Simulé','Simulated'),L('Δ points','Δ pp')],rows.map(r=>[r[0]+' µm',pct(r[8]/100),pct(r[9]/100),delta(r[10],1)]))+hint(rows.map(r=>r[0]+' µm · '+num(r[6])+' / '+num(r[5])+' · '+num(r[7])+' permutations · ['+num(r[11],1)+'–'+num(r[12],1)+' %]').join('<br>'))+hint(L('La marge d’exclusion dépend du rayon.','The exclusion margin depends on the radius.'))+'</div>');
+}
+$('laPop').onchange=contactPlot;contactPlot();
+
+// The only published pair-by-pair rank files are D04 and D05.
+if(ten){
+ put('rank-pairs-slot',`<h3 id="rank-pairs">${L('Quelles paires changent de classement ?','Which pairs change rank?')}</h3>
+ <p>${L('En D04 comme en D05, 23 cellules tumorales sont proches d’un fibroblaste. Chaque ligne de la grille suit une de ces cellules. Chaque colonne la compare à une cellule éloignée. Un carré bleu indique une erreur corrigée, un carré orange une erreur introduite.','D04 and D05 each contain 23 tumor cells near a fibroblast. Each row tracks one of them. Each column pairs it with a distant cell. Blue marks a corrected error and orange marks a new error.')}</p>`+
+ view('pair-matrices',heading('Fig. 15C.1 · 10x',L('Du voisinage au classement final','From the surrounding ring to the final ranking')),
+ `<div class="la-controls">${select('laRanks',L('Afficher','Show'),{0:L('Toutes les paires','All pairs'),1:L('Erreurs corrigées','Corrected errors'),2:L('Bilan des changements','All changes')},2)}${run('laPairsPlay')}</div>
+ <div class="la-columns">${Object.entries(data.pairs).map(([z,p])=>{
+ const win=p.tiles.split('+').length-1,loss=p.tiles.split('−').length-1;
+ return `<div><div class="la-row"><b>${z} · ${p.near} × ${p.far}</b><b class="${cls(win-loss)}">${delta(win-loss,0)} / ${p.tiles.length}</b></div>
+ ${hint(L('Fibroblastes dans la couronne · proches / éloignées','Fibroblasts in the ring · near / far'))}
+ <div class="la-row"><b>${pct(p.nearRing)} / ${pct(p.farRing)}</b></div>
+ <div class="la-flow">${[[L('Référence','Baseline'),p.before],[L('Poids fixes','Fixed weights'),p.fixed],[L('Réajusté','Refitted'),p.after]].map(([t,n])=>`<span>${t}<b>${auc(n)}</b></span>`).join(' → ')}</div>
+ <div role="img" aria-label="${z} · ${win} ${L('corrections','corrections')}, ${loss} ${L('nouvelles erreurs','new errors')}" class="la-matrix" style="grid-template-columns:repeat(${p.far},1fr)">${[...p.tiles].map(c=>`<i data-v="${c}"></i>`).join('')}</div>
+ ${row(L('Erreurs corrigées','Corrections'),win,'la-pos')}${row(L('Nouvelles erreurs','New errors'),loss,'la-neg')}${row(L('Classement inchangé','Unchanged'),p.tiles.length-loss-win)}</div>`
+ }).join('')}</div><div class="la-gap" id="laPairsText" aria-live="polite"></div>
+ ${hint(L('Les trois scores sont des AUC. Au milieu, on ajoute les termes de couleur aux coefficients de référence maintenus fixes. La grille compare le modèle de référence au modèle réajusté. Le gris désigne les paires qui ne sont pas mises en évidence à cette étape.','All three scores are AUCs. The middle score adds color terms while retaining the original baseline weights. The grid compares the baseline with the refitted model. Gray indicates pairs outside the current highlight.'))}`,
+ link('generalisation',L('Passer aux 170 zones','Explore all 170 regions'))+ref('reading-the-d04-and-d05-animation')));
+ $('laRanks').onchange=()=>{
+   const v=$('laRanks').value;
+   document.querySelectorAll('.la-matrix').forEach(e=>e.dataset.stage=v);
+   put('laPairsText',[L('D04 compte 506 paires et D05 en compte 483. Les mêmes cellules se répètent dans plusieurs comparaisons.','D04 has 506 pairs and D05 has 483. Each cell appears in multiple comparisons.'),L('En bleu, la couleur corrige 18 erreurs en D04 et 178 en D05. Il faut encore déduire les nouvelles erreurs.','In blue, color corrects 18 errors in D04 and 178 in D05. We still need to subtract the new errors.'),L('En D04, les 52 nouvelles erreurs dépassent les 18 corrections. L’essentiel de la perte survient au réajustement. En D05, seules 12 nouvelles erreurs s’ajoutent et le gain apparaît dès l’ajout de la couleur.','In D04, 52 new errors outweigh 18 corrections. Most of the loss comes from refitting. In D05, only 12 new errors appear and the gain is already visible with the original weights.')][v]);
+ };
+ $('laRanks').onchange();
+ sequence('laPairsPlay','laRanks',[0,1,2]);
+}else{
+ const u=new URL(location.href);u.searchParams.set('coupe','10x');u.searchParams.set('lang',fr?'fr':'en');u.hash='rank-pairs';
+ put('rank-pairs-slot',`<h3 id="rank-pairs">${L('Retrouver les deux zones de référence','Revisit the two reference regions')}</h3><p>${L('Les comparaisons ci-dessus portent sur '+active+'. Les grilles des 989 paires de D04 et D05 proviennent de la coupe initiale.','The comparisons above use '+active+'. The 989 pairs in the D04 and D05 grids come from the original section.')} <a href="${u.href.replaceAll('&','&amp;')}">${L('Ouvrir les grilles sur 10x','Open the 10x pair grids')} →</a></p>`);
+}
+// Spatial cells and region coordinates stay in the same orientation as the main tissue map.
+const pickZone=(prefix)=>`<div class="la-select"><button type="button" id="${prefix}Prev" aria-label="${L('Zone précédente','Previous region')}">‹</button><select aria-label="${L('Zone à examiner','Inspect region')}" id="${prefix}"></select><button type="button" id="${prefix}Next" aria-label="${L('Zone suivante','Next region')}">›</button></div><div id="${prefix}Read"></div>`;
+const legend=old=>`<div class="la-key"><span><i>+</i> ${L('gain','gain')}</span><span><i class="la-down">−</i> ${L('perte','loss')}</span><span><i class="la-even">=</i> ${L('égalité','tie')}</span>${old?`<span><i class="la-original"></i> ${L('4 zones initiales','original four')}</span>`:''}</div>`;
+function tissue(prefix,patient,items,describe,initial){
+ const map=$(prefix+'Map'),sel=$(prefix),out=$(prefix+'Read');
+ map.style.backgroundImage='url("data:image/png;base64,'+data.maps[patient]+'")';
+ map.setAttribute('role','group');map.setAttribute('aria-label',L('Carte des zones de ','Region map for ')+patient);
+ const byId=new Map(items.map(r=>[r.region,r])),keys=new Map();
+ let chosen=initial,available=[];
+ const label=r=>r.region+' · ΔAUC '+delta(r.value);
+ items.forEach(r=>{
+   const z=r.region,b=document.createElement('button');
+   b.type='button';b.tabIndex=-1;b.className='la-tile';b.dataset.code=z;
+   b.style.left=((z.charCodeAt(0)-65)*6.25)+'%';b.style.top=((Number(z.slice(1))-1)*128/2184*100)+'%';
+   b.dataset.origin=String(!!r.original);
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&b.dataset.hide!=='true')display(z)});
+   b.onclick=()=>{chosen=z;display(z)};
+   keys.set(z,b);map.appendChild(b);
+ });
+ map.onpointerleave=()=>display(chosen);
+ function display(z){
+   const record=byId.get(z);
+   if(!record||!available.includes(record))return;
+   sel.value=z;
+   keys.forEach((b,key)=>b.setAttribute('aria-pressed',String(z===key)));
+   out.innerHTML=describe(record);
+ }
+ function move(step){if(!available.length)return;const i=available.findIndex(r=>r.region===sel.value);chosen=available[(i+step+available.length)%available.length].region;display(chosen)}
+ $(prefix+'Prev').onclick=()=>move(-1);$(prefix+'Next').onclick=()=>move(1);
+ sel.onchange=()=>{chosen=sel.value;display(chosen)};
+ return (include,blank=false)=>{
+   available=items.filter(include);
+   for(const r of items){
+     const b=keys.get(r.region),hide=!include(r)||blank;
+     b.dataset.dir=b.textContent=sign(r.value);b.dataset.hide=String(hide);b.disabled=hide;b.setAttribute('aria-hidden',String(hide));b.setAttribute('aria-label',label(r));
+   }
+   sel.innerHTML=available.map(r=>`<option value="${r.region}">${label(r)}</option>`).join('');
+   if(!available.some(r=>r.region===chosen))chosen=available[0]?.region;
+   [sel,$(prefix+'Prev'),$(prefix+'Next')].forEach(e=>e.disabled=!available.length||blank);
+   if(!available.length||blank)out.innerHTML=hint(blank?L('Empreintes cellulaires seules, sans scores.','Cell footprints only, without scores.'):L('Aucune zone dans ce groupe.','No regions in this group.'));
+   else display(chosen);
+ };
+}
+const reg=db.regions.filter(r=>r.section===active).map(r=>{
+ const d=ten?db['10x-color-vs-ring'].find(v=>v.region===r.region):db['verona-regions'].find(v=>v.patient===active&&v.region===r.region);
+ return {...r,value:r.delta_auc, lead:!!(ten?d.color_beats_ring:d.within_patient_color_beats_ring), exception:!!(ten?d.exception:d.within_patient_exception),ring:ten?d.ring_only_auc:d.within_patient_ring_auc,color:ten?d.color_only_auc:d.within_patient_color_auc};
+});
+// Compare paired AUC scores on identical axes. The selected points also locate their squares in Figure 15C.
+const rowOf=z=>reg.find(r=>r.region===z);
+const pairs=window.spatialAnalysis.examples;
+const jumpRegion=new URL(location.href).searchParams.get('region');
+if(location.hash==='#gain'&&rowOf(jumpRegion))$('zcApp').dispatchEvent(new CustomEvent('locate-zones',{detail:[jumpRegion]}));
+const pickRegion=Object.fromEntries(reg.map(r=>[r.region,r.region]));
+const outliers=reg.filter(r=>r.exception);
+const lead=reg.filter(r=>r.lead),rest=reg.filter(r=>!r.lead),wins=a=>a.filter(r=>r.value>0).length;
+const shares=a=>a.length?wins(a)+' / '+a.length:'—';
+const pointStyle=v=>v>0?['dot',gain,gain]:v<0?['triangle',loss,loss]:['square',paper,grey];
+const regionSummary=(a,b)=>matrix([L('Zone','Region'),a.region,b.region],[
+ [L('Proches','Near'),a.near,b.near],[L('Éloignées','Far'),a.far,b.far],
+ [L('Couronne seule','Ring alone'),auc(a.ring),auc(b.ring)],[L('Couleur seule','Color alone'),auc(a.color),auc(b.color)],
+ [reference,auc(a.auc_baseline),auc(b.auc_baseline)],[augmented,auc(a.auc_with_color),auc(b.auc_with_color)],['ΔAUC',delta(a.value),delta(b.value)]]);
+put('study-explorer-slot',`<h3 id="study-explorer">${L('Dans quelles zones le classement change-t-il ?','Where does the ranking change?')}</h3>`+
+ view('exception-map',heading('Fig. 15C.2 · '+active+' · '+reg.length+L(' zones',' regions'),L('Une paire de scores par zone','One pair of scores per region')),
+ gainKey+`<div class="sc-layout"><div id="aucPlot"></div><div><div class="sc-choices">${select('pairA',L('Zone A','Region A'),pickRegion,pairs[0])}${select('pairB',L('Zone B','Region B'),pickRegion,pairs[1])}</div><div id="pairRead" aria-live="polite"></div><button type="button" id="pairMap">${L('Situer les deux zones sur la coupe','Locate both regions on the section')} ↑</button></div></div>`+
+ hint(L('Un point au-dessus de la diagonale indique un gain. Choisissez un point pour changer la zone A. Les listes permettent aussi de distinguer des points superposés. Ce graphique utilise toujours les bandes verticales et une marge de 128 µm.','A point above the diagonal indicates a gain. Select a point to change region A. The lists also distinguish overlapping points. The comparison uses vertical strips and a 128 µm buffer.'))+
+ notes(L('Quand la couleur seule devance la couronne seule, le modèle enrichi progresse dans ','When color alone beats the ring alone, the augmented model improves in ')+`<b>${shares(lead)}</b>${L(' zones, contre ',' regions, versus ')}<b>${shares(rest)}</b>${L(' ailleurs. Ces deux comparaisons réutilisent les mêmes cellules.',' elsewhere. Both comparisons reuse the same cells.')}`)+
+ (outliers.length?`<div class="sc-exceptions"><label>${L('Exceptions à cette tendance','Exceptions to this pattern')} · ${outliers.length} <select id="outlyingRegion"><option value="">${L('Choisir la zone A','Choose region A')}</option>${outliers.map(r=>`<option value="${r.region}">${r.region} · Δ ${delta(r.value)}</option>`).join('')}</select></label></div>`:'')+
+ (ten?hint(L('En séparant les cellules en deux moitiés, on peut classer les zones sur l’une et mesurer le gain sur l’autre. L’écart moyen entre les quarts supérieur et inférieur vaut +0,107 d’AUC et reste à +0,101 sans D04 et D05. Les répétitions portent sur une seule coupe.','Splitting the cells in half lets us rank regions on one half and measure gain on the other. The top quarter gains 0.107 AUC more than the bottom quarter on average, or 0.101 after excluding D04 and D05. Repeated splits still use one section.')):''),
+ csv(ten?'10x-color-vs-ring':'verona-regions',L('Comparaisons','Comparisons'))+ref(ten?'checking-the-pattern-across-170-regions':'testing-the-pattern-in-verona')));
+if($('outlyingRegion'))$('outlyingRegion').onchange=()=>{
+ const id=$('outlyingRegion').value;if(!id)return;
+ $('pairA').value=id;$('pairA').onchange();
+};
+const xx=v=>42+280*v, yy=v=>307-280*v;
+function plotPaired(){
+ const grid=[0,.25,.5,.75,1].map(t=>line(xx(t),27,xx(t),307)+line(42,yy(t),322,yy(t))+txt(xx(t),325,num(t,t%1?2:0))+txt(34,yy(t)+4,num(t,t%1?2:0),'end')).join('');
+ const points=reg.map(r=>{
+   const title=r.region+' · '+auc(r.auc_baseline)+' → '+auc(r.auc_with_color);
+   return `<g data-region="${r.region}" class="sc-hover"><title>${title}</title>${shape(xx(r.auc_baseline),yy(r.auc_with_color),3.35,...pointStyle(r.value),'opacity=".78"')}</g>`;
+ }).join('');
+ const label=L('AUC avec couleur','AUC with color'),baseLabel=L('AUC de référence','Baseline AUC');
+ put('aucPlot',graph(346,354,label+' / '+baseLabel+' · '+active,txt(42,15,label,'start','sc-title')+grid+line(42,307,322,27,'neutral')+txt(182,347,baseLabel,'middle','sc-title')+points+'<g id="highlightAuc" pointer-events="none"></g>'));
+}
+plotPaired();
+function compareRegions(){
+ const a=rowOf($('pairA').value),b=rowOf($('pairB').value);
+ if($('outlyingRegion'))$('outlyingRegion').value=a.exception?a.region:'';
+ put('pairRead',regionSummary(a,b));
+ // Place the two labels in free plot space. The coordinates of the data stay fixed.
+ const occupied=reg.map(r=>[xx(r.auc_baseline),yy(r.auc_with_color)]);
+ const labels=[];
+ const overlay=[a,b].map(r=>{
+  const x=xx(r.auc_baseline),y=yy(r.auc_with_color);
+  let cost=Infinity,anchor=[x,y];
+  for(let dist=24;dist<=176;dist+=8){
+   if(cost<dist)break;
+   for(let j=0;j<20;j++){
+    const angle=j*Math.PI/10,tx=x+dist*Math.cos(angle),ty=y+dist*Math.sin(angle);
+    if(tx<61||tx>303||ty<38||ty>296)continue;
+    if(labels.some(([u,v])=>Math.abs(tx-u)<39&&Math.abs(ty-v)<23))continue;
+    const cover=occupied.filter(([u,v])=>Math.abs(tx-u)<21&&Math.abs(ty-v)<14).length;
+    const score=dist+cover*150+4*Math.abs(Math.sin(angle));
+    if(score<cost){anchor=[tx,ty];cost=score}
+   }
+  }
+  labels.push(anchor);
+  const [u,v]=anchor,len=Math.hypot(u-x,v-y)||1;
+  return line(x+(u-x)*8/len,y+(v-y)*8/len,u,v,'sc-axis')+
+    `<circle cx="${x}" cy="${y}" r="8" class="sc-picked"/>`+
+    txt(u,v+4,r.region,'middle','sc-label');
+ });
+ put('highlightAuc',overlay.join(''));
+
+}
+for(const id of ['pairA','pairB'])$(id).onchange=()=>{
+ const other=$(id==='pairA'?'pairB':'pairA');
+ if(other.value===$(id).value)other.value=reg.find(r=>r.region!==other.value).region;
+ compareRegions();
+};
+compareRegions();
+$('aucPlot').onclick=e=>{const z=e.target.closest('[data-region]')?.dataset.region;if(z){$('pairA').value=z;$('pairA').onchange()}};
+function scrollToId(id){location.hash=id;$(id).scrollIntoView({block:'start',behavior:'instant'})}
+$('pairMap').onclick=()=>{
+ $('axisE').value='0';$('gapE').selectedIndex=0;$('levelE').value='local';$('axisE').dispatchEvent(new Event('change'));
+ $('zcApp').dispatchEvent(new CustomEvent('locate-zones',{detail:[$('pairA').value,$('pairB').value]}));scrollToId('gain');
+};
+$('zcApp').addEventListener('explain-zones',e=>{
+ if($('zcDialog').open)$('zcClose').click();
+ $('pairA').value=e.detail[0];$('pairB').value=e.detail[1];compareRegions();scrollToId('exception-map');
+});
+
+const splitRows=db['verona-splits'];
+const why='why-vr23-stands-out';
+const locationFigure=view('vr23-map',heading(L('Fig. 15C.4b · VR23','Fig. 15C.4b · VR23'),L('Les mêmes endroits donnent-ils le même résultat ?','Do the same locations give the same result?')),
+ `<div class="la-controls">${select('laLocTrain',training,dual,'within_patient')}${select('laLocations',L('Zones et annotations','Regions and labels'),{transfer:L('4 · Transfert initial','4 · Original transfer'),original:L('4 · Profils, mêmes endroits','4 · Profiles, same sites'),extra:L('143 · Profils, autres zones','143 · Profiles, new sites'),all:L('147 · Tous les profils','147 · All profile regions')},'all')}${run('laLocPlay')}</div>
+ <div class="la-columns la-visual"><div><div class="la-map" id="laSiteMap"></div>${legend(true)}${hint(L('Les contours dorés repèrent les zones initiales lorsqu’elles sont visibles. Survolez ou sélectionnez un carré.','Gold outlines identify the original regions when shown. Hover over or select a square.'))}</div>
+ <div><div id="laLocOutput" aria-live="polite"></div>${pickZone('laSite')}</div></div>
+ <p class="la-note">${L('Aux quatre mêmes endroits, les profils retiennent 152 cellules au lieu de 64. Si l’on exige les mêmes cellules et au moins cinq proches et cinq éloignées avec chaque définition, aucune zone ne subsiste. On ne peut donc pas isoler le seul effet de la définition du voisin.','The four locations stay fixed, but profiles score 152 cells there instead of 64. Requiring identical cells and at least five near and five far under each definition leaves no eligible region. We cannot isolate the effect of changing the neighbor definition alone.')}</p>
+ `,csv('verona-eligibility',L('Sélection','Eligibility'))+csv('vr23-locations',L('Lieux','Sites'))+csv('verona-profile-regions',L('537 zones des profils','537 profile regions')));
+// Verona. Jitter is confined to the categorical axis. Each y is an original regional difference.
+const vData=db['verona-regions'];
+const patientKeys=Object.fromEntries(vData.map(r=>[r.patient+'-'+r.region,r.patient+' · '+r.region]));
+const firstCase=ten?'VR23':active;
+put('verona-pattern-slot',`<h3 id="verona-pattern">${L('Le gain se maintient-il chez un autre patient ?','Does the gain persist in a held-out patient?')}</h3>`+
+ notes(L('Les trois tests reprennent les mêmes 148 zones de Vérone. Seules les données utilisées pour ajuster les régressions changent. Les annotations ont été transférées depuis la référence 10x.','All three tests reuse the same 148 Verona regions. Only the data used to fit the regressions change. Cell labels were transferred from the 10x reference.'))+
+ view('patient-distributions',heading('Fig. 15C.3 · '+L('Vérone','Verona'),L('Distribution des gains par patient','Distribution of gains by patient')),
+ `<div class="la-controls">${select('vrDesign',training,train,'other_patients')}${select('vrSpot',L('Point sélectionné','Selected point'),patientKeys,firstCase+'-'+vData.find(r=>r.patient===firstCase).region)}</div>`+
+ key([...symbolKeys,[L('Moyenne','Mean'),'diamond',paper,ink]])+
+ '<div class="swarm-wrap" id="swarm"></div><div id="vrRead" class="sc-panel" aria-live="polite"></div><div id="vrStats"></div>'+
+ hint(L('Un point représente une zone. Seule sa hauteur mesure le gain. Le décalage horizontal sépare les points proches. Des zones voisines partagent du contexte et ne constituent pas des patients indépendants.','Each point represents one region. Only height encodes gain. Horizontal offsets separate nearby points. Adjacent regions share context and are not independent patients.')),
+ csv('verona-regions',L('148 zones','148 regions'))+csv('verona-splits',L('Découpages','Splits'))+ref('testing-the-pattern-in-verona')));
+const centerY=(v,H)=>24+(0.8-v)*(H-66)/1.2;
+let coords={};
+function showSpot(){
+ const id=$('vrSpot').value,r=vData.find(a=>a.patient+'-'+a.region===id),k=$('vrDesign').value+'_';
+ const u=new URL(location.href);u.searchParams.set('coupe',r.patient);u.searchParams.set('lang',fr?'fr':'en');u.hash='gain';u.searchParams.set('region',r.region);
+ const p=coords[id];
+ $('vrPointer').setAttribute('cx',p[0]);$('vrPointer').setAttribute('cy',p[1]);
+ put('vrRead',row(patientKeys[id]+' · '+r.near+' / '+r.far+L(' proches / éloignées',' near / far'),auc(r[k+'baseline_auc'])+' → '+auc(r[k+'with_color_auc'])+' · Δ '+delta(r[k+'delta_auc']),cls(r[k+'delta_auc']))+`<a href="${u.href}">${L('Situer sur la carte par bandes · ','Locate on strip-based map · ')+r.patient+' / '+r.region} ↗</a>`);
+}
+function swarmPlot(){
+ const design=$('vrDesign').value,field=design+'_delta_auc',summary=summaryFor(design,'Verona');
+ const width=Math.max(300,Math.min(700,$('swarm').clientWidth||660)),H=width<460?345:372,left=50,right=8;
+ const col=(width-left-right)/4,y=v=>centerY(v,H);
+ const R=width<400?2.45:width<550?3.1:3.85;
+ const ticks=[-.4,-.2,0,.2,.4,.6,.8].map(t=>line(left,y(t),width-right,y(t),t?'grid-line':'neutral')+txt(left-9,y(t)+4,t?delta(t,1):'0','end')).join('');
+ const rows=patients.map(p=>summaryFor(design,p));
+ let pts='';
+ coords={};
+ rows.forEach((s,i)=>{
+  const center=left+(i+.5)*col;
+  pts+=txt(center,H-22,s.scope,'middle','sc-title')+txt(center,H-6,'n='+s.regions);
+  const placed=[[center,y(s.mean_delta),6]];
+  const regions=vData.filter(r=>r.patient===s.scope).sort((a,b)=>a[field]-b[field]);
+  for(const r of regions){
+    const Y=y(r[field]),id=r.patient+'-'+r.region;
+    let X=center,best=-Infinity;
+    for(let j=0;j<=Math.floor((col*.46-R)/1.4)*2;j++){
+      const x=center+Math.ceil(j/2)*(j%2?1:-1)*1.4;
+      const clearance=Math.min(...placed.map(([a,b,r0])=>Math.hypot(x-a,Y-b)-r0));
+      if(clearance>best){X=x;best=clearance}
+      if(clearance>=R+1.6)break;
+    }
+    placed.push([X,Y,R]);coords[id]=[X,Y];
+    pts+=`<g data-spot="${id}" class="sc-hover"><title>${id} · ${delta(r[field])}</title>${shape(X,Y,R,...pointStyle(r[field]),'opacity=".88"')}</g>`;
+  }
+  pts+=shape(center,y(s.mean_delta),6.2,'diamond',paper,ink);
+ });
+ put('swarm',graph(width,H,L('Variation d’AUC dans les 148 zones','AUC change across 148 regions')+' · '+train[design],txt(left,14,'ΔAUC','start','sc-title')+ticks+pts+'<circle id="vrPointer" class="sc-picked" r="7.5"/>'));
+ const split=splitRows.find(r=>r.training===design&&r.scope==='Pooled');
+ put('vrStats',matrix([L('Patient','Patient'),L('Gains','Gains'),L('Réf.','Base'),L('Avec RVB','With RGB'),'ΔAUC'],rows.map(r=>[r.scope,r.gain+' / '+r.regions,auc(r.baseline_auc),auc(r.with_color_auc),delta(r.mean_delta)]))+
+ notes(L('Le gain moyen vaut ','Mean gain is ')+`<b>${delta(summary.mean_delta)}</b>${L(' par zone et ',' per region and ')}<b>${delta(summary.equal_section_delta)}</b>${L(' à poids égal par patient.',' with equal patient weights.')} ${summary.gain} ${L('gains','gains')} · ${summary.loss} ${L('baisses','losses')} · ${summary.tie} ${L('égalités','ties')}.`)+
+ hint(L('Quand la couleur seule devance la couronne seule, le modèle enrichi progresse dans ','When color alone beats the ring alone, the augmented model improves in ')+split.color_leads_gains+' / '+split.color_leads_total+L(' zones, contre ',' regions, versus ')+split.ring_leads_or_ties_gains+' / '+split.ring_leads_or_ties_total+L(' ailleurs.',' elsewhere.'))+
+ hint(L('En classant les zones sur une moitié des cellules et en évaluant le gain sur l’autre, l’écart entre les quarts extrêmes vaut ','Ranking regions on half the cells and measuring gain on the other half gives a top-to-bottom quarter gap of ')+delta(split.top_minus_bottom)+L(' d’AUC pour Vérone. Dans VR23, avec seulement quatre zones, il vaut ',' AUC for Verona. In VR23, with only four regions, it is ')+delta(splitRows.find(r=>r.training===design&&r.scope==='VR23').top_minus_bottom)+'.'));
+ showSpot();
+}
+$('swarm').onclick=e=>{const spot=e.target.closest('[data-spot]');if(spot){$('vrSpot').value=spot.dataset.spot;showSpot()}};
+$('vrSpot').onchange=showSpot;$('vrDesign').onchange=swarmPlot;
+swarmPlot();
+let widthBefore=$('swarm').clientWidth;
+new ResizeObserver(()=>{if($('swarm').clientWidth!==widthBefore){widthBefore=$('swarm').clientWidth;swarmPlot()}}).observe($('swarm'));
+// Eligibility is a count, with both axes defined by the label rules.
+const rules=['transfer','profile'],names=[L('Transfert','Transfer'),L('Profils','Profiles')];
+const vElig=db['verona-eligibility'].filter(r=>r.patient==='VR23');
+const colorsTable=`<table class="simple sc-data"><caption>${L('Zones admissibles selon les deux annotations','Eligible regions by label definition')}</caption><thead><tr><th>${L('Tumeur ↓','Tumor ↓')}</th>${names.map(n=>`<th scope="col">${L('Fibroblastes','Fibroblasts')}<br>${n}</th>`).join('')}</tr></thead><tbody>${rules.map((r,i)=>`<tr><th scope="row">${names[i]}</th>${rules.map(c=>{const n=vElig.find(q=>q.tumor_rule===r&&q.fibroblast_rule===c).scored;return `<td class="sc-fill" style="--shade:${n/147*29}%">${n}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+put('vr23-slot',`<h3 id="vr23-size">${L('Pourquoi VR23 se distingue-t-il ?','Why does VR23 stand out?')}</h3>`+
+ notes(L('Les quatre zones initiales comptent 40 cellules proches et 24 éloignées. Avec les bandes spatiales, retirer une seule zone fait varier le gain moyen de −0,019 à +0,030. Pour savoir ce que change la sélection des cellules, on peut croiser les annotations transférées avec celles reconstruites à partir des profils d’ARN de Vérone.','The four original regions contain 40 near and 24 far cells. With spatial strips, omitting one region shifts the mean gain between −0.019 and +0.030. To examine selection, we can cross the transferred labels with labels reconstructed from Verona RNA profiles.'))+
+ view('vr23-selection',heading('Fig. 15C.4a · VR23',L('Quelles cellules entrent dans le calcul ?','Which cells enter the analysis?')),
+ `<div class="sc-layout">${colorsTable}<div>${notes(L('En changeant uniquement la définition tumorale, on passe de <b>4 à 128</b> zones. En changeant aussi la définition des fibroblastes, on atteint <b>147</b> zones. Les deux méthodes utilisent les ARN.','Changing only the tumor definition increases eligibility from <b>4 to 128</b> regions. Changing the fibroblast definition too yields <b>147</b> regions. Both methods use RNA.'))}</div></div>`+
+ hint(L('Les zones retenues avec les autres annotations ne s’ajoutent pas aux 318 zones principales. Sur l’ensemble de Vérone, les deux définitions de proximité divergent pour 449 des 2 639 cellules comparées.','These sensitivity analyses do not add to the 318 primary regions. Across the four Verona patients, proximity labels disagree for 449 of the 2,639 cells compared.')),ref(why))+
+ locationFigure+`<p id="vr23-immune">${L('Dans VR23, les zones du quart le plus riche en lymphocytes T cytotoxiques ont un gain spatial moyen de +0,062, contre +0,132 dans le quart le moins riche. Le sens de cette association varie selon le patient. On ne peut pas attribuer l’écart à une cause immunitaire.','In VR23, regions in the highest quarter of cytotoxic T-cell share gain 0.062 on average with spatial strips, compared with 0.132 in the lowest quarter. The direction varies across patients. This does not establish an immune cause.')}</p>`);
+
+// Orthogonal controls. Keep the denominator and the endpoint next to each result.
+const checks=window.spatialAnalysis.checks;
+const {protein,rna}=checks.fap;
+const actaRows=['10x','Verona'].map(id=>{
+ const a=rna[id+'_20_1_spatial'];
+ return [id==='Verona'?L('Vérone','Verona'):id,a.common,delta(a.original),delta(a.selected)];
+});
+put('evidence',`<h3>${L('Que reste-t-il à vérifier indépendamment des ARN ?','What still needs to be checked independently of RNA?')}</h3>`+
+ view('control-matrix',heading(L('Fig. 15C.5 · Contrôles','Fig. 15C.5 · Controls'),L('Ce que chaque test permet de conclure','What each test can establish')),
+ matrix([L('Mesure','Measure'),L('Résultat observé','Observed result'),L('Limite','Limitation')],[
+  ['<span id="histologie">H&E · 10x</span>',L('Le modèle d’image place 4 235 des 4 241 centres près du tissu conjonctif.','The image model places 4,235 of 4,241 centers near connective tissue.'),L('Six centres éloignés restent dispersés. Aucune zone ne permet d’estimer le gain local avec cette définition.','The six far centers are scattered. No region supports a local gain estimate under this definition.')],
+  ['<span id="apparies">TROP2 · 10x</span>',L('Sur les 132 zones communes, le gain passe de +0,113 à +0,115 après sélection des cellules du quart supérieur d’intensité TROP2.','On 132 shared regions, gain changes from +0.113 to +0.115 after selecting cells in the top quarter of TROP2 intensity.'),L('Le filtre porte sur les cellules centrales. Les fibroblastes restent identifiés par les ARN.','This filter applies to the central cells. RNA still identifies the fibroblasts.')],
+  ['<span id="blind"><span id="blind-review">'+L('Tri des zones','Region selection')+'</span></span>',L('À Vérone, le tri par dispersion des couleurs repère 42 gains sur 272 carrés examinés. Seuls 53 sont évaluables.','In Verona, color spread identifies 42 gains among 272 reviewed squares. Only 53 are scorable.'),L('À nombre égal de carrés évaluables par patient, le hasard donne 40,1 gains en moyenne. Cette règle ne permet pas de choisir les zones à l’avance de manière fiable.','Matching scorable counts within patients gives 40.1 expected gains by chance. The rule does not reliably identify regions in advance.')]
+ ],'','sc-control-table')+hint(L('H&E désigne la coloration à l’hématoxyline et à l’éosine. Le tissu conjonctif identifié sur l’image regroupe plusieurs types cellulaires.','H&E denotes hematoxylin and eosin staining. Image-based connective tissue labels cover several cell types.')),
+ ref('how-to-interpret-the-independent-checks')+csv('blind-yield',L('Tri des zones','Region selection')))+
+ view('fap',heading(L('Fig. 15C.6 · Biopsies','Fig. 15C.6 · Biopsies'),L('FAP et αSMA désignent-ils les mêmes voisinages ?','Do FAP and αSMA identify the same neighborhoods?')),
+ `<div class="la-controls">${select('markerRadius',L('Distance entre centres','Center distance'),{10:'10 µm',20:'20 µm',30:'30 µm'},20)}</div><div class="sc-layout" id="markerStats" aria-live="polite"></div>`+
+ hint(L('L’analyse porte sur une série distincte de 32 patients. Chaque centre tumoral compte une fois. Deux voisins distincts peuvent expliquer la présence des deux signaux. Ces biopsies ne disposent pas des ARN spatiaux appariés nécessaires pour tester Laminar.','These 32 patients form a separate cohort from Xenium. Each tumor center counts once. Two distinct neighbors can account for the two signals. These biopsies lack the matched spatial RNA needed to test Laminar.')),
+ '<a href="https://zenodo.org/records/17969216" target="_blank" rel="noopener">Zenodo · 17969216 ↗</a>')+
+ view('acta2',heading('Fig. 15C.7 · ACTA2',L('Que change le filtre ARN à 20 µm ?','What changes with the RNA filter at 20 µm?')),
+ matrix([L('Série','Dataset'),nZones,L('Δ sans filtre','Δ unfiltered'),L('Δ avec filtre','Δ filtered')],actaRows,L('Gain d’AUC sur les zones communes','AUC gain in shared regions'))+
+ notes(L('Après réajustement, exiger au moins un transcrit ACTA2 dans le fibroblaste réduit le gain dans la coupe 10x et l’augmente légèrement à Vérone. Dans le contrôle à prédictions fixes, les écarts restent dans la plage des filtres aléatoires.','After refitting, requiring at least one ACTA2 transcript in a fibroblast lowers the gain in 10x and slightly increases it in Verona. In the fixed-prediction check, changes remain within the range of random filters.'))+
+ hint(L('ACTA2 mesure ici un ARN. Il ne confirme pas la présence de la protéine αSMA.','ACTA2 here is an RNA measurement. It does not confirm αSMA protein.')))+
+ `<p id="mpPilot">${L('Dans les deux fenêtres pilotes CosMx, le critère de profil fibroblastique sans filtre ACTA2 donne un gain de <b>+0,026 sur sept zones</b>. Il est positif sur la lame 1 (+0,057 sur cinq zones) et négatif sur la lame 5b3 (−0,052 sur deux). Le test qui suit change de critère et de champs.','In two CosMx pilot windows, the fibroblast-like profile without the ACTA2 filter gives a gain of <b>+0.026 across seven regions</b>. It is positive on slide 1 (+0.057 across five regions) and negative on slide 5b3 (−0.052 across two). The following test changes both the target and the fields.')}</p>`);
+function markerTable(){
+ const p=protein.paired[$('markerRadius').value];
+
+ const cell=n=>`<td class="sc-fill" style="--shade:${n/p.total*42}%">${num(n)}</td>`;
+ put('markerStats',`<table class="simple sc-data"><caption>${L('Centres tumoraux par voisinage','Tumor centers by neighborhood')}</caption><thead><tr><th></th><th scope="col">αSMA +</th><th scope="col">αSMA −</th></tr></thead><tbody><tr><th scope="row">FAP +</th>${cell(p.shared)}${cell(p.fonly)}</tr><tr><th scope="row">FAP −</th>${cell(p.sonly)}${cell(p.total-p.union)}</tr></tbody></table><div>${row(L('Au moins un marqueur','At least one marker'),num(p.union)+' / '+num(p.total))}${row(L('Les deux','Both'),num(p.shared))}${row(L('Un seul','Just one'),num(p.fonly+p.sonly))}${hint(L('Le signe + indique au moins un voisin positif pour le marqueur.','A + indicates at least one neighbor positive for the marker.'))}</div>`);
+}
+$('markerRadius').onchange=markerTable;markerTable();
+
+// Counts are [annotation][prediction]. Each supported row sums to 100%.
+const conf=window.spatialAnalysis.errors;
+const cellNames=L(['Macrophages','Tumeur CFTR−','Endothélium','Métaplasiques','Tumeur','Endocrines 1','Fibroblastes','Endocrines 2','Endoth. lymph.','Lymphocytes T','CXCL9/10','Lymphocytes B','Muscle lisse','Mastocytes','Acineuses','Canalaires'],['Macrophages','CFTR− tumor','Endothelial','Metaplastic','Tumor','Endocrine 1','Fibroblasts','Endocrine 2','Lymph. endoth.','T cells','CXCL9/10','B cells','Smooth muscle','Mast cells','Acinar','Ductal']);
+const cellOptions=Object.fromEntries(cellNames.map((t,i)=>[i,(i+1)+' · '+t]));
+const meshOptions=Object.fromEntries(conf.map(t=>[t.size,t.size+' µm']));
+put('confusions',`<h3 id="niches">${L('La couleur suffit-elle à identifier un territoire ?','Does color alone identify a tissue territory?')}</h3>`+
+ notes(L('Ici, on cherche à retrouver l’annotation d’une case à partir de sa couleur. La classe est attribuée par vote des 15 couleurs les plus proches dans les bandes d’apprentissage. Cette tâche est distincte du classement des cellules par proximité.','Here we try to recover a bin’s annotation from its color. The 15 closest colors in the training strips vote on its class. This task differs from ranking cells by proximity.'))+
+ view('erreurs',heading('Fig. 15D · '+active,L('Matrice de confusion par type cellulaire','Cell-type confusion matrix')),
+ `<div class="la-controls">${select('sizeG',L('Maille','Bin size'),meshOptions,16)}${select('viewG',L('Contexte','Context'),{all:L('Toutes les cases','All bins'),core:L('Zones homogènes','Homogeneous areas'),mixed:L('Zones mixtes','Mixed areas'),tf:L('Interfaces tumeur–fibroblastes','Tumor–fibroblast interfaces')},'all')}</div>
+ <div class="sc-layout confusion"><div><div id="cmPlot"></div><div class="cm-scale"><span>0 %</span><i></i><span>100 %</span><span class="cm-empty"></span>${L('Sans effectif','No support')}</div></div>
+ <div><div class="sc-choices">${select('truthG',L('Annotation en ligne','Row annotation'),cellOptions,6)}${select('predictionG',L('Prédiction en colonne','Column prediction'),cellOptions,2)}</div><div class="sc-panel" id="cmRead" aria-live="polite"></div><div id="cmSummary"></div></div></div>`+
+ hint(L('Chaque ligne représente 100 % des cases d’une annotation. La diagonale correspond aux prédictions correctes. Touchez une case pour lire les effectifs. Les hachures indiquent une classe absente du sous-ensemble.','Each row represents 100% of bins with one annotation. The diagonal marks correct predictions. Select a square to read counts. Hatching indicates a class absent from the subset.'))+
+ hint(L('Le test réserve une bande verticale sur quatre avec un tampon de 128 µm. Les sous-groupes exigent au moins deux autres cases annotées dans un rayon de 1,6 maille. Les deux types tumoraux sont réunis pour définir le contexte uniquement.','The test holds out one of four vertical strips with a 128 µm buffer. Context subsets require at least two other annotated bins within 1.6 bin widths. The two tumor classes are combined only to define context.')+(ten?'':L(' Les annotations de Vérone sont estimées.',' Verona labels are inferred.'))),
+ `<a id="cmDownload" download>${L('Effectifs de la matrice','Matrix counts')} ↓ CSV</a>`+link('atlas',L('Voir la coupe','View tissue'))));
+const cmValues=()=>conf.find(q=>q.size===+$('sizeG').value)[$('viewG').value];
+const countCells=a=>a.reduce((s,n)=>s+n,0);
+function inspectMatrix(){
+ const i=+$('truthG').value,j=+$('predictionG').value,a=cmValues(),n=countCells(a[i]),v=a[i][j];
+ document.querySelectorAll('#cmPlot .cm-current').forEach(e=>e.classList.remove('cm-current'));
+ $('cm-'+i+'-'+j).classList.add('cm-current');
+ put('cmRead','<strong>'+cellNames[i]+' → '+cellNames[j]+'</strong>'+(n?row(i===j?L('Retrouvées','Correct'):L('Confusions','Misclassified'),num(v)+' / '+num(n)+' · '+pct(v/n)):hint(L('Aucune case avec cette annotation.','No bin carries this annotation.'))));
+}
+function drawMatrix(){
+ const a=cmValues(),width=Math.max(266,Math.min(545,$('cmPlot').clientWidth||460)),compact=width<395;
+ const left=compact?29:128,top=45,step=(width-left-6)/16,sz=step*.94;
+ const diag=countCells(a.map((r,i)=>r[i])),N=countCells(a.map(countCells));
+ let body=`<defs><pattern id="cmStripe" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0,6L6,0" stroke="${grey}" opacity=".36"/></pattern></defs>`;
+ body+=txt(left,14,L('Classe prédite →','Predicted class →'),'start','sc-title');
+ for(let i=0;i<16;i++){
+  const y=top+step*i,total=countCells(a[i]);
+  body+=txt(left-7,y+step/2+4,compact?i+1:cellNames[i]+'  '+(i+1),'end')+txt(left+step*(i+.5),top-7,i+1);
+  for(let j=0;j<16;j++){
+   const v=a[i][j],title=cellNames[i]+' → '+cellNames[j]+' · '+v+' / '+total;
+   const fill=total?'color-mix(in srgb,var(--blue) '+(100*v/total)+'%,var(--cm-base))':'url(#cmStripe)';
+   body+=`<rect data-cell="${i}-${j}" id="cm-${i}-${j}" x="${left+step*j}" y="${y}" width="${sz}" height="${sz}" fill="${fill}"><title>${title}</title></rect>`;
+  }
+ }
+ put('cmPlot',graph(width,top+step*16+3,L('Lignes par annotation, colonnes par prédiction','Annotation rows and prediction columns'),body));
+ put('cmSummary',row(L('Cases évaluées','Evaluated bins'),num(N))+row(L('Correctes','Correct'),num(diag))+row(L('Exactitude','Accuracy'),N?pct(diag/N):'—')+hint(L('Chaque case a le même poids. Les classes rares peuvent être mal reconnues même si le score global est élevé.','Accuracy weights each bin equally. Rare classes can be poorly recognized even with high overall accuracy.')));
+ const source=$('cmDownload'),rows=[['annotation',...cellNames],...cellNames.map((k,i)=>[k,...a[i].slice(0,16)])];
+ if(source.href.startsWith('blob:'))URL.revokeObjectURL(source.href);
+ source.download=active+'-'+$('sizeG').value+'um-'+$('viewG').value+'.csv';
+ source.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')+'\n'],{type:'text/csv;charset=utf-8'}));
+ inspectMatrix();
+}
+$('cmPlot').onclick=e=>{const cell=e.target.closest('[data-cell]');if(!cell)return;const [i,j]=cell.dataset.cell.split('-');$('truthG').value=i;$('predictionG').value=j;inspectMatrix()};
+$('truthG').onchange=$('predictionG').onchange=inspectMatrix;
+$('sizeG').onchange=$('viewG').onchange=drawMatrix;
+drawMatrix();let cmWidth=$('cmPlot').clientWidth;
+new ResizeObserver(()=>{if($('cmPlot').clientWidth!==cmWidth){cmWidth=$('cmPlot').clientWidth;drawMatrix()}}).observe($('cmPlot'));
+
+const transferRows=db['verona-regions'].filter(r=>r.patient==='VR23');
+const sites=db['verona-profile-regions'].filter(r=>r.patient==='VR23').map(r=>{
+ const orig=transferRows.find(t=>t.region===r.region);return {...r,original:!!orig,orig,value:r.profile_gain};
+});
+const siteDetail=r=>{
+ const base=$('laLocations').value==='transfer',o=base?r.orig:r;
+ return row(L('Zone','Region')+' '+r.region,r.original?L('Initiale','Original'):L('Supplémentaire','Additional'))+row(L('Proches / éloignées','Near / far'),o.near+' / '+o.far)+row('ΔAUC',delta(r.value),cls(r.value))+
+ (!base?row(L('T cytotoxiques','Cytotoxic T'),pct(r.profile_cytotoxic_T_fraction)):'')+
+ (r.original?hint(L('Cellules évaluées · transfert → profils','Scored cells · transfer → profiles')+' '+(r.orig.near+r.orig.far)+' → '+(r.near+r.far)):'');
+};
+const setSites=tissue('laSite','VR23',sites,siteDetail,'C03');
+function redrawSites(){
+ const method=$('laLocTrain').value,spatial=method==='within_patient',group=$('laLocations').value;
+ const loc=db['vr23-locations'].find(r=>r.training===method);
+ const orig=splitRows.find(r=>r.training===method&&r.scope==='VR23');
+ sites.forEach(r=>r.value=group==='transfer'&&r.original?r.orig[method+'_delta_auc']:spatial?r.profile_gain:r.profile_other_patients_gain);
+ setSites(r=>group==='all'||(group==='extra'?!r.original:r.original));
+ const vals={transfer:orig.mean_gain,original:loc.original_four_gain,extra:loc.additional_143_gain,all:loc.all_147_gain};
+ const labels={transfer:L('Transfert · 4','Transfer · 4'),original:L('Profils · mêmes 4','Profiles · same 4'),extra:L('Profils · 143 autres','Profiles · 143 others'),all:L('Profils · 147','Profiles · 147')};
+ put('laLocOutput',`<div class="la-sub">${meanGain} · ΔAUC</div>`+Object.entries(vals).map(([k,v])=>`<div class="${k===group?'la-active':''}">${row(labels[k],delta(v),cls(v))}</div>`).join('')+hint(L('Écart de gain entre quarts extrêmes des 147 zones','Top vs. bottom quarter gain gap across 147 regions')+' · '+delta(spatial ? .144 : .102)));
+}
+$('laLocTrain').onchange=$('laLocations').onchange=redrawSites;redrawSites();
+sequence('laLocPlay','laLocations',['transfer','original','extra','all'],6000);
+// RNA coverage in a fixed population. No model predictions enter this figure.
+(()=>{
+ const slides=['1','2','3','4','5','5b2','5b3','6'];
+ const rows=db['cosmx-zones'], controls=db['cosmx-controls'];
+ const keys=new Map();
+ for(const r of rows){
+  const key=[r.slide,r.field,r.zone].join('/');
+  if(!keys.has(key))keys.set(key,{slide:String(r.slide)});
+  keys.get(key)[r.group]=r
+ }
+ const regions=Array.from(keys.values());
+ const sum=(a,f)=>a.reduce((s,d)=>s+f(d),0);
+ const mean=(a,f)=>sum(a,f)/a.length;
+ const points=x=>delta(x,2)+' '+L('pt','pp');
+ const markers={
+  IDO1:L('Newman et ses collègues ont étudié la voie du tryptophane. L’ARN d’IDO1 seul ne montre ni la production de formate ni son transfert.','Newman and colleagues studied the tryptophan pathway. IDO1 RNA alone cannot show formate production or transfer.'),
+  SUCNR1:L('Ce gène code un récepteur du succinate. Son ARN ne renseigne ni sur la concentration en succinate ni sur la succinylation de SHMT2.','This gene encodes a succinate receptor. Its RNA cannot establish succinate concentration or SHMT2 succinylation.'),
+  NT5E:L('Ce gène code CD73, une enzyme du métabolisme extracellulaire des purines. Son ARN ne quantifie pas le recyclage des purines dans la cellule.','This gene encodes CD73, an enzyme involved in extracellular purine metabolism. Its RNA cannot quantify intracellular purine salvage.')
+ };
+ put('coverage-slot',view('cosmx-targets',heading('Fig. 15C.9 · CosMx',L('Quels ARN détecte-t-on près des fibroblastes présumés ?','Which RNA targets are detectable near putative fibroblasts?')),
+  `<div class="la-controls cov-inputs">${select('cvGene',L('Cible ARN','RNA target'),{IDO1:'IDO1',SUCNR1:'SUCNR1',NT5E:'NT5E'},'IDO1')}${select('cvCut',L('Détections par cellule','Detections per cell'),{1:L('Au moins 1','At least 1'),2:L('Au moins 2','At least 2')},1)}</div>
+  <div id="cvMeaning" class="cov-reading"></div><div class="cov-stats" id="cvStats"></div>
+  <div class="cov-heading">${L('Écart par lame · proches − éloignées','Difference by slide · near − far')}</div>
+  <div class="cov-help">${L('Les taux regroupent toutes les cellules. Pour les écarts en points de pourcentage, chaque zone compte autant. Ce choix peut inverser le signe. Sélectionnez un point pour lire les effectifs de la lame.','Rates pool cells. Each dot averages the regional differences on a slide in percentage points. Giving regions equal weight can reverse the sign. Select a dot to see counts.')}</div>
+  <div id="cvPlot"></div><div class="cov-read" id="cvSlide" aria-live="polite"></div>
+  <div id="cvCheck"></div>`,
+  csv('cosmx-zones',L('Zones','Regions'))+csv('cosmx-fields',L('Champs','Fields'))+csv('cosmx-controls',L('Sondes négatives','Negative probes'))+csv('cosmx-targets',L('Cibles vérifiées','Checked targets'))));
+ let selected='6';
+ function render(){
+  const gene=$('cvGene').value,cut=$('cvCut').value,field=gene+(cut==='2'?'_ge2':'');
+  const diff=r=>100*(r.near[field]/r.near.cells-r.far[field]/r.far.cells);
+  const fraction=(a,k)=>{
+   const n=sum(a,r=>r[k].cells),x=sum(a,r=>r[k][field]);
+   return {rate:pct(x/n,2),counts:num(x)+' / '+num(n)}
+  };
+  const subset=slides.map(s=>regions.filter(r=>r.slide===s));
+  const values=subset.map(a=>mean(a,diff)),average=mean(regions,diff);
+  const bound=Math.max(2,Math.ceil(Math.max(...values.map(Math.abs))/2)*2);
+  const both=sum(regions,r=>+(r.near[field]>0&&r.far[field]>0));
+  const neither=sum(regions,r=>+(r.near[field]+r.far[field]===0));
+  const label=[L('Proches · ≤ 20 µm','Near · ≤ 20 µm'),L('Éloignées · > 20 µm','Far · > 20 µm')];
+  const summary=(name,value,n)=>`<div><span>${name}</span><b>${value}</b><small>${n}</small></div>`;
+  $('cvMeaning').textContent=markers[gene];
+  put('cvStats',['near','far'].map((k,i)=>{const a=fraction(regions,k);return summary(label[i],a.rate,a.counts)}).join('')+
+   summary(L('Écart moyen','Mean difference'),points(average),L('297 zones à poids égal','297 equally weighted regions')));
+  function inspect(){
+   const i=slides.indexOf(selected),a=subset[i];
+   const rates=['near','far'].map((k,i)=>{const m=fraction(a,k);return label[i]+' · '+m.counts+' ('+m.rate+')'});
+   put('cvSlide',`<b>${L('Lame','Slide')} ${selected} · ${a.length} ${L('zones','regions')} · ${points(values[i])}</b><span>${rates[0]}</span><span>${rates[1]}</span>`);
+   for(const button of $('cvPlot').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.slide===selected))
+  }
+  put('cvPlot',`<div class="cov-axis"><span>+${bound}</span><span>0</span><span>−${bound}</span></div><div class="cov-series">${slides.map((s,i)=>
+   `<button type="button" aria-label="${L('Lame','Slide')} ${s}, ${points(values[i])}" data-slide="${s}" style="--pos:${50-50*values[i]/bound}%"><i></i><span>${s}</span></button>`).join('')}</div>`);
+  for(const b of $('cvPlot').querySelectorAll('button'))b.onclick=()=>{selected=b.dataset.slide;inspect()};
+  inspect();
+  const probes=[...new Set(controls.map(r=>r.control))].map(c=>sum(controls.filter(r=>r.control===c),r=>r['ge'+cut])).sort((a,b)=>a-b);
+  const perFile=points(mean(values,v=>v)),omit=points(mean(regions.filter(r=>r.slide!=='6'),diff));
+  put('cvCheck',hint(L(
+   `En pondérant chaque lame de la même façon, l’écart vaut <b>${perFile}</b>. Sans la lame 6, il vaut <b>${omit}</b> à poids égal par zone. Les huit fichiers ne correspondent pas nécessairement à huit patients distincts.`,
+   `Giving slides equal weight yields <b>${perFile}</b>. Removing slide 6 and weighting the remaining regions equally yields <b>${omit}</b>. The eight slide files may include repeated donors.`))+
+   hint(L(`Dans ${both} zones, au moins une cellule de chaque groupe atteint le seuil. Dans ${neither} zones, aucune ne l’atteint. Les 297 zones restent dans le calcul.`,`In ${both} regions at least one cell in each group meets the threshold. In ${neither} regions no cell meets it. All 297 regions remain in the calculation.`))+
+   hint(L(`Bruit de fond possible. Pour les 19 sondes négatives, la médiane des effectifs au même seuil est de ${probes[9]} cellules sur 8 313 par sonde (de ${probes[0]} à ${probes[18]}). Ce repère ne sert pas à corriger les mesures.`,`Background check. At this threshold, the 19 negative probes have a median of ${probes[9]} cells per probe out of 8,313 (range ${probes[0]}–${probes[18]}). This provides context only. No background was subtracted.`)));
+ }
+ $('cvCut').onchange=$('cvGene').onchange=render;
+ render()
+})();
+
+document.querySelectorAll('.la a[data-file]').forEach(a=>{
+ const name=a.dataset.file;
+ a.download=name+'.csv';a.href=URL.createObjectURL(new Blob([data.csv[name]],{type:'text/csv;charset=utf-8'}));
+});
+document.documentElement.dataset.studyReady='1.7.0';
+})();
+</script>
+
+
+<script>
+/* Keyboard access for horizontally scrolling tables in imported figures. */
+for(const table of document.querySelectorAll('main table')){
+ const box=table.parentElement;
+ if(!box||!['auto','scroll'].includes(getComputedStyle(box).overflowX))continue;
+ if(!box.hasAttribute('tabindex'))box.tabIndex=0;
+ if(!box.hasAttribute('aria-label')&&!box.hasAttribute('aria-labelledby')){
+  box.setAttribute('role','region');
+  box.setAttribute('aria-label',table.caption?.textContent||(document.documentElement.lang==='fr'?'Tableau de résultats':'Results table'));
+ }
+}
+</script>

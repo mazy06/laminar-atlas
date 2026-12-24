@@ -1,0 +1,233 @@
+<script>
+(()=>{
+const scope=document.getElementById("shiau-charts").attachShadow({mode:"open"});
+scope.innerHTML=`<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg)}a{color:var(--a);text-underline-offset:3px}
+main,.band{width:min(1140px,93%);margin:auto}header{border-bottom:1px solid var(--line);background:var(--figure);position:sticky;top:0;z-index:10}
+.band,.controls,.key,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.band{min-height:62px;padding:10px 0}.brand{font-weight:650;letter-spacing:-.3px}.push{margin-left:auto}
+select,button{background:var(--figure);color:var(--fg);border:1px solid var(--line);padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1.4;font-family:inherit;font-weight:550;min-height:35px;max-width:100%}select:hover,button:hover{border-color:var(--a)}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#cohort{color:var(--a);background:var(--soft);border-color:transparent}.hero{padding:42px 0 25px}.hero p{font-size:clamp(16px,1.9vw,20px);max-width:880px}.tag,.num{font:600 12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--a)}
+h1,h2,.big{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.13;letter-spacing:-.035em;margin:.25em 0;overflow-wrap:anywhere}
+h1{font-size:clamp(37px,5vw,63px)}h2{font-size:clamp(27px,3vw,39px);max-width:990px}h3{font-size:18px;margin:0 0 8px;line-height:1.35}p{margin:10px 0 14px}section{margin:0 0 48px;scroll-margin-top:100px}nav{display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px}nav a{text-decoration:none;border-bottom:1px solid var(--a);padding:2px 0}
+.card{background:var(--figure);border:1px solid var(--line);border-radius:var(--rad);padding:clamp(14px,2.1vw,26px);margin-top:16px;min-width:0}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}.grid>*{min-width:0}.big{font-size:clamp(36px,4.1vw,54px);color:var(--a)}.minor,.key,small,label{color:var(--dim);font-size:14px}small{display:block;font-size:13px}
+.key{gap:6px 16px}.bold{font-weight:650}.note{border-left:3px solid var(--b);padding-left:15px;margin-top:18px}.blue{color:var(--a)}.amber{color:var(--b)}.summary{padding:12px 15px;border-radius:9px;background:var(--soft);font-size:15px;margin:12px 0}
+.controls{margin:8px 0 15px}.controls label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}.controls select{font-size:14px}
+.scroll{overflow:auto;max-width:100%;margin:12px 0;scrollbar-width:thin}table{width:100%;font-size:14px;line-height:1.34;border-collapse:separate;border-spacing:0;text-align:right}th,td{font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding:10px 9px;white-space:nowrap}th{font-size:13px;color:var(--dim);font-weight:580}tr>:first-child{text-align:left;padding-left:3px}tr.hit>*{background:var(--soft);color:var(--a)}.heat{font:12px/1.2 ui-monospace,Menlo,monospace}.heat th:first-child{position:sticky;left:0;z-index:1;background:var(--figure);font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.heat td,.heat th{padding:2px;text-align:center;border:none}.heat th{padding:6px 3px}.heat td:last-child{padding-left:6px}.heat th:first-child{text-align:left}.heat button{font:inherit;border:0;border-radius:4px;width:100%;min-width:44px;min-height:28px;padding:4px 1px}.heat button:hover,.heat button:focus-visible,.heat button.sel{box-shadow:inset 0 0 0 2px var(--b);outline:1px solid var(--figure)}.heat th.group{border-left:2px solid var(--rule)}
+.ramp{display:inline-block;width:90px;height:10px;border-radius:3px;background:linear-gradient(to right,#eef4ff,#163c92);border:1px solid var(--rule)}.inspector{font-size:14px;line-height:1.6;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}
+svg{width:100%;display:block;overflow:visible}svg text{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:var(--dim)}svg .tick{stroke:var(--line);stroke-width:1}svg .t{fill:var(--fg);font-weight:600}svg g:focus-visible{outline:none}svg g:focus-visible .pt,svg g:hover .pt{stroke:var(--fg);stroke-width:2px}svg g[tabindex]{cursor:pointer}.plot{min-width:510px}.ranks{min-width:335px;max-width:600px;margin:auto}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--a);margin-right:5px}.swatch.b{background:var(--b);border-radius:1px}
+li{margin:6px 0}ul{padding-left:20px}footer{margin:30px 0 70px;border-top:1px solid var(--line);padding-top:20px;color:var(--dim);font-size:14px}
+@container(max-width:890px){.grid{grid-template-columns:1fr;gap:14px}.brand{font-size:14px}.band{gap:8px}.hero{padding-top:30px}.plot{max-width:730px;margin:auto}}
+@container(max-width:600px){.brand{font-size:0}.brand:before{content:"IDO1";font-size:16px}.band{gap:5px;min-height:54px}.band select,.band button{padding:6px;font-size:13px}.heat th:first-child{max-width:121px;white-space:normal;font-size:12px}.hero{padding-top:24px}th,td{padding:8px 6px;font-size:13px}.card{padding:13px}section{margin-bottom:34px}.controls{gap:6px 12px}.minor,.key{font-size:13px}}
+@container(max-width:365px){.brand{display:none}.push{margin:0}.band{justify-content:space-between}.band select,.band button{padding:5px 3px}}
+@media print{header{position:static}.scroll{overflow:visible}.card{break-inside:avoid}select,button{appearance:none}.heat button{min-width:0}body{print-color-adjust:exact}main{width:100%}nav{display:none}}
+@container(max-width:600px){.plot{min-width:0}.plot svg text{font-size:19px}.ranks{min-width:0}.ranks svg text{font-size:15px}.plot#winDots svg text{font-size:20px}.plot#dist{min-width:380px}.plot#dist svg text{font-size:16px}.controls label{font-size:13px}}
+
+:host{display:block;max-width:100%;font:400 1rem/1.53 var(--sans);color:var(--copy);--bg:var(--paper);--fg:var(--ink);--dim:var(--muted);--rule:var(--stroke);--soft:var(--wash);--a:var(--accent);--b:var(--warm);--rad:10px;font-variant-numeric:tabular-nums;container-type:inline-size}
+h2{font:500 clamp(1.48rem,3.8cqw,2rem)/1.16 var(--serif);color:var(--fg);margin:.35em 0;letter-spacing:-.02em}
+h3{font:600 1.05rem/1.36 var(--sans);color:var(--fg)}
+section{margin-bottom:2rem;scroll-margin-top:calc(var(--top) + 115px)}
+.grid{grid-template-columns:1.55fr 1fr}
+.card{padding:clamp(12px,2.1cqw,21px)}
+.menu{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;position:sticky;top:calc(var(--top) - 1px);z-index:4;padding:10px 0;background:var(--paper);border-block:1px solid var(--line);margin:1rem 0 1.6rem}
+.menu button{font:550 .88rem/1.4 var(--sans);background:none;color:var(--a);border:none;border-radius:0;padding:3px 0;min-height:31px}
+.menu button:hover{text-decoration:underline}
+.menu select{border:1px solid var(--line)!important;font-size:.86rem}
+.menu #csv{margin-left:auto}
+.num{color:var(--muted)}.big{font-size:clamp(2rem,4.4cqw,3rem)}.minor,small{line-height:1.5}
+.heat th:first-child{max-width:146px;white-space:normal;min-width:120px}
+.heat th,.heat td{padding:2px 1px}.heat button{font-size:12px;min-width:43px}
+@container(max-width:920px){.grid{grid-template-columns:1fr}}
+@container(max-width:660px){.menu{gap:4px 11px}.menu button,.menu select{font-size:13px}.menu #csv{margin-left:0}.menu select{max-width:47%}.heat th:first-child{min-width:106px;max-width:106px}.scroll{overscroll-behavior-x:contain}.menu{position:static}.menu select{max-width:100%}section{scroll-margin-top:calc(var(--top) + 8px)}}
+</style><div class="menu" id="menu"></div><section id="types"></section><section id="case"></section><section id="context"></section><section id="local"></section>`;
+
+'use strict';
+const data=__SHIAU_DATA__;
+const el=id=>scope.getElementById(id),set=(id,html)=>el(id).innerHTML=html;
+let lang=document.documentElement.lang,group='all',mode='IDO1_rate',marker='IFNG_rate',rad=20,neigh='immune',localMetric='rate';
+const L=(f,e)=>lang==='en'?e:f;
+const fmt=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toLocaleString(lang==='fr'?'fr-FR':'en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const sig=(x,n=2)=>(x>0?'+':'')+fmt(x,n),num=x=>fmt(x,0);
+const med=a=>{a=[...a].filter(Number.isFinite).sort((a,b)=>a-b);let n=a.length;return n?(a[Math.floor(n/2)]+a[Math.floor((n-1)/2)])/2:null};
+const ids=['U1','U2','U3','U4','U5','U6','U7','T1','T2','T3','T4','T5','T6'],incl=x=>x!=='U5'||group==='all',cohort=()=>ids.filter(incl),dc='Dendritic (activated)',mal='Malignant';
+const fr={'B':'Lymphocytes B','CAF':'Fibroblastes (CAF)','CD4+ T':'Lymphocytes T CD4+','CD8+ T':'Lymphocytes T CD8+',[dc]:'Dendritiques activées','Dendritic (plasmacytoid)':'DC plasmacytoïdes','Dendritic (conventional)':'DC conventionnelles',Endocrine:'Endocrines',Endothelial:'Endothéliales',Macrophage:'Macrophages',Malignant:'Cellules malignes',Mast:'Mastocytes','Natural killer':'Cellules NK',Neutrophil:'Neutrophiles',Pericyte:'Péricytes',Plasma:'Plasmocytes','Schwann/nerve':'Schwann / nerf','Smooth muscle':'Muscle lisse',Treg:'Lymphocytes T rég.',ductal:'Canalaires'};
+const nameOf=k=>L(fr[k],k),by=(list,t)=>list.find(d=>d.tumour===t),ty=(t,k)=>data.ty.find(d=>d.tumour===t&&d.kind===k);
+const table=(cols,rows,hit=-1)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r,j)=>`<tr class="${j===hit?'hit':''}">${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const select=(id,label,pairs,value)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${value==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const metrics=()=>[['IDO1_rate',L('IDO1 pour 100 000 ARN','IDO1 per 100,000 RNAs')],['pct1',L('Cellules avec ≥ 1 ARN d’IDO1 (%)','Cells with ≥ 1 IDO1 RNA (%)')],['pct2',L('Cellules avec ≥ 2 ARN d’IDO1 (%)','Cells with ≥ 2 IDO1 RNAs (%)')]];
+const note=(title,body)=>`<p class="note"><b>${title}</b> ${body}</p>`;
+const legend=(a,b)=>`<div class="key"><span><i class="swatch"></i>${a}</span><span><i class="swatch b"></i>${b}</span></div>`;
+const svg=(w,h,inside,title)=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${title}"><title>${title}</title>${inside}</svg>`;
+const line=(x,y,u,v,attr='class="tick"')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" ${attr}/>`;
+const txt=(x,y,s,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+const point=(x,y,b)=>b?`<rect class="pt" x="${x-5}" y="${y-5}" width="10" height="10" rx="1" fill="var(--b)"/>`:`<circle class="pt" cx="${x}" cy="${y}" r="5.6" fill="var(--a)"/>`;
+function mark(i,title,shape){return `<g tabindex="0" data-i="${i}" aria-label="${title}"><title>${title}</title>${shape}</g>`}
+function bind(id,output,items,start=0){
+ const show=i=>{set(output,items[i]);if(id==='heat'){el(id).querySelector('.sel')?.classList.remove('sel');el(id).querySelector(`[data-i="${i}"]`)?.classList.add('sel')}};show(start);
+ el(id).querySelectorAll('[data-i]').forEach(n=>{for(const ev of ['mouseenter','focus','click'])n.addEventListener(ev,()=>show(+n.dataset.i))})
+}
+function stability(){
+ const rows=[['rna960','IDO1 / ARN communs','IDO1 / shared RNAs'],['cells','IDO1 / cellule','IDO1 / cell'],['pct1','Cellules avec ≥ 1 IDO1','Cells with ≥ 1 IDO1'],['pct2','Cellules avec ≥ 2 IDO1','Cells with ≥ 2 IDO1'],['DC_vs_Malignant','IDO1 / ARN, mêmes champs','IDO1 / RNA, same fields']];
+ const val=(g,k)=>{const a=data.stab.find(d=>d.measure===k&&d.group===g);return (a.null_value?'× '+fmt(a.median,2):sig(a.median)+' pp')+' · '+a.higher+'/'+a.n};
+ return `<div class="card"><h3>${L('Que reste-t-il quand on retire U5 ?','What remains after excluding U5?')}</h3>
+ <p class="minor">${L('Dendritiques activées comparées aux cellules malignes. Chaque colonne donne la médiane des rapports ou des écarts en points de pourcentage (pp), puis le nombre de tumeurs où la valeur est plus élevée dans les dendritiques activées.','Activated dendritic cells compared with malignant cells. Each column gives the median ratio or percentage-point difference (pp), followed by the number of tumours with higher values in activated dendritic cells.')}</p>
+ ${table([L('Mesure','Measure'),L('Avec U5','With U5'),L('Sans U5','Without U5')],rows.map(([k,a,b])=>[L(a,b),val('all',k),val('noU5',k)]),mode==='IDO1_rate'?0:mode==='pct1'?2:3)}
+ <p>${L('Après retrait de chaque tumeur à tour de rôle, le rapport médian par ARN varie de 8,22 à 10,07. Chez U7, les dendritiques activées ont moins d’ARN d’IDO1 par cellule que les cellules malignes, mais IDO1 représente une plus grande part des ARN mesurés.','Omitting each tumour in turn leaves the median RNA-based ratio between 8.22 and 10.07. In U7, activated dendritic cells have fewer IDO1 molecules per cell than malignant cells, yet a larger share of their measured RNA is IDO1.')}</p></div>`
+}
+function fieldPlot(){
+ const entries=cohort().map(t=>data.win.find(x=>x.tumour===t&&x.feature===marker)).filter(Boolean);
+ let plot='',info=[];const y=v=>115-92*v;
+ for(let f of [-1,-.5,0,.5,1])plot+=line(57,y(f),785,y(f),f===0?'stroke="var(--fg)"':'class="tick"')+txt(48,y(f)+4,fmt(f,1),'end');
+ entries.forEach((v,j)=>{
+ const x=58+(j+.5)*725/entries.length,msg=`${v.tumour} · ρ = ${sig(v.rho,3)} · ${v.n_fields} ${L('champs','fields')}`;
+ info.push(msg);plot+=mark(j,msg,`<rect x="${x-19}" y="10" width="38" height="237" fill="transparent"/>`+point(x,y(v.rho),v.tumour[0]==='T')+txt(x,235,v.tumour,'middle','t'));
+ });
+ set('withinPlot',`<h3>${L('Comment les marqueurs varient-ils d’un champ à l’autre ?','How do markers vary across fields?')} · ${el('feature').selectedOptions[0].text}</h3>
+ <p class="minor">${L('Cette fois, chaque point résume une corrélation entre les champs d’une même tumeur. Les valeurs proches de zéro indiquent une faible concordance des rangs. T6 ne compte pas assez de champs admissibles.','Each point now summarises a correlation across fields within one tumour. Values close to zero indicate weak rank agreement. T6 has too few eligible fields.')}</p>
+ ${legend(L('U · Non traitées','U · Untreated'),L('T · Traitées','T · Treated'))}
+ <div class="scroll"><div class="plot" style="max-width:870px;margin:auto" id="winDots">${svg(800,248,plot,'Spearman ρ')}</div></div><div class="inspector" id="winRead"></div>`);
+ bind('winDots','winRead',info,entries.findIndex(v=>v.tumour===(group==='all'?'U5':'U7')));
+}
+
+function types(){
+ const ts=cohort(),n=ts.length,base=mode==='IDO1_rate',unit=metrics().find(r=>r[0]===mode)[1];
+ const pair=ts.map(t=>[ty(t,dc)[mode],ty(t,mal)[mode]]),win=pair.filter(([a,b])=>a>b).length,stat=med(pair.map(([a,b])=>base?a/b:a-b));
+ const ticks=base?[5,10,20,50,100,200,500,1000]:[0,10,20,30,40,50,60],y=v=>base?23+229*Math.log(1000/v)/Math.log(200):252-229*v/60;
+ let plot=ticks.map(v=>line(49,y(v),637,y(v))+txt(41,y(v)+4,num(v),'end')).join(''),info=[];
+ ts.forEach((t,i)=>{
+  const [a,b]=pair[i],x=51+(i+.5)*585/n,title=`${t} · ${nameOf(dc)} ${fmt(a,2)} · ${nameOf(mal)} ${fmt(b,2)}`;
+  info.push(`<b>${t}</b> · <span class="blue">${nameOf(dc)} <b>${fmt(a,2)}</b></span> · <span class="amber">${nameOf(mal)} <b>${fmt(b,2)}</b></span>`);
+  plot+=mark(i,title,`<rect fill="transparent" x="${x-19}" y="10" width="38" height="270"/>`+line(x,y(a),x,y(b),'stroke="var(--rule)" stroke-width="1.8"')+point(x,y(a),false)+point(x,y(b),true)+txt(x,276,t,'middle','t'));
+ });
+ const tally=k=>data.ty.filter(d=>d.kind===k&&incl(d.tumour)).reduce((v,d)=>v+d.cells,0);
+ const comp=k=>data.sc.filter(x=>x.comparison===k&&incl(x.tumour)).map(x=>x.fold);
+ const same=comp('DC_vs_Malignant'),lamp=comp('CD45hi_LAMP3_vs_none');
+ set('types',`<div class="num">15C.10a &nbsp; / &nbsp; ${n} ${L('tumeurs','tumours')}</div>
+ <h2>${L('Deux types cellulaires, deux façons de lire IDO1','Two cell types, two ways to read IDO1')}</h2>
+ <div class="card"><div class="controls">${select('mode',L('Mesure','Measure'),metrics(),mode)}</div>
+ <div class="grid"><div>${legend(nameOf(dc),nameOf(mal))}<div class="scroll"><div class="plot" id="pair">${svg(650,292,plot,unit)}</div></div>
+ <div class="inspector" id="pairRead"></div><small>${L('Chaque trait relie les deux populations d’une même tumeur.','Each line connects both populations in one tumour.')} ${base?L('Axe vertical logarithmique.','Logarithmic vertical axis.'):L('Axe vertical en pourcentage.','Vertical scale in percent.')}</small></div>
+ <div><h3>${L('Valeur plus élevée dans les dendritiques activées','Higher values in activated dendritic cells')}</h3>
+ <div class="big">${win} / ${n}</div><b>${base?L('Rapport médian par tumeur','Median within-tumour ratio')+' × '+fmt(stat,2):L('Écart médian','Median difference')+' '+sig(stat)+' '+L('points','pp')}</b>
+ <p>${L('On compare','We compare')} ${num(tally(dc))} ${L('dendritiques activées à','activated dendritic cells with')} ${num(tally(mal))} ${L('cellules malignes. Chaque tumeur a le même poids.','malignant cells. Each tumour has equal weight.')}</p>
+ <p class="minor">${L('Pour le taux par ARN, en se limitant aux champs où les deux types coexistent, le rapport médian est de','For the RNA rate restricted to fields where both types occur, the median ratio is')} × ${fmt(med(same),2)}. ${L('La comparaison des fractions positives s’inverse chez U7 aux deux seuils.','U7 reverses the positive-cell comparison at both thresholds.')}</p></div></div></div>
+ ${stability()}
+ <div class="card"><h3>${L('Les 20 types annotés','All 20 annotated types')} · ${unit}</h3>
+ <div class="key"><span>0 &nbsp;<i class="ramp"></i>&nbsp; ${base?'650':'60 %'}</span><span>${L('Échelle en racine carrée, valeurs arrondies','Square-root colour scale, rounded values')}</span><span>${L('· moins de 30 cellules &nbsp; — type absent','· fewer than 30 cells &nbsp; — absent type')}</span></div>
+ <p class="minor">${L('Sélectionnez une case pour lire les effectifs et les taux. Sur petit écran, faites défiler le tableau latéralement. La médiane exclut les types absents et conserve les vrais zéros.','Select a tile for counts and precise values. On small screens, scroll horizontally. The median excludes absent types and retains measured zeros.')}</p>
+ <div id="heatRead" class="inspector"></div><div class="scroll"><table class="heat" id="heat"></table></div>
+ ${note(L('Limite du typage.','Cell typing limitation.'),L('Les auteurs utilisent l’ARN pour classer les cellules. Un contrôle exploratoire fondé sur la fluorescence et LAMP3 retrouve un taux d’IDO1 plus élevé chez les profils LAMP3+ dans','The authors use RNA to classify cells. A secondary fluorescence and LAMP3 check finds higher IDO1 rates in LAMP3+ profiles in')+' '+lamp.filter(v=>v>1).length+'/'+n+' '+L('tumeurs. Cette sélection ne permet pas de confirmer leur identité dendritique.','tumours. This selection cannot confirm dendritic identity.'))}</div>`);
+ bind('pair','pairRead',info,ts.indexOf(group==='all'?'U5':'U7'));
+ const kinds=Object.keys(fr).sort((a,b)=>med(ts.map(t=>ty(t,b)?.IDO1_rate))-med(ts.map(t=>ty(t,a)?.IDO1_rate)));
+ let items=[];
+ const cell=(k,t)=>{
+  const z=ty(t,k);if(!z)return '<td>—</td>';
+  const v=z[mode],p=Math.min(1,Math.sqrt(v/(base?650:60))),rgb=[238,244,255].map((v,i)=>Math.round(v+([22,60,146][i]-v)*p)).join(',');
+  const read=`${nameOf(k)} · ${t} &nbsp; | &nbsp; <b>${fmt(v,2)}</b> · ${num(z.cells)} ${L('cellules','cells')} · ${num(z.IDO1)} IDO1 / ${num(z.rna960)} ${L('ARN','RNAs')} · ≥1 &nbsp;${num(z.ge1)} (${fmt(z.pct1)} %) · ≥2 &nbsp;${num(z.ge2)} (${fmt(z.pct2)} %)`;
+  const i=items.push(read)-1;
+  return `<td><button data-i="${i}" style="color:${p>.55?'white':'#101b33'};background:rgb(${rgb})" aria-label="${t} ${nameOf(k)} ${fmt(v,2)}">${v>0&&v<(base ? .5 : .05)?'&lt;'+(base?'1':fmt(.1)):fmt(v,base?0:1)}${z.cells<30?'·':''}</button></td>`;
+ };
+ set('heat',`<thead><tr><th>${L('Type','Type')}</th>${ts.map(t=>`<th class="${t==='T1'?'group':''}">${t}</th>`).join('')}<th>${L('Méd.','Med.')}</th></tr></thead><tbody>${kinds.map(k=>`<tr><th scope="row">${nameOf(k)}</th>${ts.map(t=>cell(k,t)).join('')}<td><b>${fmt(med(ts.map(t=>ty(t,k)?.[mode])))}</b></td></tr>`).join('')}</tbody>`);
+ bind('heat','heatRead',items);el('mode').onchange=e=>{mode=e.target.value;types();el('mode').focus({preventScroll:true})};
+}
+function caseStudy(){
+ const u=by(data.ctx,'U5'),v=by(data.ctx,'U7'),ref=data.ctx.filter(x=>x.tumour!=='U5'),d=data.decomp[0],r=by(data.rob,'U5');
+ const row=(k,f,e,p=2)=>[L(f,e),fmt(u[k],p),fmt(v[k],p),fmt(med(ref.map(x=>x[k])),p)];
+ set('case',`<div class="num">15C.10b &nbsp; / &nbsp; ${L('Comparaison fixe, quel que soit le filtre','Fixed comparison, independent of filter')}</div><h2>${L('Pourquoi U5 concentre-t-elle 52 % des ARN d’IDO1 ?','Why does U5 account for 52% of all IDO1 RNA?')}</h2>
+ <p>${L('Sur les 76 598 molécules d’IDO1 de U5, 16 765 proviennent de profils classés « Noise » et 208 de profils non informatifs. Après exclusion, U5 représente encore 46,8 % des ARN d’IDO1 des cellules de type identifié.','Of the 76,598 IDO1 molecules in U5, 16,765 come from profiles labelled “Noise” and 208 from uninformative profiles. After exclusion, U5 still accounts for 46.8% of all IDO1 RNA in typed cells.')}</p>
+ <div class="grid card"><div><h3>${L('U5 compte plus de cellules malignes et plus d’ARN par cellule','U5 has more malignant cells and more RNA per cell')}</h3>
+ ${table([L('Mesure','Measure'),'U5','U7',L('Méd. hors U5','Median excl. U5')],[row('cells','Cellules malignes','Malignant cells',0),row('depth','ARN / cellule maligne','RNA / malignant cell',1),row('IDO1','IDO1 des cellules malignes','Total malignant IDO1',0),row('IDO1_rate','Taux dans les malignes','Malignant IDO1 rate'),row('pct1','Malignes ≥ 1 (%)','Malignant ≥ 1 (%)'),row('pct2','Malignes ≥ 2 (%)','Malignant ≥ 2 (%)'),...['IFNG','STAT1','CXCL9','CXCL10'].map(x=>row(x+'_rate',x+' immunitaire',x+' in immune cells'))],3)}
+ <small>${L('Taux par 100 000 ARN des 960 gènes communs dans chaque population. U7 fait partie des 12 tumeurs de référence.','Rates per 100,000 RNAs of the 960 shared genes within each population. U7 is included in the 12 reference tumours.')}</small></div>
+ <div><h3>${L('La composition cellulaire explique peu de l’écart','Cell composition explains little of the difference')}</h3>
+ ${table([L('Référence pour U5','U5 reference'),'IDO1'],[[L('Volume d’ARN seul','RNA volume only'),num(d.expected_volume)],[L('Volume par type','Volume by type'),num(d.expected_volume_and_mix)],[L('Observation, types identifiés','Observed, typed cells'),num(d.observed)]],2)}
+ <div class="big">${fmt(100*d.share_malignant_excess,1)} %</div>
+ <p>${L('de l’écart avec la référence par type vient des cellules malignes. On y observe 49 988 ARN d’IDO1 contre','of the difference from the type-specific reference comes from malignant cells. They carry 49,988 IDO1 molecules versus')} ${num(d.mal_expected)} ${L('si on applique les taux moyens des autres tumeurs aux volumes d’ARN de U5.','when applying the other tumours’ mean rates to U5 RNA volumes.')}</p>
+ <small>${L('En utilisant les six autres tumeurs non traitées, la référence totale passe à','Using only the other six untreated tumours gives a total reference of')} ${num(data.decomp[1].expected_volume_and_mix)}. ${L('Ce calcul descriptif ne détermine pas la cause.','This arithmetic comparison cannot identify the cause.')}</small></div></div>
+ <p>${L('Le signal de U5 est réparti sur 24 champs. Si on retire un champ à la fois, le taux malin de U5 reste entre','The signal spans 24 fields. Omitting each one in turn leaves the U5 malignant rate between')} ${fmt(r.leave_field_min)} ${L('et','and')} ${fmt(r.leave_field_max)}. ${L('Le taux de U7 dépasse légèrement celui de U5. Leur ordre s’inverse avec une sélection alternative par fluorescence PanCK. U5 se distingue surtout de U7 par CXCL9 dans les cellules immunitaires, tandis que leurs niveaux d’IFNG sont voisins.','The U7 rate is slightly higher than U5. An alternative PanCK fluorescence selection reverses their order. Immune-cell CXCL9 distinguishes U5 from U7, while their IFNG levels are similar.')}</p>`);
+}
+function context(){
+ const features=[['IFNG_rate','IFNG'],['STAT1_rate','STAT1'],['CXCL9_rate','CXCL9'],['CXCL10_rate','CXCL10'],['immune_pct',L('Part immunitaire (%)','Immune share (%)')],['imm_neg',L('Sondes négatives','Negative probes')]];
+ const list=data.ctx.filter(x=>incl(x.tumour)),n=list.length,attr=features.find(z=>z[0]===marker)[1];
+ const stat=k=>data.tests.find(t=>t.group===group&&t.feature===k),cross=stat(marker),matched=data.groups.filter(x=>x.group===group&&x.feature===marker);
+ const within=k=>data.within.find(x=>x.group===group&&x.feature===k),w=within(marker),neg=within('imm_neg');
+ const diag=(a,b)=>data.diag.find(x=>x.group===group&&x.x===a&&x.y===b).rho;
+ const order=key=>[...list].sort((a,b)=>a[key]-b[key]).map(d=>d.tumour);
+ const xs=order(marker),ys=order('IDO1_rate'),xp=i=>45+392*i/(n-1),yp=i=>340-310*i/(n-1);
+ let plot='',read=[];
+ for(let i=0;i<n;++i){
+  if(i===n-1||i%3===0){plot+=line(xp(i),21,xp(i),348)+txt(xp(i),366,i+1)+line(38,yp(i),455,yp(i))+txt(29,yp(i)+4,i+1,'end')}
+ }
+ plot+=txt(40,11,L('Rang d’IDO1 dans les cellules malignes ↑','Malignant IDO1 rank ↑'),'start','t')+txt(240,395,L('Rang du contexte immunitaire →','Immune context rank →'),'middle','t');
+ list.forEach((v,j)=>{
+  const t=v.tumour,x=xp(xs.indexOf(t)),y=yp(ys.indexOf(t)),info=`${t} · ${attr} ${fmt(v[marker],2)} · IDO1 ${fmt(v.IDO1_rate,2)}`;
+  read.push(`<b>${info}</b><br>${num(v.immune_cells)} ${L('cellules immunitaires','immune cells')} · ${num(v.cells)} ${L('cellules malignes','malignant cells')}`);
+  plot+=mark(j,info,`<circle cx="${x}" cy="${y}" r="11" fill="transparent"/>`+point(x,y,t[0]==='T')+txt(x+10,y+4,t,'start','t'));
+ });
+ set('context',`<div class="num">15C.10c &nbsp; / &nbsp; ${L('Contexte immunitaire','Immune context')}</div><h2>${L('IDO1 suit-il les mêmes variations que les marqueurs immunitaires ?','Does IDO1 track immune markers?')}</h2>
+ <p>${L('Chaque point représente une tumeur. On classe les tumeurs du taux le plus bas au plus haut, séparément pour le marqueur dans les cellules immunitaires et pour IDO1 dans les cellules malignes. Des rangs qui augmentent ensemble donnent une corrélation positive.','Each point represents one tumour. Ranks run from low to high, separately for the immune-cell marker and for IDO1 in malignant cells. Ranks that rise together give a positive correlation.')}</p>
+ <div class="card"><div class="controls">${select('feature',L('Contexte','Context'),features,marker)}</div>
+ <div class="grid"><div>${legend(L('U · Sans traitement préalable','U · Untreated'),L('T · Après traitement','T · Treated'))}
+ <div class="scroll"><div class="ranks" id="ranks">${svg(477,404,plot,attr+' × IDO1')}</div></div><div class="inspector" id="rankRead"></div></div>
+ <div><h3>${attr} × IDO1</h3><div class="big">ρ = ${sig(cross.rho,3)}</div>
+ <div class="minor">${L('Après retrait successif de chaque tumeur','After removing each tumour in turn')} &nbsp; ${sig(cross.loo_min,3)} ${L('à','to')} ${sig(cross.loo_max,3)}</div>
+ ${matched.length?table([L('Groupe','Group'),'n',L('ρ / ARN','ρ per RNA'),L('ρ / cellule','ρ per cell')],matched.map(v=>[({all:L('Ensemble','All'),T:L('Traitées','Treated'),U:L('Non traitées','Untreated'),CRT:L('CRT seule','CRT only')})[v.stratum],v.n,sig(v.rho),sig(v.rho_cell)])):'<p>'+L('La moyenne des 19 sondes négatives sert à repérer une variation technique.','The mean of 19 negative probes is used to screen for technical variation.')+'</p>'}
+ <small>${L('Deux dénominateurs pour chaque population, les ARN communs ou le nombre de cellules. La part immunitaire est toujours calculée parmi les cellules non malignes de type identifié. Le groupe traité inclut T6, qui a aussi reçu du losartan.','Two denominators for each population, shared RNAs or cell count. Immune share always uses typed non-malignant cells. The treated group includes T6, who also received losartan.')}</small>
+ <div class="summary"><b>${L('Entre champs d’une même tumeur','Across fields within tumours')}</b><br>${w.positive}/${w.n} ${L('corrélations positives, médiane','positive correlations, median')} ${sig(w.median,3)}. ${L('Médiane pour les sondes négatives','Median for negative probes')} ${sig(neg.median,3)}.</div></div></div>
+ <h3>${L('Comparaisons entre tumeurs','Between-tumour comparisons')}</h3>
+ ${table([L('Mesure immunitaire','Immune measure'),'ρ',L('ρ sans une tumeur','ρ after one omission'),L('p exact','Exact p'),L('p corrigé (Holm)','Adjusted p (Holm)')],features.slice(0,5).map(([k,label])=>{const s=stat(k);return [label,sig(s.rho,3),sig(s.loo_min,3)+' … '+sig(s.loo_max,3),fmt(s.p_exact,4),fmt(s.p_holm,3)]}),features.findIndex(a=>a[0]===marker))}
+ <small>${L('Les dix tests couvrent cinq variables avec et sans U5. Aucun ne franchit le seuil de 5 % après correction. Les analyses par sous-groupe et par champ sont descriptives.','The ten tests cover five variables with and without U5. None meets the 5% threshold after adjustment. Subgroup and within-sample results are descriptive.')}</small></div>
+ <div class="card" id="withinPlot"></div>
+ ${note(L('Pourquoi rester prudent sur IFNG ?','Why be cautious about IFNG?'),L('Son taux immunitaire varie avec le signal moyen des sondes négatives','Its immune-cell rate tracks the mean negative-probe signal')+' (ρ = '+sig(diag('IFNG_rate','imm_neg'),3)+'). '+L('La corrélation IFNG–IDO1 passe à','The IFNG–IDO1 correlation becomes')+' '+sig(diag('IFNG_pct1','pct1'),3)+' '+L('si on compare les fractions de cellules positives. On ne peut pas isoler une induction biologique.','when comparing the fractions of positive cells. A biological induction cannot be isolated.'))}
+ <p>${L('Pour CXCL9 et CXCL10, les corrélations élevées chez les tumeurs sans traitement préalable s’atténuent ou changent de signe avec le calcul par cellule. Les groupes sont trop petits pour attribuer les écarts au traitement.','For CXCL9 and CXCL10, high correlations in untreated tumours weaken or reverse when expressed per cell. The groups are too small to attribute differences to treatment.')}</p>`);
+ fieldPlot();bind('ranks','rankRead',read,list.findIndex(x=>x.tumour===(group==='all'?'U5':'U7')));
+ el('feature').onchange=e=>{marker=e.target.value;context();el('feature').focus({preventScroll:true})};
+}
+function local(){
+ const filter=v=>v.radius===rad&&v.neighbour===neigh,idx='diff_'+localMetric;
+ const a=data.lpt.filter(v=>filter(v)&&incl(v.tumour)).sort((x,y)=>ids.indexOf(x.tumour)-ids.indexOf(y.tumour));
+ const z=data.loc.find(v=>filter(v)&&v.group===group&&v.metric===localMetric),limit=Math.max(.1,...a.map(v=>Math.abs(v[idx])))*1.12,y=x=>140-110*x/limit;
+ const info=[],measure=localMetric==='rate'?L('IDO1 pour 100 000 ARN','IDO1 per 100,000 RNAs'):L('Points de pourcentage','Percentage points');
+ let plot=[-1,-.5,0,.5,1].map(f=>line(68,y(limit*f),643,y(limit*f),f===0?'stroke="var(--fg)"':'class="tick"')+txt(59,y(limit*f)+4,fmt(limit*f,1),'end')).join('');
+ a.forEach((v,j)=>{
+  const x=70+(j+.5)*570/a.length,val=v[idx],msg=`${v.tumour} · Δ ${sig(val,2)} · ${v.fields} ${L('champs','fields')}`;
+  info.push(`<b>${msg}</b> · ${num(v.near_n)} ${L('proches','near')} · ${num(v.far_n)} ${L('éloignées','far')}`);
+  plot+=mark(j,msg,`<rect x="${x-18}" y="15" width="36" height="257" fill="transparent"/>`+line(x,140,x,y(val),'stroke="var(--rule)" stroke-width="2"')+point(x,y(val),val<0)+txt(x,276,v.tumour,'middle','t'));
+ });
+ set('local',`<div class="num">15C.10d &nbsp; / &nbsp; ${L('Voisinage spatial','Spatial proximity')}</div><h2>${L('Le lien avec la proximité immunitaire est-il constant ?','Is the association with proximity consistent?')}</h2>
+ <p>${L('Pour chaque champ, on soustrait la valeur des cellules malignes éloignées de celle des cellules malignes proches. Une valeur positive indique davantage d’IDO1 près du voisin étudié.','For each field, we subtract the value in distant malignant cells from that in nearby malignant cells. A positive value indicates more IDO1 near the selected neighbour.')}</p>
+ <div class="card"><div class="controls">${select('neighbor',L('Voisin','Neighbour'),[['immune',L('Toute cellule immunitaire','Any immune cell')],['CD8','T CD8+']],neigh)}
+ ${select('radius',L('Distance','Distance'),[10,20,30].map(v=>[v,'≤ '+v+' µm']),rad)}
+ ${select('localMode',L('Mesure','Measure'),metrics().map(([k,v])=>[k==='IDO1_rate'?'rate':k,v]),localMetric)}</div>
+ <div class="grid"><div><h3>Δ · ${measure}</h3>${legend(L('Plus élevé à proximité','Higher nearby'),L('Plus élevé à distance','Higher farther away'))}<div class="scroll"><div class="plot" id="dist">${svg(660,294,plot,measure)}</div></div>
+ <div class="inspector" id="distRead"></div></div><div><h3>${L('Différence moyenne','Mean difference')}</h3><div class="big">${sig(z.mean)}</div>
+ <p>${z.positive} / ${z.n} ${L('tumeurs avec un écart positif','tumours with a positive difference')} · ${z.fields} ${L('champs admissibles','eligible fields')}</p>
+ ${table([L('Proches','Near'),L('Éloignées','Far'),L('Δ médian','Median Δ')],[[fmt(z.near,2),fmt(z.far,2),sig(z.median)]])}
+ <p class="minor">${L('Moyenne après retrait de chaque tumeur','Mean after omitting each tumour in turn')} &nbsp; ${sig(z.loo_min)} ${L('à','to')} ${sig(z.loo_max)}. ${L('Cet intervalle décrit la sensibilité du résultat au retrait d’une tumeur.','This range measures sensitivity to omitting a tumour.')}</p></div></div>
+ <small>${L('Rayons approximatifs. Cinq cellules malignes au minimum par groupe dans chaque champ. La sélection des champs et des tumeurs peut changer avec le rayon.','Approximate radii. Each group needs at least five malignant cells per field. Eligible fields and tumours may change with the radius.')}</small></div>
+ ${note(L('Résultat fragile.','Sensitivity to the analysis.'),L('En considérant toutes les cellules immunitaires, la différence moyenne du taux par ARN change de signe entre 10 et 30 µm. À 20 µm, le signal près des T CD8+ repose sur moins de tumeurs et varie selon le seuil de détection.','For all immune cells, the mean RNA rate difference changes sign from 10 to 30 µm. At 20 µm, the CD8+ T comparison involves fewer tumours and varies by detection threshold.'))}`);
+ bind('dist','distRead',info);
+ for(const id of ['neighbor','radius','localMode'])el(id).onchange=e=>{if(id==='neighbor')neigh=e.target.value;else if(id==='radius')rad=+e.target.value;else localMetric=e.target.value;local();el(id).focus({preventScroll:true})}
+}
+
+const choices=[['types','Types','Cell types'],['case','U5 / U7','U5 / U7'],['context','Immunité','Immunity'],['local','Voisinage','Proximity']];
+set('menu',`<select id="cohort" aria-label="${L('Cohorte de Shiau','Shiau cohort')}"><option value="all">${L('13 · Avec U5','13 · With U5')}</option><option value="noU5">${L('12 · Sans U5','12 · Without U5')}</option></select>${choices.map(([id,f,e])=>`<button type="button" data-go="${id}">${L(f,e)}</button>`).join('')}<button id="csv">${L('Taux par type','Rates by type')} · CSV ↓</button>`);
+function render(){types();caseStudy();context();local()}
+el('cohort').onchange=e=>{
+ const m=choices.map(([id])=>el(id)).filter(b=>b.getBoundingClientRect().top<=200).pop();
+ const y=m?.getBoundingClientRect().top;group=e.target.value;render();
+ if(m)window.scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})
+};
+scope.querySelectorAll('[data-go]').forEach(n=>n.onclick=()=>el(n.dataset.go).scrollIntoView({block:'start',behavior:'instant'}));
+el('csv').onclick=()=>{
+ const a=document.createElement('a'),columns=Object.keys(data.ty[0]);
+ const rows=[columns.join(','),...data.ty.filter(d=>incl(d.tumour)).map(d=>columns.map(k=>d[k]).join(','))];
+ a.href=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'}));
+ a.download='Shiau-IDO1-'+group+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+render();
+
+})();
+</script>

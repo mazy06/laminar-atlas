@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr"><head><base href="./"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CosMx · Succinylation Atlas</title><link rel="icon" href="data:,"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="topbar.css"><style>#nav>.brand,#nav>#viewerlang,#nav>#theme{display:none !important}body>header:not(.topbar){display:none}.topbar.topbar .topinner>#nav{display:flex;align-items:center;gap:9px;flex:0 1 auto;flex-wrap:nowrap;min-width:0;margin:0 0 0 16px;padding:0;border:0;background:none;min-height:0;height:auto;width:auto;overflow:hidden;position:static;box-shadow:none}.topbar.topbar .brand{margin-right:0}.topbar.topbar #rubrics{margin-left:auto;margin-right:clamp(10px,1.4vw,22px)}.topbar.topbar .topinner>#nav>*{flex:none}.topbar.topbar #nav .end{display:none}.topbar.topbar #nav>*{flex-wrap:nowrap;margin:0}.topbar.topbar #nav select{max-width:clamp(96px,15vw,220px);min-width:0;text-overflow:ellipsis}html{scroll-padding-top:78px}</style></head>
+<body>
+<header class="topbar">
+  <div class="topinner">
+    <a class="brand" href="../" aria-label="Succinylation Atlas"><svg class="logo" viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="m3 13 12-7 12 7v14l-12 7-12-7ZM27 13l9-4 4 11-8 9-5-2M7 15l8-5M7 25l8 5m8-15v10M15 6V1m21 8 2-6"/><circle cx="3" cy="13" r="2" fill="currentColor"/><circle cx="15" cy="34" r="2" fill="currentColor"/><circle cx="36" cy="9" r="2" fill="currentColor"/></svg><span>Succinylation Atlas</span></a>
+    <nav id="rubrics" aria-label="Sections">
+      <a href="./#xenium" data-hash="#xenium"></a>
+      <a href="./#cosmx" data-hash="#cosmx"></a>
+      <a id="tool" href="../"><span></span></a>
+    </nav>
+    <div class="tools">
+      <div id="lang" role="group" aria-label="Langue">
+        <button type="button" class="lang" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+(function () {
+  // Le visualiseur garde son fil d'Ariane ; sa marque, sa langue et son bouton
+  // de thème sont masqués, la barre du site les remplace.
+  const here = new URL(location), code = here.searchParams.get('lang') === 'en' ? 'en' : 'fr';
+  const T = { fr: {xenium:'Xenium', cosmx:'CosMx', tool:'L\u2019\u00e9tude'},
+              en: {xenium:'Xenium', cosmx:'CosMx', tool:'The study'} }[code];
+  for (const a of document.querySelectorAll('#rubrics a[data-hash]')) {
+    a.textContent = T[a.dataset.hash.slice(1)];
+    if (location.hash === a.dataset.hash) a.setAttribute('aria-current', 'true');
+  }
+  document.querySelector('#tool span').textContent = T.tool;
+  document.querySelector('#tool').setAttribute('href', '../?lang=' + code);
+  document.querySelector('.brand').setAttribute('href', '../?lang=' + code);
+  for (const b of document.querySelectorAll('#lang .lang')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === code));
+    b.addEventListener('click', () => {
+      const u = new URL(location); u.searchParams.set('lang', b.dataset.lang); location.replace(u);
+    });
+  }
+
+  // Le fil d'Ariane du visualiseur (lien « Coupes » et ses sélecteurs) monte
+  // dans la barre, à la place de sa rangée propre. On déplace l'élément #nav
+  // lui-même : ui.js le remplit par innerHTML, sa référence reste valide.
+  addEventListener('DOMContentLoaded', () => {
+    const nav = document.getElementById('nav'), bar = document.querySelector('.topbar .topinner');
+    const rubrics = document.getElementById('rubrics');
+    if (!nav || !bar || !rubrics) return;
+    bar.insertBefore(nav, rubrics);
+    const band = document.querySelector('body > header:not(.topbar)');
+    if (band) band.hidden = true;
+  });
+})();
+</script>
+<header><nav id="nav"></nav></header><main id="gallery"></main><main hidden id="stage"></main><div id="toast" role="status"></div>
+<script src="families.js"></script><script src="sprites.js"></script><script src="focus.js"></script><script src="draw.js"></script><script src="ui.js"></script></body></html>

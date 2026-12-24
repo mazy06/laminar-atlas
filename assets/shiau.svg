@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="456" viewBox="0 0 1000 456">
+<title>IDO1 in 13 pancreatic tumors</title><desc>Activated dendritic cells have higher IDO1 rates per 100,000 measured RNAs than malignant cells in all 13 tumors. Median ratio 9.62.</desc>
+<rect width="1000" height="456" rx="14" fill="#121a29"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#eaf0fa">
+<text x="34" y="40" font-size="17" letter-spacing="2" fill="#a2c2ff">PHASE 2   /   SHIAU   ·   13 TUMORS</text>
+<text x="34" y="82" font-family="Georgia,serif" font-size="32">Which cells carry more IDO1 relative to total RNA?</text>
+<circle cx="42" cy="117" r="7" fill="#94bcff"/><text x="59" y="123" font-size="19">Activated dendritic cells</text>
+<rect x="304" y="110" width="14" height="14" fill="#ffb57d"/><text x="329" y="123" font-size="19">Malignant cells</text>
+<text x="964" y="123" font-size="17" text-anchor="end" fill="#c6d3e6">IDO1 per 100,000 RNAs · log scale</text>
+<path d="M75 347.00H964" stroke="#334058"/><text x="64" y="352.00" text-anchor="end" fill="#b9c9e3" font-size="15">5</text>
+<path d="M75 322.54H964" stroke="#334058"/><text x="64" y="327.54" text-anchor="end" fill="#b9c9e3" font-size="15">10</text>
+<path d="M75 298.07H964" stroke="#334058"/><text x="64" y="303.07" text-anchor="end" fill="#b9c9e3" font-size="15">20</text>
+<path d="M75 265.73H964" stroke="#334058"/><text x="64" y="270.73" text-anchor="end" fill="#b9c9e3" font-size="15">50</text>
+<path d="M75 241.27H964" stroke="#334058"/><text x="64" y="246.27" text-anchor="end" fill="#b9c9e3" font-size="15">100</text>
+<path d="M75 216.80H964" stroke="#334058"/><text x="64" y="221.80" text-anchor="end" fill="#b9c9e3" font-size="15">200</text>
+<path d="M75 184.46H964" stroke="#334058"/><text x="64" y="189.46" text-anchor="end" fill="#b9c9e3" font-size="15">500</text>
+<path d="M75 160.00H964" stroke="#334058"/><text x="64" y="165.00" text-anchor="end" fill="#b9c9e3" font-size="15">1000</text>
+<path d="M108.0 209.83V276.01" stroke="#8594af" stroke-width="2.5"/><circle cx="108.0" cy="209.83" r="7" fill="#94bcff"/><rect x="101.5" y="269.51" width="13" height="13" fill="#ffb57d"/><text x="108.0" y="377" font-size="18" text-anchor="middle">U1</text>
+<path d="M176.5 205.17V285.06" stroke="#8594af" stroke-width="2.5"/><circle cx="176.5" cy="205.17" r="7" fill="#94bcff"/><rect x="170.0" y="278.56" width="13" height="13" fill="#ffb57d"/><text x="176.5" y="377" font-size="18" text-anchor="middle">U2</text>
+<path d="M245.0 206.58V290.18" stroke="#8594af" stroke-width="2.5"/><circle cx="245.0" cy="206.58" r="7" fill="#94bcff"/><rect x="238.5" y="283.68" width="13" height="13" fill="#ffb57d"/><text x="245.0" y="377" font-size="18" text-anchor="middle">U3</text>
+<path d="M313.5 212.33V317.72" stroke="#8594af" stroke-width="2.5"/><circle cx="313.5" cy="212.33" r="7" fill="#94bcff"/><rect x="307.0" y="311.22" width="13" height="13" fill="#ffb57d"/><text x="313.5" y="377" font-size="18" text-anchor="middle">U4</text>
+<path d="M382.0 175.91V232.75" stroke="#8594af" stroke-width="2.5"/><circle cx="382.0" cy="175.91" r="7" fill="#94bcff"/><rect x="375.5" y="226.25" width="13" height="13" fill="#ffb57d"/><text x="382.0" y="377" font-size="18" text-anchor="middle">U5</text>
+<path d="M450.5 197.42V325.53" stroke="#8594af" stroke-width="2.5"/><circle cx="450.5" cy="197.42" r="7" fill="#94bcff"/><rect x="444.0" y="319.03" width="13" height="13" fill="#ffb57d"/><text x="450.5" y="377" font-size="18" text-anchor="middle">U6</text>
+<path d="M519.0 216.06V231.24" stroke="#8594af" stroke-width="2.5"/><circle cx="519.0" cy="216.06" r="7" fill="#94bcff"/><rect x="512.5" y="224.74" width="13" height="13" fill="#ffb57d"/><text x="519.0" y="377" font-size="18" text-anchor="middle">U7</text>
+<path d="M587.5 176.92V287.52" stroke="#8594af" stroke-width="2.5"/><circle cx="587.5" cy="176.92" r="7" fill="#94bcff"/><rect x="581.0" y="281.02" width="13" height="13" fill="#ffb57d"/><text x="587.5" y="377" font-size="18" text-anchor="middle">T1</text>
+<path d="M656.0 215.36V279.66" stroke="#8594af" stroke-width="2.5"/><circle cx="656.0" cy="215.36" r="7" fill="#94bcff"/><rect x="649.5" y="273.16" width="13" height="13" fill="#ffb57d"/><text x="656.0" y="377" font-size="18" text-anchor="middle">T2</text>
+<path d="M724.5 208.16V291.19" stroke="#8594af" stroke-width="2.5"/><circle cx="724.5" cy="208.16" r="7" fill="#94bcff"/><rect x="718.0" y="284.69" width="13" height="13" fill="#ffb57d"/><text x="724.5" y="377" font-size="18" text-anchor="middle">T3</text>
+<path d="M793.0 201.75V269.51" stroke="#8594af" stroke-width="2.5"/><circle cx="793.0" cy="201.75" r="7" fill="#94bcff"/><rect x="786.5" y="263.01" width="13" height="13" fill="#ffb57d"/><text x="793.0" y="377" font-size="18" text-anchor="middle">T4</text>
+<path d="M861.5 177.92V319.87" stroke="#8594af" stroke-width="2.5"/><circle cx="861.5" cy="177.92" r="7" fill="#94bcff"/><rect x="855.0" y="313.37" width="13" height="13" fill="#ffb57d"/><text x="861.5" y="377" font-size="18" text-anchor="middle">T5</text>
+<path d="M930.0 205.84V265.28" stroke="#8594af" stroke-width="2.5"/><circle cx="930.0" cy="205.84" r="7" fill="#94bcff"/><rect x="923.5" y="258.78" width="13" height="13" fill="#ffb57d"/><text x="930.0" y="377" font-size="18" text-anchor="middle">T6</text>
+<path d="M34 395H966" stroke="#44536b"/>
+<text x="34" y="430" font-size="20">Median paired ratio   <tspan fill="#a2c2ff">9.62×</tspan>   with U5       <tspan fill="#a2c2ff">10.07×</tspan>   without U5</text>
+<text x="964" y="430" font-size="17" text-anchor="end" fill="#c6d3e6">RNA counts only</text></g></svg>

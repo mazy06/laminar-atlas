@@ -1,0 +1,437 @@
+<style>
+.la.lg{scroll-margin-top:calc(var(--top,68px) + 18px);--lg-bg:#101c2c;--lg-c1:#236ec1;--lg-c2:#b25423}
+[data-theme=dark] .la.lg{--lg-c1:#8ec4ff;--lg-c2:#ffb272}
+.la.lg :is(b,strong){color:var(--ink)}.la.lg small{display:block;color:var(--muted);font:500 12px/1.45 var(--sans);letter-spacing:0}
+.la.lg button{white-space:normal;height:auto;line-height:1.35}.la.lg button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.lgSteps,.lgSummary,.lgRho,.lgTiles,#lgPeers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.la.lg .lgSteps button,.la.lg .lgTiles button,.la.lg #lgPeers>*{padding:7px;text-align:left;overflow-wrap:anywhere;align-self:stretch}
+.la.lg .lgSteps span{display:block;padding:7px 2px 3px;font-size:13px}
+.lgSteps svg,.lg canvas{width:100%;display:block;background:var(--lg-bg);border-radius:3px;height:auto;max-width:100%}
+.lgSteps svg{aspect-ratio:144/92}.lgSteps text{fill:#fff;text-anchor:middle;font:500 13px var(--sans)}
+.lgSteps svg *{transform-origin:center;transform-box:fill-box}
+.lgPlayer{display:flex;align-items:center;gap:14px;color:var(--accent);font-weight:550;margin-bottom:12px}
+#lgStory{min-height:4.7em}
+@media(prefers-reduced-motion:no-preference){
+ .lgSteps [aria-pressed=true] svg circle,.lgSteps [aria-pressed=true] svg rect{animation:lgPoint 1.2s ease-out backwards;animation-delay:calc(.085s * var(--i,2))}
+ .lgSteps [aria-pressed=true] svg path{animation:lgLink 1.7s ease-out backwards}
+ .lgSteps [data-lg-step="2"][aria-pressed=true] svg circle{animation:lgSum 2.4s ease-in-out infinite}
+ .lgSteps [data-lg-step="3"][aria-pressed=true] svg path:last-child{animation:lgPoint 1s ease 1.7s backwards}
+ @keyframes lgPoint{0%{opacity:0;transform:scale(.3)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+ @keyframes lgLink{0%{opacity:0;stroke-dasharray:1 80}100%{opacity:1;stroke-dasharray:80 1}}
+ @keyframes lgSum{0%,100%{transform:translateY(0)}52%{transform:translate(var(--dx,0px),24px)}}
+ .lgSteps circle[cx="30"]{--dx:42px}.lgSteps circle[cx="114"]{--dx:-42px}
+}
+.lgTiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.la.lg .lgTiles b,.la.lg .lgTiles strong{display:block;font:600 16px/1.42 var(--sans);letter-spacing:0}
+.lgTileMap{position:relative;display:block;isolation:isolate;overflow:hidden;border-radius:3px;margin:8px 0;aspect-ratio:2048/2184;background:var(--lg-bg)}
+.la.lg .lgTileMap canvas,.la.lg .lgTileMap svg{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}
+.lgTileMap .lgDelta{opacity:1;background:transparent}
+.lgDelta rect{fill-opacity:.74;stroke-width:6}
+.lgDelta path{fill:none;stroke:#0a1a2e;stroke-linecap:round;stroke-width:15}
+.la.lg .lgTiles strong{display:flex;align-items:baseline;gap:4px 7px;flex-wrap:wrap}
+.la.lg .lgTiles .lgMetric{font:500 11px/1.3 var(--sans);color:var(--muted)}
+#lgGalleryKey{gap:7px 17px;color:var(--copy);font-size:13px;margin-block:14px}
+#lgGalleryKey span{display:inline-flex;align-items:center;gap:6px}
+#lgGalleryKey i{display:inline-grid;place-items:center;margin:0;width:16px;height:16px;border:1px solid #53667c80;border-radius:2px;color:#0a1a2e;font:700 14px/1 var(--sans)}
+/* One fade for all five aligned overlays. The Laminar colors never change. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .lgTileMap .lgDelta{opacity:0}
+ #lgTiles[data-visible] .lgDelta{animation:lgDeltaReveal 8s ease-in-out infinite}
+ @keyframes lgDeltaReveal{0%,21%,100%{opacity:0}39%,80%{opacity:1}}
+}
+@media print{.lgTileMap .lgDelta{opacity:1;animation:none}.lgTileMap{print-color-adjust:exact}}
+.lgSummary>div,.lgRho>div{border-left:3px solid var(--tone,var(--line));padding:2px 0 2px 10px;font-size:13px;line-height:1.44}
+.lgSummary b{font:500 29px/1.2 var(--serif);display:block}.lgRho strong{display:block;font-size:16px;margin-block:4px}
+.lgLegend,.lgAxis{display:flex;align-items:center;gap:5px 13px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 14px}
+.lgLegend i,.lgPlotRow i:not(.lgLink){display:inline-block;width:11px;height:11px;border:1px solid #728397;margin-right:6px;vertical-align:-1px;border-radius:1px}
+.lgAxis{justify-content:space-between;margin:3px 0}
+.lgMatrix{display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr));gap:4px;line-height:1.3;text-align:center}
+.lgMatrix span{font-size:13px;align-self:center;padding:5px 0}.lgMatrix span:nth-child(4n+1){text-align:left}
+.la.lg .lgMatrix button{display:block;width:100%;padding:7px 2px;letter-spacing:0;border:1px solid transparent;font:650 15px/1.4 var(--sans)}
+.la.lg .lgMatrix button:hover,.la.lg .lgMatrix button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--paper);outline:2px solid var(--ink);outline-offset:-1px}
+.lgMatrix .lgEmpty{align-self:stretch;display:grid;align-items:center;background:repeating-linear-gradient(130deg,var(--line) 0 1px,transparent 1px 5px)}
+.lgTwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.98fr);gap:22px;align-items:start;margin:5px 0 16px}
+.la.lg .lgMap{cursor:crosshair;outline-offset:3px;touch-action:manipulation;aspect-ratio:2048/2184}
+.lgScores{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;font-size:13px;text-align:right}
+.lgScores>*{padding:7px 3px;border-bottom:1px solid var(--line);align-content:center}
+.lgScores>*:nth-child(4n+1){text-align:left;overflow-wrap:anywhere}
+.lgChosen{background:var(--wash);font-weight:600;color:var(--accent)}
+.lgScale{height:8px;background:linear-gradient(to right,#a55025,#e5e9ef,#285eac);margin-top:11px}
+#lgPeers{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+#lgPeers>div{border:2px solid var(--accent);border-radius:5px;background:var(--wash)}
+.la.lg #lgPeers>*{display:grid;grid-template-columns:minmax(38px,40%) minmax(0,1fr);column-gap:7px;align-items:center;align-content:center}
+#lgPeers canvas{grid-column:1;grid-row:1/4;aspect-ratio:1}#lgPeers b,#lgPeers small{grid-column:2}
+.lgRule{border-top:1px solid var(--line);padding-top:17px;margin-top:18px;font:600 18px/1.35 var(--sans)}
+.la.lg .lgLegend .lgPlus,.la.lg .lgPlotRow .lgPlus{background:var(--lg-c1);border:1.5px solid var(--paper);box-shadow:0 0 0 1px var(--lg-c1);border-radius:50%}
+.la.lg .lgLegend .lgMinus,.la.lg .lgPlotRow .lgMinus{background:var(--paper);border:2px solid var(--lg-c2)}
+.la.lg .lgPlotRow{display:grid;grid-template-columns:76px 1fr 80px;gap:14px;width:100%;align-items:center;text-align:left;margin:3px 0;padding:5px 8px;font-size:14px;border:1px solid transparent}
+.la.lg button.lgPlotRow{border-bottom-color:var(--line)}
+.lgPlotRow>b,.lgPlotRow>span:last-child{text-align:right}
+.lgPlotRow>div{position:relative;text-align:center;font-size:12px;font-weight:450;color:var(--muted);height:34px;display:grid;align-content:center;background:linear-gradient(to right,transparent calc(100% - 1px),var(--line) 0) 0 0/28.5714% 100%}
+.la.lg .lgTicks>div{background:none;height:20px}
+.lgTicks div span,.lgPlotRow i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.lgPlotRow .lgLink{height:2px;transform:translateY(-50%);background:var(--muted)}
+.lgPlotRow i.lgPlus{top:37%}.lgPlotRow i.lgMinus{top:63%}
+.lgAxisTitle{font-size:12px;color:var(--muted);text-align:center;margin:10px}
+.la.lg .lgTicks{color:var(--muted);font-size:12px}.la.lg .la-aside{font-size:14px}
+@container(max-width:730px){.lgTwo{grid-template-columns:1fr;gap:12px}.lgTwo>div:first-child{width:min(100%,460px);margin:auto}.lgTiles{grid-template-columns:repeat(3,minmax(0,1fr))}.lgSteps{grid-template-columns:repeat(2,minmax(0,1fr))}.lgSteps svg{max-height:116px}}
+@container(max-width:560px){.lgSummary,.lgRho{grid-template-columns:1fr 1fr}.lgTiles{grid-template-columns:1fr 1fr}.lgMatrix span{font-size:11px}.la.lg .lgMatrix button{font-size:13px}.la.lg .lgPlotRow{grid-template-columns:49px 1fr 57px;font-size:12px;gap:10px;padding-inline:4px}.lgPlotRow>div{font-size:10px}.lgScores{font-size:12px}#lgStory{min-height:7.7em}.la.lg .la-controls{gap:9px}.la.lg .la-controls :is(select,button){font-size:13px;padding:7px}.la.lg #lgPeers>*{display:block}#lgPeers canvas{margin:5px 0}.la.lg .lgSteps span{font-size:12px}.lgMatrix b{display:block}}
+@container(max-width:345px){.la.lg .lgMatrix button{font-size:12px}.lgMatrix{gap:3px}.lgScores>*{padding:6px 1px}.lgScores{font-size:11px}}
+
+.la.lg button.lgPlotRow>div{background:linear-gradient(to right,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px)) 0 0/25% 100%}
+.lgPlotRow .lgLink{height:1px}.lgPlotRow i.lgPlus{top:41%}.lgPlotRow i.lgMinus{top:59%}
+@container(max-width:560px){.lgPlotRow small{font-size:11px}.la.lg .lgTicks>span:last-child{font-size:10px}.la.lg .lgTicks>div>span{font-size:10px}.la.lg #lgPeers canvas{max-height:150px;object-fit:contain}}
+
+
+</style>
+<script type="application/json" id="lgData">__WINDOWS__</script>
+<script>
+(()=>{
+'use strict';
+const data=JSON.parse(document.getElementById('lgData').textContent),P=data.windows,names=Object.keys(P),V=names.slice(1);
+const fr=document.documentElement.lang==='fr',L=(f,e)=>fr?f:e,el=id=>document.getElementById('lg'+id),active=document.getElementById('s15').dataset.coupe;
+const labels=fr?['Autres bandes','Autres patients','Autre lame']:['Other strips','Other patients','Other slide'];
+const design=['within_patient','other_patients','other_slide'],local=fr?'fr-FR':'en-US',fmt=x=>x.toLocaleString(local);
+const num=(x,n=3)=>x.toFixed(n).replace('.',fr?',':'.'),delta=(x,n=3)=>(x>0?'+':x<0?'−':'')+num(Math.abs(x),n);
+const tones=['#63b2ff','#ffad61','#e5e9f2'],kinds=fr?['Gain','Perte','Égalité']:['Gain','Loss','Tie'];
+const signNames=fr?['Trois gains','Trois pertes','Inversion','Égalité sans inversion']:['Three gains','Three losses','Reversal','Tie without reversal'];
+const neutral=L('Non évalué','Not scored'),signColors=[tones[0],tones[1],'#c6a0f4',tones[2]],signMarks=['+','−','±','='];
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),code=i=>String.fromCharCode(65+i%16)+String(1+Math.floor(i/16)).padStart(2,'0');
+const change=(v,t)=>v[2][t][1]-v[2][t][0],kind=x=>x>0?0:x<0?1:2;
+function stabilityOf(v){
+ const a=v[2].map(([x,y])=>Math.sign(y-x));
+ return a.every(n=>n>0)?0:a.every(n=>n<0)?1:a.includes(-1)&&a.includes(1)?2:3
+}
+function legend(list,colors){return [...list,neutral].map((s,i)=>'<span><i style="background:'+(colors[i]||'#465671')+'"></i>'+s+'</span>').join('')}
+function head(label,title){return `<div class="la-head"><span class="la-label">Fig. ${label}</span><strong>${title}</strong></div>`}
+function note(text){return '<p class="la-note">'+text+'</p>'}
+function help(text){return '<p class="la-help">'+text+'</p>'}
+function fig(id,no,name,body,caption){
+ const f=document.createElement('figure');f.className='la lg';f.id=id;f.innerHTML=head(no,name)+body+'<figcaption class="la-foot">'+caption+'</figcaption>';return f
+}
+function pick(id,label,opts){return `<label>${label}<select id="lg${id}">${opts.map(([v,name])=>'<option value="'+v+'">'+name+'</option>').join('')}</select></label>`}
+function jump(id){document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'})}
+function saveCSV(name,rows){
+ const f=new Blob([rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+}
+for(const n of V)P[n].cos=new Float32Array(bytes(P[n].sim).buffer);
+function backdrop(d,withColor){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1092;
+ const g=canvas.getContext('2d');g.fillStyle='#0c1524';g.fillRect(0,0,1024,1092);
+ const buf=new DataView(bytes(d.points).buffer);
+ for(let i=0;i<buf.byteLength;i+=7){
+  const x=buf.getInt16(i,true)/20,y=buf.getInt16(i+2,true)/20;
+  const r=buf.getUint8(i+4),v=buf.getUint8(i+5),b=buf.getUint8(i+6);
+  g.fillStyle=withColor?'rgb('+[r,v,b]+')':'#718299';
+  g.beginPath();g.arc(x,y,2.4,0,Math.PI*2);g.fill();
+ }
+ return canvas;
+}
+function drawMap(c,name,variant,design,choice){
+ const g=c.getContext('2d'),d=P[name],isFull=choice!==null;
+ const rgb=variant==='rgb';
+ const label=rgb?'color':'gray';
+ if(!d[label])d[label]=backdrop(d,rgb);
+ g.save();g.scale(c.width/1024,c.height/1092);g.drawImage(d[label],0,0);
+ if(!rgb){
+  const sim=variant==='sim',sign=variant==='sign';
+  for(let i=0;i<272;i++){
+   let x=i%16*64,y=Math.floor(i/16)*64,v=d.regions[i];
+   if(!sim&&!v)continue;
+   if(sim){
+    let t=d.cos[choice*272+i],a=t>=0?[40,94,172]:[165,80,37];
+    g.fillStyle='rgb('+a.map((x,j)=>Math.round([229,233,239][j]*(1-Math.abs(t))+x*Math.abs(t)))+')';g.globalAlpha=1;
+   }else{g.fillStyle=sign?signColors[stabilityOf(v)]:tones[kind(change(v,design))];g.globalAlpha=.8}
+   g.fillRect(x+1,y+1,62,62);g.globalAlpha=1;
+   if(isFull){
+    if(sim)continue;
+    g.font='bold 31px system-ui';g.fillStyle='#091728';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(sign?signMarks[stabilityOf(v)]:['+','−','='][kind(change(v,design))],x+32,y+33);
+   }
+  }
+  if(isFull){
+   const x=choice%16*64,y=Math.floor(choice/16)*64;
+   g.strokeStyle='#111927';g.lineWidth=11;g.strokeRect(x+3,y+3,58,58);
+   g.strokeStyle='white';g.lineWidth=5;g.strokeRect(x+3,y+3,58,58);
+   g.fillStyle='#091728';g.fillRect(x+7,y+16,50,32);
+   g.font='bold 22px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(code(choice),x+32,y+32);
+   if(sim){
+    g.strokeStyle='#101622';g.lineWidth=4;g.setLineDash([6,4]);
+    for(const j of nearest(d,choice)){g.strokeRect(j%16*64+3,Math.floor(j/16)*64+3,58,58)}
+   }
+  }
+ }
+ g.restore();
+}
+function crop(d,id){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const g=canvas.getContext('2d');g.fillStyle='#0c1524';g.fillRect(0,0,256,256);
+ if(!d.view)d.view=new DataView(bytes(d.points).buffer);
+ const buf=d.view,ox=(id%16)*1280,oy=Math.floor(id/16)*1280;
+ for(let i=0;i<buf.byteLength;i+=7){
+  const x=buf.getInt16(i,true)-ox,y=buf.getInt16(i+2,true)-oy;
+  if(x<0||x>=1280||y<0||y>=1280)continue;
+  g.fillStyle='rgb('+[buf.getUint8(i+4),buf.getUint8(i+5),buf.getUint8(i+6)]+')';
+  g.beginPath();g.arc(x/5,y/5,4.6,0,Math.PI*2);g.fill();
+ }
+ return canvas;
+}
+function nearest(d,i){return Array.from({length:272},(_,j)=>j).filter(j=>i!==j&&(!onlyScored||d.regions[j])).sort((a,b)=>d.cos[i*272+b]-d.cos[i*272+a]).slice(0,3)}
+
+const stages=fr?['ARN spatiaux','Vecteurs','Agrégation','Projection RVB']:['Spatial RNA','Vectors','Aggregation','RGB projection'];
+const stories=[
+ L('Chaque point représente un transcrit. Laminar reçoit l’identité du gène et les coordonnées de la molécule. Les annotations cellulaires servent ensuite à l’évaluation.','Each dot represents a transcript. Laminar receives the gene identity and molecular coordinates. Cell labels are used later for evaluation.'),
+ L('L’encodeur gelé tient compte des ARN voisins pour attribuer à chaque transcrit un vecteur de 1 024 dimensions. Le dessin n’en illustre que quelques composantes.','The frozen encoder uses surrounding RNA to assign a 1,024-dimensional vector to each transcript. Only a few components are illustrated.'),
+ L('On additionne les vecteurs dans une cellule ou un carré, puis on normalise la somme une seule fois. La carte de similarité compare directement les vecteurs des carrés.','Vectors are summed within a cell or a square and the total is normalized once. The similarity map directly compares the vectors for the squares.'),
+ L('Pour la prédiction, le vecteur de chaque cellule est projeté sur trois canaux. La régression ajoute ces trois valeurs, leurs trois carrés et leurs trois produits croisés.','For prediction, each cell vector is projected onto three channels. The regression adds the three values, their three squares and three pairwise products.')
+];
+const palette=['#459be3','#a571d2','#faad53','#ea6b89','#33b7b1'];
+const pts=[[24,55],[39,35],[71,24],[94,48],[55,49],[86,69],[44,71],[115,23],[119,67],[18,19],[70,55],[67,80],[130,43],[46,12],[12,77]];
+const dots=pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${palette[i%5]}" style="--i:${i}"/>`).join('');
+const strip=(x,y,n)=>Array.from({length:8},(_,j)=>`<rect x="${x+11*j}" y="${y}" width="9" height="10" rx="1" fill="${palette[(j*3+n+j*n)%5]}" opacity="${.52+((j+n)%4)*.15}" style="--i:${j}"/>`).join('');
+const panels=[
+ `<path d="M25 51 Q28 15 68 13 Q112 14 112 57 Q96 88 53 83 Q32 80 25 51Z" fill="#334963" stroke="#92afd0" stroke-dasharray="4 3"/>${dots}`,
+ [0,1,2].map(i=>`<circle cx="14" cy="${18+i*19}" r="4" fill="${palette[i]}"/><path d="M21 ${18+i*19}h10" stroke="#abbfd9"/>${strip(36,13+i*19,i)}`).join('')+'<text x="72" y="82">1 024</text>',
+ [0,1,2].map(i=>`<circle cx="${30+42*i}" cy="13" r="4" fill="${palette[i]}"/><path d="M${30+42*i} 20L72 39" stroke="#99b7d5" stroke-width="1.5"/>`).join('')+'<text x="72" y="55">Σ / ‖Σ‖</text>'+strip(29,66,4),
+ strip(29,11,4)+['#f47983','#54ce91','#59a1ff'].map((c,j)=>`<path d="M${41+j*31} 25L${24+j*25} 50" stroke="${c}" stroke-width="1.6"/><circle cx="${24+j*25}" cy="59" r="7" fill="${c}"/>`).join('')+'<path d="M85 59h12m-5-5 5 5-5 5" stroke="#ccd6e6" fill="none"/><path d="M100 58l7-15 17-2 10 14-4 17-19 3Z" fill="#ac86c7" stroke="#fff"/>'
+];
+const model=fig('laminar-readout','14A · Laminar-b',L('Comment une cellule reçoit-elle sa couleur ?','How does a cell get its color?'),
+ `<div class="lgSteps">${panels.map((v,j)=>`<button type="button" data-lg-step="${j}"><svg viewBox="0 0 144 92" aria-hidden="true">${v}</svg><span>0${j+1} · ${stages[j]}</span></button>`).join('')}</div>
+ <div class="lgPlayer"><button id="lgPlay"></button><span id="lgProgress"></span></div><p id="lgStory" class="la-read"></p>`,
+ L('Schéma de principe. Les couleurs et les composantes sont illustratives. Les deux analyses utilisent le même encodeur gelé.','Schematic illustration. Colors and components are illustrative. Both analyses use the same frozen encoder.')+` <a href="#regional-similarity">${L('Explorer les vecteurs','Explore the vectors')} ↓</a>`);
+document.querySelector('#s14 .study-first > p').after(model);
+const diagramSteps=[...model.querySelectorAll('[data-lg-step]')];
+const diagramLoop=atlasStepLoop(el('Play'),diagramSteps.length,5400,stage=>{
+ diagramSteps.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===stage)));
+ el('Story').textContent=stories[stage];
+ el('Progress').textContent=(stage+1)+' / '+diagramSteps.length+' · '+stages[stage]
+});
+diagramSteps.forEach((b,j)=>b.onclick=()=>diagramLoop.select(j));
+const band=L('Autres bandes','Other strips'),sites=names.map(n=>[n,n+(n==='10x'?L(' · Référence',' · Reference'):L(' · Vérone',' · Verona'))]);
+const gal=fig('window-gallery','15C.2b · Xenium',L('Les cinq fenêtres à la même échelle','Five windows at the same scale'),
+ note(L('Chaque point situe une cellule et porte sa couleur Laminar. Les carrés de 128 µm de côté apparaissent là où nous avons mesuré la variation d’AUC en ajoutant la couleur au modèle de référence.','Each dot marks a cell in its Laminar color. Squares measuring 128 µm on each side appear wherever we measured the change in AUC after adding color to the baseline model.'))+
+ `<div class="lgTiles" id="lgTiles"></div><div class="lgLegend" id="lgGalleryKey"></div>`,
+ L('Chaque fenêtre mesure 2 048 × 2 184 µm. La valeur sous chaque carte est la variation moyenne d’AUC du test par bandes. Sélectionnez une carte pour ouvrir ses résultats dans la matrice.','Each window measures 2,048 × 2,184 µm. The value below each map is the mean change in AUC on held-out strips. Select a map to see its results in the matrix.'));
+document.getElementById('verone').before(gal);
+let name=active,mode='change',protocol=active==='10x'?0:1;
+const first=n=>n==='10x'?67:n==='VR23'?34:+Object.keys(P[n].regions)[0];
+let selected=first(name);
+const tiles=el('Tiles');
+const deltaMarks=['M38 64H90M64 38V90','M38 64H90','M38 48H90M38 80H90'];
+el('GalleryKey').innerHTML=kinds.map((label,k)=>`<span><i aria-hidden="true" style="background:${tones[k]}">${['+','−','='][k]}</i>${label}</span>`).join('')+
+ `<span>${L('Sans carré · zone non évaluée','No square · region not scored')}</span>`;
+for(const n of names){
+ const d=P[n],b=document.createElement('button'),counts=[0,0,0];
+ // Only scored regions in the held-out strip comparison. Keep the final 8 µm unmarked.
+ const squares=Object.entries(d.regions).map(([id,v])=>{
+  const k=kind(change(v,0)),x=(id%16)*128,y=Math.floor(id/16)*128;
+  counts[k]++;
+  return `<g data-region="${code(+id)}" transform="translate(${x} ${y})"><rect x="7" y="7" width="114" height="114" fill="${tones[k]}" stroke="${tones[k]}"/><path d="${deltaMarks[k]}"/></g>`
+ }).join('');
+ b.type='button';
+ b.innerHTML=`<b>${n}</b><small>${d.n} ${L('zones','regions')}</small>
+ <span class="lgTileMap" aria-hidden="true"><canvas id="lgTile${n}" width="512" height="546"></canvas><svg class="lgDelta" viewBox="0 0 2048 2184" preserveAspectRatio="none" focusable="false">${squares}</svg></span>
+ <strong><span class="lgMetric">ΔAUC</span>${delta(d.avg[0])}</strong><small>${fmt(d.cells)} ${L('cellules','cells')}</small>`;
+ const detail=kinds.map((label,k)=>label+' '+counts[k]).join(' · ');
+ b.title=detail;
+ b.setAttribute('aria-label',[n,fmt(d.cells)+L(' cellules',' cells'),d.n+L(' zones',' regions'),L('ΔAUC moyenne ','Mean ΔAUC ')+delta(d.avg[0]),detail,L('Voir la matrice','View matrix')].join(', '));
+ b.onclick=()=>{setPatient(n,0);jump('validation-matrix')};
+ tiles.append(b);
+ drawMap(el('Tile'+n),n,'rgb',0,null);
+}
+let galleryInView=false;
+function syncGallery(){tiles.toggleAttribute('data-visible',galleryInView&&!document.hidden)}
+new IntersectionObserver(([entry])=>{galleryInView=entry.isIntersecting;syncGallery()}).observe(tiles);
+document.addEventListener('visibilitychange',syncGallery);
+function gallery(){
+ for(const n of names)el('Tile'+n).closest('button').setAttribute('aria-pressed',String(n===name))
+}
+const totals=[0,0,0,0];for(const n of V)for(const z of Object.values(P[n].regions))totals[stabilityOf(z)]++;
+const matrix=fig('validation-matrix','15C.3b · Xenium',L('Le gain persiste-t-il selon le test ?','Does the gain persist across tests?'),
+ note(L('Choisissez une valeur dans la matrice. Dans chaque ligne, la moyenne donne le même poids à chaque zone. Les trois colonnes indiquent où la régression a appris.','Select a matrix value. Within each row, each region contributes equally to the mean. Columns show where the regression was trained.'))+
+ `<div id="lgMatrix" class="lgMatrix"><span>${L('Fenêtre','Window')}</span>${labels.map(x=>'<span>'+x+'</span>').join('')}</div>`+
+ help(L('Les hachures indiquent un test indisponible. Pour Vérone, les étiquettes ont été transférées à partir des ARN.','Hatching indicates an unavailable test. The Verona labels were transferred from RNA.'))+
+ `<div class="lgSummary">${totals.map((v,i)=>`<div style="--tone:${signColors[i]}"><b>${v}</b>${signNames[i]}</div>`).join('')}</div>`+
+ help(L('Les 148 mêmes zones de Vérone sont évaluées trois fois. Une inversion combine au moins un gain et une perte. La catégorie « égalité » exclut ces inversions.','The same 148 Verona regions are scored three times. Reversals include at least one gain and one loss. The tie group excludes these reversals.'))+
+ `<div class="la-controls">${pick('Window',L('Fenêtre','Window'),sites)}${pick('Test',L('Apprentissage','Training'),labels.map((v,i)=>[i,v]))}${pick('Zone',L('Carré','Square'),[])}<button id="lgAgree">${L('Accord des trois tests','Agreement across tests')}</button></div>
+ <div class="lgTwo"><div><canvas class="lgMap" id="lgTissue" width="1024" height="1092" tabindex="0" aria-label="${L('Carte des gains, navigation par les flèches','Gain map, use arrow keys to navigate')}"></canvas><div class="lgLegend" id="lgKey"></div></div><div><div id="lgScore" aria-live="polite"></div><div class="la-controls"><button id="lgCompare"></button><button id="lgOpen"></button></div></div></div>`,
+ L('Chaque zone exige au moins cinq cellules tumorales proches et cinq éloignées. Les signes sont calculés avant arrondi.','Regions require at least five near and five far tumor-labeled cells. Signs use unrounded scores.'));
+document.getElementById('verone').after(matrix);
+for(const n of names){
+ const d=P[n];
+ const first=document.createElement('span');first.innerHTML='<b>'+n+'</b> · '+d.n;el('Matrix').append(first);
+ labels.forEach((v,t)=>{
+  const x=d.avg[t],c=document.createElement(x==null?'span':'button');
+  if(x==null){c.className='lgEmpty';c.textContent='—'}
+  else{
+   c.textContent=delta(x);c.dataset.lgTest=n+t;
+   const title=n+' · '+v+' · '+num(d.baseline[t])+' → '+num(d.after[t])+' · '+delta(x);
+   c.title=title;c.setAttribute('aria-label',title);
+   const a=Math.min(1,Math.abs(x)/.18),tint=(x>0?[36,86,151]:[173,78,27]).map(v=>Math.round(v*a+242*(1-a)));
+   const Y=tint.reduce((acc,v,j)=>acc+Math.pow((v/255+.055)/1.055,2.4)*[.2126,.7152,.0722][j],0);
+   c.style.background='rgb('+tint+')';c.style.color=Y<.18?'#fff':'#020508';
+   c.onclick=()=>setPatient(n,t)
+  }
+  el('Matrix').append(c)
+ })
+}
+function makeList(target,n){
+ const s=el(target);s.replaceChildren();
+ for(let i=0;i<272;i++)s.add(new Option(code(i)+(P[n].regions[i]?' ●':''),String(i)))
+}
+function onMap(id,read,select,tip){
+ const c=el(id);
+ const at=e=>{const box=c.getBoundingClientRect();return Math.floor((e.clientX-box.left)*16/box.width)+16*Math.floor((e.clientY-box.top)*17.0625/box.height)};
+ c.onclick=e=>{const i=at(e);if(i>=0&&i<272)select(i)};
+ c.onmousemove=e=>{let i=at(e);c.title=i>=0&&i<272?code(i)+' · '+tip(i):''};
+ c.onkeydown=e=>{
+  const step={ArrowUp:-16,ArrowDown:16,ArrowLeft:-1,ArrowRight:1}[e.key];if(!step)return;
+  e.preventDefault();const i=read(),z=i+step;
+  if(z>=0&&z<272&&(Math.abs(step)>1||Math.floor(i/16)===Math.floor(z/16)))select(z)
+ }
+}
+function setPatient(n,t,agree=false){
+ if(name!==n)selected=first(n);name=n;protocol=n==='10x'?0:t;mode=agree&&n!=='10x'?'sign':'change';
+ el('Window').value=n;makeList('Zone',n);
+ for(let i=1;i<3;i++)el('Test').options[i].disabled=n==='10x';
+ gallery();score()
+}
+function score(){
+ const d=P[name],v=d.regions[selected],sign=mode==='sign';
+ el('Zone').value=selected;el('Test').value=protocol;el('Test').disabled=sign||name==='10x';
+ el('Agree').disabled=name==='10x';el('Agree').setAttribute('aria-pressed',sign);
+ matrix.querySelectorAll('[data-lg-test]').forEach(b=>b.setAttribute('aria-pressed',!sign&&b.dataset.lgTest===name+protocol));
+ drawMap(el('Tissue'),name,mode,protocol,selected);
+ el('Key').innerHTML=sign?legend(signNames.map((x,j)=>signMarks[j]+' '+x),signColors):legend(kinds,tones);
+ const counts=Array(sign?4:3).fill(0);
+ Object.values(d.regions).forEach(z=>counts[sign?stabilityOf(z):kind(change(z,protocol))]++);
+ el('Score').innerHTML=`<strong>${name} · ${code(selected)}</strong>`+
+ (v?help(v[0]+L(' proches et ',' near and ')+v[1]+L(' éloignées du fibroblaste le plus proche.',' far from the nearest fibroblast.'))+
+ `<div class="lgScores"><b>${L('Test','Test')}</b><b>${L('Réf.','Base')}</b><b>${L('+ RVB','+ RGB')}</b><b>ΔAUC</b>${v[2].map(([a,b],i)=>[labels[i],num(a),num(b),delta(b-a)].map(z=>`<span class="${!sign&&protocol===i?'lgChosen':''}">${z}</span>`).join('')).join('')}</div>`+
+ (name==='10x'?'':note(signNames[stabilityOf(v)])):note(neutral))+
+ help(name+' · '+(sign?L('Trois tests','Three tests'):labels[protocol])+'<br>'+counts.map((z,i)=>(sign?signNames:kinds)[i]+' '+z).join(' · '))+
+ (sign?'':help('AUC · '+num(d.baseline[protocol])+' → '+num(d.after[protocol])+' ('+delta(d.avg[protocol])+')'));
+ el('Compare').disabled=name==='10x';el('Compare').textContent=name==='10x'?L('Similarité disponible à Vérone','Similarity available for Verona'):L('Explorer ce carré ↓','Explore this square ↓');
+ el('Open').textContent=L('Ouvrir la coupe ','Open section ')+name+' ↗'
+}
+el('Window').onchange=()=>setPatient(el('Window').value,protocol,mode==='sign');
+el('Test').onchange=()=>{protocol=+el('Test').value;score()};
+el('Zone').onchange=()=>{selected=+el('Zone').value;score()};
+el('Agree').onclick=()=>{mode=mode==='change'?'sign':'change';score()};
+el('Open').onclick=()=>{
+ if(name===active){jump('atlas');return}
+ const a=new URL(location.href);a.searchParams.set('coupe',name);a.searchParams.set('lang',fr?'fr':'en');a.hash='atlas';location.assign(a.href)
+};
+onMap('Tissue',()=>selected,i=>{selected=i;score()},i=>{const v=P[name].regions[i];return !v?neutral:mode==='sign'?signNames[stabilityOf(v)]:delta(change(v,protocol))});
+setPatient(active,protocol);
+
+let onlyScored=true;
+let focus=active==='10x'?'VR06':active,zone=first(focus),test=1,far=0;
+const sim=fig('regional-similarity','15C.3c · '+L('Vérone','Verona'),L('Des représentations similaires donnent-elles des gains similaires ?','Do similar representations yield similar gains?'),
+ note(L('Sélectionnez un carré, puis comparez ses trois voisins les plus similaires parmi les carrés du filtre choisi. La similarité utilise les 1 024 composantes du vecteur régional. Le gain de classement utilise les couleurs des cellules.','Select a square and compare its three closest matches among the squares included by the filter. Similarity uses all 1,024 components of the regional vector. The ranking gain uses the colors of individual cells.'))+
+ `<div class="la-controls">${pick('Patient',L('Patient de Vérone','Verona patient'),sites.slice(1))}${pick('Ref',L('Carré de référence','Reference square'),[])}${pick('Filter',L('Voisins à afficher','Matches to show'),[['scored',L('Avec AUC','With AUC')],['all',L('Tous les carrés','All squares')]])}${pick('Train',L('Apprentissage','Training'),labels.map((v,i)=>[i,v]))}</div>
+ <div class="lgTwo"><div><canvas id="lgHeat" class="lgMap" width="1024" height="1092" tabindex="0" aria-label="${L('Similarité cosinus, navigation par les flèches','Cosine similarity, use arrow keys to navigate')}"></canvas><div class="lgScale"></div><div class="lgAxis"><span>−1</span><span>0</span><span>+1</span></div>${help(L('Similarité cosinus. Le cadre blanc désigne la référence et les pointillés ses trois voisins dans le champ Laminar.','Cosine similarity. White marks the reference and dashed borders mark its three closest matches in the Laminar field.'))}</div>
+ <div><strong id="lgTitle"></strong><div id="lgPeers" aria-live="polite"></div><div id="lgExample"></div></div></div>`+
+ help(L('Le filtre modifie uniquement les trois voisins affichés. Les points sont les centres des cellules. Le symbole ● dans les menus signale un carré avec une AUC. Chaque fenêtre offre 272 carrés complets de 128 µm. Les 8 µm restants sont exclus. Les vecteurs régionaux de la référence 10x ne sont pas disponibles ici.','The filter only changes the three displayed matches. Dots mark cell centers. A ● in the menus marks a square with an AUC. Each window contains 272 complete 128 µm squares. The last 8 µm are excluded. Regional vectors for the 10x reference are unavailable here.'))+
+ `<div class="lgRule"><strong>${L('Comparer à distance égale','Comparing at equal distances')}</strong></div>`+
+ note(L('Pour une même zone de référence, prenons deux autres zones aussi éloignées l’une que l’autre de son centre. Lequel des deux gains est le plus proche du sien ? On compare les écarts absolus de ΔAUC. Plus l’écart est petit, plus les gains se ressemblent.','For one reference region, take two other regions equally distant from its center. Which gain is closer to its own? We compare absolute differences in ΔAUC. A smaller gap means more similar gains.'))+
+ `<div class="la-controls">${pick('Analysis',L('Apprentissage','Training'),labels.map((v,i)=>[i,v]))}${pick('Far',L('Distance au centre de référence','Distance to reference center'),[[0,L('Toutes les distances','All distances')],[1,L('Exclure les carrés adjacents','Exclude touching squares')]])}</div>
+ <div id="lgResult" class="la-aside" aria-live="polite"></div>
+ <div class="lgLegend"><span><i class="lgPlus"></i>${L('Plus similaire','More similar')}</span><span><i class="lgMinus"></i>${L('Moins similaire','Less similar')}</span></div>
+ <div id="lgPlot"></div><div id="lgCaption"></div>`+
+ help(L('Moyennes successives par distance, par référence puis par patient, à poids égal à chaque niveau. L’exclusion retire les carrés qui touchent la référence par un bord ou un coin. Les mêmes zones sont réutilisées. Ces comparaisons ne sont pas des observations indépendantes.','Averages give equal weight to distances within each reference, to references within each patient, then to patients. Exclusion removes squares sharing an edge or corner with the reference. Regions are reused, so comparisons are dependent.'))+
+ `<div class="lgRule"><strong>${L('Vérification sur toutes les paires','Check across all pairs')}</strong></div> <div id="lgAll"></div><div id="lgCross"></div>
+ <div class="la-controls"><button id="lgExport">${L('Résultats des trois tests','All three test results')} · CSV ↓</button><button id="lgPairs">${L('Paires de cette fenêtre','Pairs in this window')} · CSV ↓</button></div>`,
+ L('Analyse descriptive. Les fenêtres ont été sélectionnées et les effectifs varient selon les zones. La similarité ne suffit pas pour anticiper un gain chez un autre patient.','Descriptive analysis. Windows were selected and cell counts vary by region. Similarity alone does not establish that a gain can be predicted in another patient.')+
+ ' <a href="https://elihei2.github.io/laminar/docs/user_guide/field.html" target="_blank" rel="noopener">'+L('Méthode Laminar','Laminar method')+' ↗</a>');
+matrix.after(sim);
+const summaries=data.summary;
+function row(n){return summaries.find(r=>r.patient===n&&r.design===design[test]&&r.exclude_touching===far)}
+function showSim(){
+ const d=P[focus],nn=nearest(d,zone),v=d.regions[zone];
+ el('Ref').value=zone;
+ drawMap(el('Heat'),focus,'sim',test,zone);
+ el('Title').textContent=focus+' · '+code(zone)+' · '+fmt(d.counts[zone])+L(' transcrits',' transcripts');
+ el('Peers').replaceChildren();
+ for(const id of [zone,...nn]){
+  const ref=id===zone,z=d.regions[id],b=document.createElement(ref?'div':'button');
+  b.innerHTML='<b>'+code(id)+'</b><small>'+(ref?L('Référence','Reference'):'cos. '+num(d.cos[zone*272+id]))+'</small>';
+  b.append(crop(d,id));
+  const score=document.createElement('small');score.textContent=z?'ΔAUC '+delta(change(z,test)):neutral;b.append(score);
+  if(!ref)b.onclick=()=>{zone=id;showSim()};
+  el('Peers').append(b)
+ }
+ const detail=data.anchors.find(r=>r.patient===focus&&r.design===design[test]&&r.exclude_touching===far&&r.anchor===code(zone));
+ const intro=v?v[0]+L(' proches et ',' near and ')+v[1]+L(' éloignées.',' far.')+' AUC '+num(v[2][test][0])+' → '+num(v[2][test][1])+'.':L('Ce carré ne satisfait pas aux critères du test d’AUC.','This square does not meet the AUC eligibility criteria.');
+ el('Example').innerHTML=help(intro)+help(detail?L('Sur tous les appariements à distance égale pour cette référence, l’écart moyen de gain vaut','Across all distance matches for this reference, the mean gap is')+' · '+num(detail.gap_more)+' '+L('(plus similaire) et ','(more similar) and ')+num(detail.gap_less)+' '+L('(moins similaire).','(less similar).'):L('Aucune comparaison à distance égale pour cette référence.','No equal-distance comparison for this reference.'))
+}
+function chooseSim(n,i,t){
+ focus=n;zone=i;test=t;el('Patient').value=n;makeList('Ref',n);showSim();analysis()
+}
+function analysis(){
+ el('Train').value=test;el('Analysis').value=test;el('Far').value=far;
+ const m=row('equal_patient_matched'),tested=V.map(row);
+ el('Result').innerHTML=`<b>${L('Écart moyen','Mean gap')} · ${num(m.gap_more,4)} ${L('contre','vs')} ${num(m.gap_less,4)}</b><br>${L('Avec la zone la plus similaire, l’écart diminue en moyenne de ','With the more similar region, the gap decreases by ')}${num(m.reduction,4)} ${L('point d’AUC.','AUC units on average.')} ${fmt(m.triples)} ${L('comparaisons sur','comparisons across')} ${m.anchors} ${L('zones de référence, chez trois patients.','reference regions in three patients.')}`;
+ const a=.075,b=.275,pos=x=>100*(x-a)/(b-a);
+ const h=L('Écart absolu de ΔAUC','Absolute ΔAUC gap');
+ el('Plot').innerHTML=`<div class="lgPlotRow lgTicks"><span></span><div>${[.1,.15,.2,.25].map(x=>`<span style="left:${pos(x)}%">${num(x,2)}</span>`).join('')}</div><span>${L('Réduction','Reduction')}</span></div>`+
+ tested.map(r=>{
+  const id=r.patient,values=r.anchors?[r.gap_more,r.gap_less]:null;
+  const title=values?id+' · '+h+' · '+values.map(x=>num(x,4)).join(' / '):id+' · '+L('Non estimable','Not estimable');
+  return `<button type="button" class="lgPlotRow" data-lg-plot="${id}" title="${title}" aria-label="${title}" aria-pressed="${id===focus}"><span>${id} <small>${r.anchors}/${r.zones}</small></span><div>${values?`<i class="lgLink" style="left:${pos(Math.min(...values))}%;width:${Math.abs(pos(values[0])-pos(values[1]))}%"></i><i class="lgPlus" style="left:${pos(values[0])}%"></i><i class="lgMinus" style="left:${pos(values[1])}%"></i>`:L('Aucun appariement','No match')}</div><b>${values?delta(r.reduction,4):'—'}</b></button>`
+ }).join('')+'<div class="lgAxisTitle">'+h+'</div>';
+ el('Plot').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=b.dataset.lgPlot;chooseSim(p,p===focus?zone:first(p),test)});
+ const cur=row(focus);
+ el('Caption').innerHTML=note('<b>'+focus+'</b> · '+(cur.anchors?(L('Écart moyen avec la zone la plus similaire','Mean gap for the more similar region')+' '+num(cur.gap_more,4)+' · '+L('la moins similaire','less similar')+' '+num(cur.gap_less,4)+'. '+(cur.reduction>0?L('Les gains sont plus proches en moyenne.','Gains are closer on average.'):L('Les gains sont un peu plus éloignés en moyenne.','Gains are slightly further apart on average.'))):L('Les quatre zones ne forment aucun triplet à distance égale.','The four regions do not form any equal-distance triplets.')))+
+ help(L('Chaque ligne indique les références utilisables sur le total de zones. Une réduction positive indique un gain plus proche pour la zone la plus similaire. Sélectionnez un patient pour lire ses deux valeurs.','Rows show usable references over all scored regions. A positive reduction means the more similar region has a closer gain. Select a patient for both values.'));
+ el('All').innerHTML=note(L('Les quatre fenêtres de Vérone totalisent 3 843 paires de zones d’un même patient. On calcule séparément par patient la corrélation de rang de Spearman entre le cosinus et l’écart absolu de gain. Un ρ négatif indique que les gains tendent à se rapprocher quand la similarité augmente.','Across the 3,843 within-window pairs in Verona, we compute Spearman’s rank correlation separately for each patient between cosine similarity and absolute gain gap. Negative ρ means that more similar regions tend to have closer gains.'))+
+ `<div class="lgRho">${tested.map(r=>`<div><b>${r.patient}</b><strong>ρ ${delta(r.rho_cosine_abs_gap)}</strong><small>${fmt(r.pairs)} ${L('paires','pairs')}</small></div>`).join('')}</div>`+
+ help(L('VR23 fournit six paires provenant de seulement quatre zones. Sa corrélation est particulièrement instable.','VR23 supplies six pairs from only four regions. Its correlation is particularly unstable.'));
+ const [x,y]=data.across;
+ el('Cross').innerHTML=note('<b>'+L('Entre patients, test distinct.','Between patients, separate check.')+'</b> '+L('Pour chaque lame, les deux modèles ajustés sur l’autre lame évaluent les deux patients. Les corrélations entre patients sont proches de zéro.','For each slide, both models trained on the other slide evaluate the same two patients. Between-patient correlations are close to zero.'))+
+ [x,y].map(z=>`<div class="la-row"><b>${z.first} × ${z.second}</b><span>${fmt(z.pairs)} ${L('paires','pairs')}</span><b>ρ ${delta(z.rho_cosine_abs_gap)}</b></div>`).join('')+
+ help(L('Ce contrôle reste fixe quel que soit le test sélectionné plus haut. Il ne comprend que deux paires de patients.','This check remains fixed regardless of the test selected above. It covers only two patient pairs.'))
+}
+el('Filter').onchange=()=>{onlyScored=el('Filter').value==='scored';showSim()};
+el('Patient').onchange=()=>chooseSim(el('Patient').value,first(el('Patient').value),test);
+el('Ref').onchange=()=>{zone=+el('Ref').value;showSim()};
+for(const id of ['Train','Analysis'])el(id).onchange=()=>{test=+el(id).value;showSim();analysis()};
+el('Far').onchange=()=>{far=+el('Far').value;showSim();analysis()};
+el('Compare').onclick=()=>{chooseSim(name,selected,protocol);jump('regional-similarity')};
+onMap('Heat',()=>zone,i=>{zone=i;showSim()},i=>'cos. '+num(P[focus].cos[zone*272+i]));
+el('Export').onclick=()=>saveCSV('Laminar-Verona-summary',[Object.keys(summaries[0]),...summaries.map(r=>Object.values(r))]);
+el('Pairs').onclick=()=>{
+ const d=P[focus],ids=Object.keys(d.regions).map(Number),rows=[['patient','training','a','b','cosine','distance_um','delta_a','delta_b','abs_gap']];
+ for(const i of ids)for(const j of ids)if(i<j){
+  const u=change(d.regions[i],test),v=change(d.regions[j],test);
+  rows.push([focus,design[test],code(i),code(j),d.cos[i*272+j],128*Math.hypot(i%16-j%16,Math.floor(i/16)-Math.floor(j/16)),u,v,Math.abs(u-v)])
+ }
+ saveCSV('Laminar-'+focus+'-'+design[test],rows)
+};
+chooseSim(focus,zone,test);
+const conclusions=document.getElementById('study-conclusion');
+conclusions.querySelectorAll('p')[1].insertAdjacentHTML('afterend',`<p>${L('Dans 97 des 148 zones de Vérone, le gain reste positif dans les trois tests. À distance égale, la similarité des représentations accompagne des gains plus proches chez VR01 et VR35 lorsque le patient testé est exclu de l’apprentissage. Cette tendance ne se retrouve pas chez VR06. VR23 ne permet pas cette comparaison. Entre patients d’une même lame, les corrélations sont proches de zéro.','In 97 of the 148 Verona regions, the gain remains positive in all three tests. At equal distances, more similar representations accompany closer gains in VR01 and VR35 when the test patient is held out. This pattern does not recur in VR06. VR23 lacks matched regions. Between patients on the same slide, correlations are close to zero.')} <a href="#regional-similarity">${L('Voir les comparaisons','View comparisons')}</a></p>`);
+const links=document.querySelector('#s14 .sx-route');
+links.insertAdjacentHTML('beforebegin',`<nav class="sx-route lgRoutes"><a href="#laminar-readout">${L('Modèle animé','Animated model')}</a><a href="#window-gallery">${L('Cinq fenêtres','Five windows')}</a><a href="#validation-matrix">${L('Trois validations','Three validations')}</a><a href="#regional-similarity">${L('Similarité et gain','Similarity and gain')}</a></nav>`);
+// The reader restores all study selectors. Keep regional selections for translations
+// but initialize the three linked views from the new window when switching tissue.
+try{
+ const key='tissue-position',state=JSON.parse(sessionStorage.getItem(key));
+ if(state&&state.key===active&&state.language===document.documentElement.lang&&state.fields&&!state.same){
+  for(const id of Object.keys(state.fields))if(id.startsWith('lg'))delete state.fields[id];
+  sessionStorage.setItem(key,JSON.stringify(state))
+ }
+ const opts=JSON.parse(sessionStorage.getItem('lg-translation'));
+ sessionStorage.removeItem('lg-translation');
+ if(opts&&state?.same&&opts.active===active&&opts.to===document.documentElement.lang){
+  selected=opts.selected;name=opts.name;setPatient(name,opts.protocol,opts.mode==='sign')
+ }
+ document.getElementById('nav-language').addEventListener('change',e=>{
+  sessionStorage.setItem('lg-translation',JSON.stringify({active,to:e.target.value,name,mode,protocol,selected}))
+ },true)
+}catch{}
+document.documentElement.dataset.linkedReady='1';
+})();
+
+</script>

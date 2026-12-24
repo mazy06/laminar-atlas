@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="210" viewBox="0 0 1120 210" role="img" aria-labelledby="name detail">
+  <title id="name">Why succinylation changes the sign of a lysine side chain</title>
+  <desc id="detail">At physiological pH the protonated amine has charge plus one. Succinylation creates a neutral amide and adds a negatively charged carboxylate. SIRT5 can remove the succinyl group using NAD plus.</desc>
+  <rect width="1120" height="210" rx="14" fill="#15263e"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#fbf8ef">
+    <g font-size="16" letter-spacing="2.3" font-weight="600">
+      <text x="45" y="46" fill="#93ccff">LYSINE</text>
+      <text x="644" y="46" fill="#ffc19e">SUCCINYLLYSINE</text>
+    </g>
+    <g font-size="37" font-weight="500">
+      <text x="43" y="116">R<tspan fill="#adbbc9">—</tspan><tspan fill="#93ccff">NH₃⁺</tspan></text>
+      <text x="643" y="116" font-size="27" textLength="428" lengthAdjust="spacingAndGlyphs">R<tspan fill="#adbbc9">—</tspan>NH<tspan fill="#adbbc9">—</tspan>C(=O)<tspan fill="#adbbc9">—</tspan>CH₂<tspan fill="#adbbc9">—</tspan>CH₂<tspan fill="#adbbc9">—</tspan><tspan fill="#ffc19e">COO⁻</tspan></text>
+    </g>
+    <g font-size="21">
+      <text x="45" y="174" fill="#93ccff" font-weight="700">+1<tspan fill="#d0dce8" font-weight="400">  ·  Protonated amine</tspan></text>
+      <text x="644" y="174" fill="#ffc19e" font-weight="700">−1<tspan fill="#d0dce8" font-weight="400">  ·  Neutral amide and a carboxylate</tspan></text>
+    </g>
+    <g text-anchor="middle" font-size="21">
+      <text x="442" y="65">Succinylation</text>
+      <text x="442" y="162">SIRT5 + NAD⁺</text>
+    </g>
+    <g stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M317 91H567l-12-9m12 9-12 9" stroke="#ffc19e"/>
+      <path d="M567 118H317l12-9m-12 9 12 9" stroke="#93ccff"/>
+    </g>
+  </g>
+</svg>

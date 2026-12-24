@@ -1,0 +1,8 @@
+:root,:root[data-theme=light]{
+ --paper:#fefdfb;--panel:#f0f2f6;--figure:#f8f9fb;--ink:#131f35;--copy:#2a3343;--muted:#535f71;--stroke:#78879c;--line:#d7dce4;--accent:#344e86;--wash:#e9eef8;--blue:#135998;--warm:#9f4315;--bad:#a42c38;--gold:#805b02;--rose:#ad365a;--inverse:#fff;--shadow:rgba(22,33,54,.09);--rubric:#884723;
+ --serif:Georgia,"Iowan Old Style",Charter,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+ --width:60rem;--read:44.5rem;--outer:1350px;
+}
+:root[data-theme=dark]{
+ --paper:#0e1014;--panel:#1b1f26;--figure:#15191f;--ink:#f4f3ef;--copy:#d7d9de;--muted:#abb3c1;--stroke:#929caf;--line:#333943;--accent:#b4c6f5;--wash:#232d42;--blue:#8bc9ff;--warm:#ffb982;--bad:#ff9e95;--gold:#e4c473;--rose:#ffaac5;--inverse:#111723;--shadow:rgba(0,0,0,.4);--rubric:#dfb785
+}

@@ -1,0 +1,5 @@
+patient,cells,median_transcripts,transferred_tumor,profile_tumor,both_tumor,ductal_to_profile_tumor,transferred_fibroblasts,profile_caf,transferred_T_cells,profile_cytotoxic_T,shared_targets,changed_proximity
+VR01,23112,98.0,1401,5571,1401,3137,14588,10277,618,758,1206,190
+VR06,25182,139.0,3455,7630,3436,2229,5726,11293,225,513,3261,810
+VR23,20276,132.0,458,6068,424,4748,4905,4559,1848,2435,389,72
+VR35,36337,48,3332,12433,3268,7290,11725,10936,1475,1965,2917,254

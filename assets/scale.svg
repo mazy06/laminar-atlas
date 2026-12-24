@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="333" viewBox="0 0 1120 333" role="img">
+<title>The main study includes all planned CosMx inputs. Only Xenium has final color scores.</title><rect width="1120" height="333" rx="14" fill="#f5f7f8"/>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+<text x="37" y="43" text-anchor="start" fill="#28609c" font-size="16" font-weight="700"  letter-spacing="2">SPATIAL RNA    /    STUDY SCALE</text>
+<text x="1082" y="43" text-anchor="end" fill="#4b5e75" font-size="18" font-weight="400"  >Includes the full CosMx queue</text>
+<path d="M37 64H1083 M37 191H1083 M369 85V166 M645 85V166 M883 85V166" fill="none" stroke="#cdd7e0"/>
+<text x="37" y="127" text-anchor="start" fill="#142944" font-size="49" font-weight="400" font-family="Georgia,serif" >120,339,787</text>
+<text x="37" y="162" text-anchor="start" fill="#4b5e75" font-size="20" font-weight="400"  >RNA transcripts</text>
+<text x="401" y="127" text-anchor="start" fill="#142944" font-size="49" font-weight="400" font-family="Georgia,serif" >505,309</text>
+<text x="401" y="162" text-anchor="start" fill="#4b5e75" font-size="20" font-weight="400"  >cell records</text>
+<text x="678" y="127" text-anchor="start" fill="#142944" font-size="49" font-weight="400" font-family="Georgia,serif" >85</text>
+<text x="678" y="162" text-anchor="start" fill="#4b5e75" font-size="20" font-weight="400"  >windows and fields</text>
+<text x="917" y="127" text-anchor="start" fill="#142944" font-size="44" font-weight="400" font-family="Georgia,serif" >≈56.5 h</text>
+<text x="917" y="162" text-anchor="start" fill="#4b5e75" font-size="20" font-weight="400"  >CPU run time</text>
+<text x="37" y="232" text-anchor="start" fill="#142944" font-size="24" font-weight="600"  >615 eligible regions</text>
+<text x="1083" y="232" text-anchor="end" fill="#4b5e75" font-size="19" font-weight="400"  >128 × 128 µm per region</text>
+<rect x="37" y="251" width="538" height="15" rx="3" fill="#2866a5"/>
+<rect x="581" y="251" width="502" height="15" rx="3" fill="#ce8752"/>
+<text x="37" y="302" text-anchor="start" fill="#28609c" font-size="20" font-weight="500"  >318 Xenium  ·  color comparison complete</text>
+<text x="1083" y="302" text-anchor="end" fill="#9c4c26" font-size="20" font-weight="500"  >297 CosMx  ·  baseline available</text>
+</g></svg>

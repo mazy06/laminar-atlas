@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="427" viewBox="0 0 510 427" role="img">
+<title>Succinylation reverses the lysine side-chain charge. SIRT5 can reverse the modification.</title><rect width="510" height="427" rx="14" fill="#15263e"/>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+<text x="24" y="43" text-anchor="start" fill="#93ccff" font-size="21" font-weight="700"  letter-spacing="1.6">LYSINE</text>
+<text x="24" y="98" text-anchor="start" fill="#fbf8ef" font-size="40" font-weight="500"  >R—NH₃⁺</text>
+<text x="480" y="98" text-anchor="end" fill="#93ccff" font-size="42" font-weight="700"  >+1</text>
+<text x="25" y="136" text-anchor="start" fill="#93ccff" font-size="22" font-weight="400"  >Protonated amine</text>
+<path d="M25 161H485 M25 271H485" stroke="#4a6078"/>
+<text x="25" y="207" text-anchor="start" fill="#ffc19e" font-size="23" font-weight="500"  >↓  Succinylation</text>
+<text x="25" y="246" text-anchor="start" fill="#93ccff" font-size="23" font-weight="500"  >↑  SIRT5 + NAD⁺</text>
+<text x="25" y="314" text-anchor="start" fill="#ffc19e" font-size="21" font-weight="700"  letter-spacing="1.6">SUCCINYLLYSINE</text>
+<text x="480" y="319" text-anchor="end" fill="#ffc19e" font-size="42" font-weight="700"  >−1</text>
+<text x="25" y="366" text-anchor="start" fill="#fbf8ef" font-size="28" font-weight="500"  textLength="450" lengthAdjust="spacingAndGlyphs">R—NH—C(=O)—CH₂—CH₂—COO⁻</text>
+<text x="25" y="403" text-anchor="start" fill="#ffc19e" font-size="22" font-weight="400"  >Neutral amide and a carboxylate</text>
+</g></svg>

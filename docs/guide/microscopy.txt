@@ -1,0 +1,639 @@
+// Distances stay in micrometres. All display widths, hit radii and labels use CSS pixels.
+const area={width:0,height:0};
+const localize=(fr,en)=>document.documentElement.lang==='fr'?fr:en;
+const tissue=S().layers.cells, molecules=S().layers.tx;
+const inReader=window.frameElement?.id==='laminar-original';
+const sampleCenter=[1024,1092];
+const cellCounts=new Map(),cellPalette=new Map();
+for(const label of tissue.l)if(label!=="—")cellCounts.set(label,(cellCounts.get(label)||0)+1);
+[...cellCounts.keys()].sort((a,b)=>cellCounts.get(b)-cellCounts.get(a)).forEach((label,i)=>cellPalette.set(label,PAL[i%PAL.length]));
+
+// The same relative URLs work for GitHub Pages and the local guide.
+// Transcripts are fetched only on demand. A tile is 16 × 16 native 8 µm bins.
+const atlasMeta=__RNA_INDEX__;
+const baseXY=atlasMeta.base.map((x,i)=>x-atlasMeta.origin[i]);
+const baseX=baseXY[0],baseY=baseXY[1],loc=localize('fr-FR','en-US');
+const RNA_TILE=128,cache=new Map(),inflight=new Map(),failed=new Set();
+let visibleKeys=[],queue=[],nearby=[],prefetchTimer=0,painted=0,selectedCount=0,rawRNA=false,detailWorker,workerFailed=false;
+const fmtCount=new Intl.NumberFormat(loc);
+const formatCount=v=>fmtCount.format(v);
+const rawControls=new Set(atlasMeta.controls);
+const rnaColors=atlasMeta.labels.map(k=>cellPalette.has(k)?parseInt(cellPalette.get(k).slice(1),16):null);
+const fullEdges=atlasMeta.edges.map((p,i)=>p-atlasMeta.origin[i%2]);
+const tileKeys=(left,top,right,bottom)=>{
+ const ax=Math.max(0,Math.floor((left-baseX)/128)),bx=Math.min(15,Math.floor((right-baseX)/128));
+ const ay=Math.max(0,Math.floor((top-baseY)/128)),by=Math.min(17,Math.floor((bottom-baseY)/128));
+ const list=[];
+ for(let y=ay;y<=by;y++)for(let x=ax;x<=bx;x++)if(atlasMeta.sizes[y*16+x])list.push(y*16+x);
+ const cx=((left+right)*.5-baseX)/128-.5,cy=((top+bottom)*.5-baseY)/128-.5;
+ const dist=id=>(id%16-cx)**2+(Math.floor(id/16)-cy)**2;
+ return list.sort((a,b)=>dist(a)-dist(b))
+};
+// Decode on one worker. Browser APIs suffice, with no external library.
+async function inflateRNA(payload,id,count){
+ const gz=Uint8Array.fromBase64?Uint8Array.fromBase64(payload):Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+ const pipe=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const buf=await new Response(pipe).arrayBuffer(),h=new Uint32Array(buf,0,3);
+ if(h[0]!==0x31304e52||h[1]!==id||h[2]!==count||buf.byteLength!==1548+count*5)throw Error('RNA tile header');
+ const lengths=new Uint16Array(buf,12,256),stops=new Uint32Array(257);
+ for(let i=0;i<256;i++)stops[i+1]=stops[i]+lengths[i];
+ if(stops[256]!==count)throw Error('RNA tile size');
+ return {buf,stops}
+}
+function workerMain(){
+ self.onmessage=async({data:{id,payload,count}})=>{
+  try{
+   const {buf,stops}=await inflateRNA(payload,id,count);
+   self.postMessage({id,buf,stops},[buf,stops.buffer])
+  }catch{self.postMessage({id,error:true})}
+ }
+}
+function acceptTile({id,buf,stops,error}){
+ const job=inflight.get(id);if(!job)return;
+ clearTimeout(job.timer);job.tag.remove();inflight.delete(id);
+ if(error){failed.add(id)}
+ else{
+  const n=atlasMeta.sizes[id];
+  const colors=new Uint32Array(buf,524,256);
+  const x=baseX+(id%16)*128,y=baseY+Math.floor(id/16)*128;
+  cache.set(id,{id,x,y,stops,colors,meta:new Uint16Array(buf,1548,n),a:new Uint8Array(buf,1548+n*2,n),b:new Uint8Array(buf,1548+n*3,n),c:new Uint8Array(buf,1548+n*4,n)});
+  shrink()
+ }
+ if(visibleKeys.includes(id)&&lay==='tx'&&!frameId)requestPaint();
+ pumpTiles()
+}
+function shrink(){
+ const cap=Math.max(32,visibleKeys.length+8);
+ for(const id of cache.keys()){
+  if(cache.size<=cap)break;
+  if(!visibleKeys.includes(id))cache.delete(id)
+ }
+}
+function fallbackDecode(id,payload){
+ inflateRNA(payload,id,atlasMeta.sizes[id]).then(d=>acceptTile({id,...d})).catch(()=>acceptTile({id,error:true}))
+}
+function decodeTile(id,payload){
+ if(!detailWorker&&!workerFailed){
+  try{
+   const url=URL.createObjectURL(new Blob([inflateRNA.toString(),'\n(',workerMain.toString(),')()'],{type:'text/javascript'}));
+   detailWorker=new Worker(url);URL.revokeObjectURL(url);
+   detailWorker.onmessage=e=>acceptTile(e.data);
+   detailWorker.onerror=e=>{
+    e.preventDefault();workerFailed=true;detailWorker.terminate();detailWorker=null;
+    for(const [k,v]of inflight)if(v.payload)fallbackDecode(k,v.payload)
+   }
+  }catch{workerFailed=true}
+ }
+ if(detailWorker)detailWorker.postMessage({id,payload,count:atlasMeta.sizes[id]});
+ else fallbackDecode(id,payload)
+}
+window.rnaV1=(patient,id,payload)=>{
+ const job=inflight.get(id);
+ if(patient!==atlasMeta.id||!job||job.payload||job.tag!==document.currentScript)return;
+ job.payload=payload;decodeTile(id,payload)
+};
+function pumpTiles(){
+ while(inflight.size<3&&queue.length){
+  const id=queue.shift();
+  if(cache.has(id)||inflight.has(id)||failed.has(id))continue;
+  const tag=document.createElement('script');
+  tag.async=true;tag.src=new URL('rna-v1/'+atlasMeta.id+'/'+id+'.js',document.baseURI).href;
+  const fail=()=>{if(inflight.get(id)?.tag===tag)acceptTile({id,error:true})};
+  const job={tag,timer:setTimeout(fail,15000)};
+  inflight.set(id,job);
+  tag.onerror=fail;tag.onload=()=>{tag.remove();if(!job.payload)fail()};
+  document.head.appendChild(tag)
+ }
+}
+let futureSignature='',previousWindow=null;
+function workArea(s,ox,oy,pad=3){
+ const a=(-ox-pad)/s,b=(-oy-pad)/s,c=(area.width-ox+pad)/s,d=(area.height-oy+pad)/s;
+ const keys=tileKeys(a,b,c,d);
+ const cx=(a+c)*.5,cy=(b+d)*.5,now=performance.now();
+ const changed=keys.length!==visibleKeys.length||keys.some((k,j)=>k!==visibleKeys[j]);
+ const old=previousWindow;
+ const dx=old?cx-old.cx:0,dy=old?cy-old.cy:0;
+ const dt=old?now-old.time:1000,travel=Math.hypot(dx,dy);
+ const project=dt<135&&travel>.25&&travel<96?Math.min(5,102/travel):0;
+ if(changed||!old||travel>.25||old.s!==s){
+  previousWindow={cx,cy,time:now,s};
+  if(changed){
+   visibleKeys=keys;
+   for(const id of keys){
+    const tile=cache.get(id);if(tile){cache.delete(id);cache.set(id,tile)}
+   }
+   shrink()
+  }
+  clearTimeout(prefetchTimer);
+  const ahead=tileKeys(a-45+Math.min(0,dx*project),b-45+Math.min(0,dy*project),
+                       c+45+Math.max(0,dx*project),d+45+Math.max(0,dy*project));
+  const signature=ahead.join('-');
+  if(changed||signature!==futureSignature){
+   futureSignature=signature;
+   nearby=ahead.filter(k=>!keys.includes(k)).slice(0,Math.max(0,Math.min(12,32-keys.length)));
+   queue=[...keys,...nearby];pumpTiles()
+  }
+  prefetchTimer=setTimeout(()=>{
+   if(lay!=='tx')return;
+   nearby=tileKeys(a-96,b-96,c+96,d+96).filter(k=>!keys.includes(k)).slice(0,Math.max(0,Math.min(12,32-keys.length)));
+   queue=[...keys,...nearby];pumpTiles()
+  },140)
+ }
+}
+function releaseTiles(){
+ clearTimeout(prefetchTimer);queue=[];nearby=[];visibleKeys=[];futureSignature='';previousWindow=null;shrink()
+}
+
+function visitBins(x0,y0,x1,y1,fn){
+ for(const id of visibleKeys){
+  const tile=cache.get(id);if(!tile)continue;
+  const a=Math.max(0,Math.floor((x0-tile.x)/8)),b=Math.min(15,Math.floor((x1-tile.x)/8));
+  const c=Math.max(0,Math.floor((y0-tile.y)/8)),d=Math.min(15,Math.floor((y1-tile.y)/8));
+  for(let y=c;y<=d;y++)for(let x=a;x<=b;x++){
+   const j=y*16+x;
+   if(tile.stops[j+1]>tile.stops[j])fn(tile,j,tile.x+x*8,tile.y+y*8)
+  }
+ }
+}
+const waiting=()=>visibleKeys.filter(k=>!cache.has(k));
+function missingRegions(){
+ const {s,ox,oy}=view;
+ for(const id of waiting()){
+  const x=(baseX+id%16*128)*s+ox,y=(baseY+Math.floor(id/16)*128)*s+oy;
+  ctx.save();ctx.fillStyle=failed.has(id)?'#d181422c':'#8296be2b';
+  ctx.fillRect(x,y,128*s,128*s);ctx.restore()
+ }
+}
+function retryRNA(){
+ failed.clear();releaseTiles();requestPaint()
+}
+const statusLine=document.createElement('span'),rawButton=document.createElement('button'),again=document.createElement('button');
+rawButton.className=again.className='t tx-center';
+rawButton.type=again.type='button';
+rawButton.onclick=()=>{rawRNA=!rawRNA;tip.style.display='none';hov=null;buildKey();requestPaint()};
+again.onclick=retryRNA;again.textContent=localize('Réessayer','Retry');
+let cellTexture=true;
+const shapeButton=document.createElement('button');
+shapeButton.type='button';shapeButton.className='t tx-center';
+shapeButton.onclick=()=>{cellTexture=!cellTexture;requestPaint()};
+function molecularStatus(){
+ const status=document.getElementById('stat');
+ if(lay!=='tx'){
+  if(visibleKeys.length)releaseTiles();
+  if(contextView()){
+   statusLine.textContent=localize('Champ · ','Field · ')+L().size+localize(' µm · pas de 8 µm',' µm · 8 µm step')+' · ×'+(view.s/minScale()).toFixed(2);
+   if(!status.contains(shapeButton))status.replaceChildren(statusLine,shapeButton);
+   shapeButton.textContent=cellTexture?localize('Masquer les empreintes','Hide cell footprints'):localize('Afficher les empreintes','Show cell footprints')
+  }
+  return
+ }
+ const remaining=waiting(),error=remaining.some(id=>failed.has(id));
+ const amount=(sel.size||hov)?formatCount(selectedCount)+' / '+formatCount(painted):formatCount(painted);
+ const text=error?localize('Tuiles manquantes · dossier rna-v1','Missing tiles · rna-v1 folder'):remaining.length?localize('Chargement ','Loading ')+(visibleKeys.length-remaining.length)+' / '+visibleKeys.length:
+ amount+(rawRNA?localize(' détections visibles',' visible detections'):localize(' ARN encodés visibles',' visible encoded RNA'));
+ statusLine.textContent=text+' · ×'+(view.s/minScale()).toFixed(2);
+ if(!status.contains(rawButton))status.replaceChildren(statusLine,rawButton,again);
+ again.hidden=!error;rawButton.hidden=error;
+ rawButton.textContent=rawRNA?localize('Afficher les ARN encodés','Show encoded RNA'):localize('Toutes les détections','Show all detections');
+ rawButton.title=rawRNA?localize('Rétablir le filtre de Laminar','Restore Laminar filter'):localize('Inclure les contrôles et les détections de faible qualité','Include controls and low-quality detections');
+ status.dataset.ready=error?'error':remaining.length?'loading':'ready'
+}
+
+function showPoint(x,y){
+ if(lay!=='tx')return contextTip(x,y);
+ const {ox,oy,s}=view,u=(x-ox)/s,v=(y-oy)/s;
+ const r=4.5/s;let best=null,dd=r*r,hits=[];
+ visitBins(u-r,v-r,u+r,v+r,({stops,meta,a,b,c,colors},j,l,t)=>{
+  for(let i=stops[j];i<stops[j+1];i++){
+   const m=meta[i];if(!rawRNA&&m>=32768)continue;
+   const label=atlasMeta.labels[m>>10&31];
+   if(hov?label!==hov:sel.size&&!sel.has(label))continue;
+   const px=l+((a[i]|(b[i]&15)<<8)+.5)/512,py=t+((c[i]<<4|b[i]>>4)+.5)/512;
+   const d=(px-u)**2+(py-v)**2;
+   if(d<dd){best={px,py,missing:!colors[j]};dd=d;hits=[]}
+   if(best&&px===best.px&&py===best.py)hits.push({m,label})
+  }
+ });
+ if(!best){tip.style.display='none';return true}
+ const gene=document.createElement('b');
+ gene.textContent=hits.map(({m})=>atlasMeta.genes[m&1023]).join(' · ');
+ const labels=[...new Set(hits.map(({label})=>label==='—'?localize('non annoté','unlabeled'):label))];
+ const o=atlasMeta.origin,coord='x '+(best.px+o[0]).toFixed(2)+' · y '+(best.py+o[1]).toFixed(2)+' µm';
+ const flags=hits.filter(z=>z.m>=32768).map(({m})=>rawControls.has(m&1023)?localize('sonde de contrôle','control probe'):localize('QV < 20','QV < 20'));
+ tip.replaceChildren(gene,document.createElement('br'),labels.join(' · '),document.createElement('br'),coord);
+ if(flags.length)tip.append(document.createElement('br'),localize('Hors encodage · ','Not encoded · '),[...new Set(flags)].join(', '));
+ if(best.missing)tip.append(document.createElement('br'),localize('Maille sans vecteur','No field vector here'));
+ tip.style.display='block';positionTip(x,y);return true
+}
+
+
+const extent=new Float32Array(tissue.n);
+for(let i=0;i<tissue.n;i++){
+ const path=tissue.p[i];
+ if(!path)continue;
+ for(let j=0;j<path.length;j++)extent[i]=Math.max(extent[i],Math.abs(path[j])*.5);
+}
+function cssPointRadius(){
+ // One small glyph per measured transcript, bounded even at extreme magnification.
+ return Math.max(.60,Math.min(1.65,view.s*.158));
+}
+// Camera presets are expressed as vertical fields of view (µm).
+// The two broadest views are fitted to this 2,048 × 2,184 µm section.
+let automatic=true,frameId=0,preset='cells',activeBand='';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const midpoint=()=>[(area.width/2-view.ox)/view.s,(area.height/2-view.oy)/view.s];
+function scales(){
+ const h=Math.min(area.height,1.35*area.width);
+ const overview=minScale();
+ const compartment=Math.max(overview*1.6,h/1460);
+ const niche=Math.max(compartment*1.72,h/850);
+ const cells=Math.max(niche*1.8,h/300,1.25);
+ const tx=Math.max(cells*2.35,h/100,area.width/254,area.height/254,6.6);
+ return {bins32:overview,bins16:compartment,bins8:niche,cells,tx};
+}
+function bandAt(s){
+ const levels=scales();
+ for(let i=1;i<BANDS.length;i++){
+  const prev=BANDS[i-1][1],next=BANDS[i][1];
+  if(s<Math.sqrt(levels[prev]*levels[next]))return prev;
+ }
+ return 'tx';
+}
+function detailScale(){const a=scales();return Math.sqrt(a.cells*a.tx)}
+function applyLayer(key){
+ if(lay===key)return;
+ const previous=referenceLayer();
+ lay=key;tip.style.display='none';hov=null;
+ if(previous!==referenceLayer())buildKey();
+ buildScale();
+}
+function syncResolution(){
+ if(!inReader)return;
+ let band=bandAt(view.s);
+ if(automatic){
+  const next=band;
+  applyLayer(next);band=next;
+ }
+ if(activeBand!==band){
+  activeBand=band;
+  for(const button of document.querySelectorAll('#secs [data-b]')){
+   button.setAttribute('aria-pressed',String(button.dataset.b===band));
+  }
+ }
+}
+function stopTravel(){
+ if(frameId)cancelAnimationFrame(frameId);
+ frameId=0;
+}
+function releaseView(){
+ if(frameId)requestPaint();
+ stopTravel();preset=null;initialView=false;
+}
+function centerView(scale,cx,cy){
+ view.s=scale;
+ view.ox=area.width*.5-cx*scale;view.oy=area.height*.5-cy*scale;
+ limitView();
+}
+function frameForLayer(key,recenter=false){
+ const from=midpoint(),s0=view.s;
+ if(s0<=minScale()*1.001){from[0]=1024;from[1]=1092}
+ stopTravel();
+ automatic=true;
+ tip.style.display='none';hov=null;
+ const s=scales()[key];
+ let [x,y]=from;
+ if(key==='bins32'){x=1024;y=1092}
+ else if(recenter)[x,y]=sampleCenter;
+ if(key==='tx')workArea(s,area.width/2-s*x,area.height/2-s*y);
+ // Zoom out before flying to another part of the slide, so a distant target
+ // never races by at transcript magnification.
+ const distance=Math.hypot(x-from[0],y-from[1]);
+ const travel=distance*Math.min(s0,s)/Math.max(1,area.height);
+ const duration=Math.min(1150,480+180*Math.abs(Math.log(s/s0))+160*Math.min(2,travel));
+ let start=0;
+ const skip=reduced.matches||(Math.abs(s0-s)<.0001&&distance*s<1);
+ initialView=false;preset=key;
+ buildScale();
+ function tick(now){
+  if(!start)start=now;
+  const t=skip?1:Math.min(1,Math.max(0,(now-start)/duration));
+  const e=t*t*(3-2*t);
+  const a=s0**(1-e),b=s**e;
+  const scale=Math.max(minScale(),a*b/(1+Math.max(0,travel-1)*Math.sin(Math.PI*e)**2));
+  const weight=s0===s?e:(1-Math.pow(s0/s,e))/(1-s0/s);
+  centerView(t===1?s:scale,from[0]+(x-from[0])*weight,from[1]+(y-from[1])*weight);
+  if(t===1){frameId=0}
+  draw();
+  if(t<1)frameId=requestAnimationFrame(tick);
+ }
+ if(skip)tick(performance.now());else frameId=requestAnimationFrame(tick);
+}
+function setLayer(k){
+ if(k==='tx'||k==='cells'){frameForLayer(k);return}
+ if(frameId)releaseView();
+ automatic=k==='auto';
+ if(!automatic)applyLayer(k);
+ buildKey();
+ buildScale();draw();
+}
+function resetCamera(){
+ if(inReader){frameForLayer('cells',true);return}
+ fit();draw();
+}
+
+let pointImage,pixels32;
+function pointRaster(selected,light,bg){
+ const w=cv.width,h=cv.height,rx=w/area.width,ry=h/area.height;
+ if(!pointImage||pointImage.width!==w||pointImage.height!==h){
+  pointImage=ctx.createImageData(w,h);pixels32=new Uint32Array(pointImage.data.buffer)
+ }
+ const {s,ox,oy}=view,rad=cssPointRadius()*rx;
+ const rgb=parseInt(bg.slice(1),16),pix=pointImage.data;
+ pixels32.fill((0xff000000|(rgb&255)<<16|(rgb&65280)|rgb>>>16)>>>0);
+ const border=cmp?Math.round(split*w):mode==='field'?0:w,edge=(rad+.5)**2,solid=Math.max(0,rad-.5)**2;
+ const pad=(rad+1)/rx;
+ const gain=light?.78:1,unknown=light?0x747b88:0x8c94a3;
+ const focus=atlasMeta.labels.map(k=>!selected||selected.has(k));
+ const palette=rnaColors.map(c=>c??unknown);
+ painted=selectedCount=0;
+ workArea(s,ox,oy);
+ visitBins((-ox-pad)/s,(-oy-pad)/s,(area.width-ox+pad)/s,(area.height-oy+pad)/s,({meta,stops,a,b,c,colors},j,l,t)=>{
+  const field=colors[j]?(colors[j]&0xffffff):unknown;
+  const startX=l*s+ox,startY=t*s+oy,step=s/512;
+  for(let i=stops[j];i<stops[j+1];i++){
+   const m=meta[i];if(!rawRNA&&m>=32768)continue;
+   const bx=b[i],xx=startX+((a[i]|(bx&15)<<8)+.5)*step,yy=startY+((c[i]<<4|bx>>4)+.5)*step;
+   if(xx< -pad||yy< -pad||xx>area.width+pad||yy>area.height+pad)continue;
+   const label=m>>10&31,match=focus[label];
+   if(xx>=0&&yy>=0&&xx<area.width&&yy<area.height){painted++;if(match)selectedCount++}
+   const x=xx*rx-.5,y=yy*ry-.5;
+   const left=Math.max(0,Math.ceil(x-rad-.5)),right=Math.min(w-1,Math.floor(x+rad+.5));
+   const top=Math.max(0,Math.ceil(y-rad-.5)),bottom=Math.min(h-1,Math.floor(y+rad+.5));
+   const opacity=match?1:.085,ref=palette[label];
+   for(let v=top;v<=bottom;v++){
+    const dy2=(v-y)**2;
+    for(let u=left;u<=right;u++){
+     const d2=(u-x)**2+dy2;if(d2>=edge)continue;
+     const alpha=opacity*(d2<=solid?1:rad+.5-Math.sqrt(d2));
+     const col=u<border?ref:field,k=(v*w+u)*4;
+     pix[k]+=((col>>>16)*gain-pix[k])*alpha;
+     pix[k+1]+=((col>>>8&255)*gain-pix[k+1])*alpha;
+     pix[k+2]+=((col&255)*gain-pix[k+2])*alpha
+    }
+   }
+  }
+ });
+ ctx.putImageData(pointImage,0,0);missingRegions()
+}
+// Render at CSS resolution only while moving. Restore device-pixel detail on settle.
+let motion=false,settleTimer=0;
+function moving(){
+ motion=true;clearTimeout(settleTimer);
+ settleTimer=setTimeout(()=>{motion=false;if(!frameId)requestPaint()},130)
+}
+
+
+function paintMolecules(selected,bg){
+ const {s,ox,oy}=view,light=document.documentElement.dataset.theme==='light';
+ const x0=0,x1=area.width,h=area.height,cells=tissue;
+ pointRaster(selected,light,bg);
+
+ // Cell footprints are always drawn last. At high zoom an offscreen center
+ // may still have a visible boundary, hence the per-polygon bounding radius.
+ const outlines=new Path2D(),faint=new Path2D();
+ for(let i=0;i<cells.n;i++){
+  const x=cells.x[i]*s+ox,y=cells.y[i]*s+oy,margin=extent[i]*s+2;
+  if(x<x0-margin||x>x1+margin||y< -margin||y>h+margin)continue;
+  const p=cells.p[i];if(!p)continue;
+  const dim=selected&&!selected.has(cells.l[i]),path=dim?faint:outlines;
+  for(let k=0;k<p.length;k+=2){
+   const u=x+p[k]*s*.5,v=y+p[k+1]*s*.5;
+   if(k)path.lineTo(u,v);else path.moveTo(u,v);
+  }
+  path.closePath();
+ }
+ ctx.lineJoin='round';
+ ctx.lineWidth=1.1;ctx.strokeStyle=light?'#21334e':'#f2f5fc';
+ if(selected){ctx.globalAlpha=.12;ctx.stroke(faint)}
+ ctx.globalAlpha=light?.77:.85;ctx.stroke(outlines);
+ ctx.globalAlpha=1;
+}
+// Automatic overview and compartment views use a moving sum of the saved
+// 1,024-dimensional states. The renderer never averages per-cell RGB values.
+const fieldCache=new Map();
+const unpackBytes=value=>Uint8Array.fromBase64?Uint8Array.fromBase64(value):Uint8Array.from(atob(value),v=>v.charCodeAt(0));
+const support=unpackBytes(atlasMeta.mask);
+function contextView(){
+ return automatic&&(lay==='bins32'||lay==='bins16')&&(cmp||mode==='field')
+}
+function denseLayer(n){
+ if(fieldCache.has(n))return fieldCache.get(n);
+ const [raw,sz]=atlasMeta.layers[n];
+ const values=unpackBytes(raw),counts=new Uint16Array(unpackBytes(sz).buffer);
+ const w=257,h=atlasMeta.height+1,img=document.createElement('canvas');
+ img.width=w;img.height=h;
+ const g=img.getContext('2d'),mat=g.createImageData(w,h);
+ for(let i=0;i<counts.length;i++)if(counts[i]){
+  mat.data[i*4]=values[i*3];mat.data[i*4+1]=values[i*3+1];mat.data[i*4+2]=values[i*3+2];mat.data[i*4+3]=255
+ }
+ g.putImageData(mat,0,0);
+ const coverage=document.createElement('canvas');coverage.width=256;coverage.height=h-1;
+ const mask=coverage.getContext('2d'),alpha=mask.createImageData(256,h-1);
+ for(let i=0;i<support.length;i++)alpha.data[i*4+3]=support[i]*255;
+ mask.putImageData(alpha,0,0);
+ // This cache interpolates only for display. Clip back to the exact occupied
+ // sites of the original 8 µm grid, including sparse boundaries and holes.
+ const image=document.createElement('canvas');image.width=1536;image.height=(h-1)*6;
+ const c=image.getContext('2d');
+ c.drawImage(img,-3,-3,w*6,h*6);
+ c.globalCompositeOperation='destination-in';c.imageSmoothingEnabled=false;
+ c.drawImage(coverage,0,0,image.width,image.height);
+ const result={image,counts,values};fieldCache.set(n,result);return result
+}
+// Modulate opacity only between cellular footprints. The continuous field
+// remains accessible separately, using the same colors and support.
+let extraCell;
+function extraCellMask(){
+ if(extraCell)return extraCell;
+ prepareOverview();
+ const c=document.createElement('canvas');c.width=1536;c.height=atlasMeta.height*6;
+ const brush=c.getContext('2d');brush.fillRect(0,0,c.width,c.height);
+ brush.globalCompositeOperation='destination-out';
+ brush.drawImage(overviewImage,-baseX*.75,-baseY*.75,1536,1638);
+ extraCell=c;return c
+}
+function texturedLayer(layer){
+ if(layer.textured)return layer.textured;
+ const c=document.createElement('canvas');c.width=layer.image.width;c.height=layer.image.height;
+ const g=c.getContext('2d');g.drawImage(layer.image,0,0);
+ g.globalCompositeOperation='destination-out';g.globalAlpha=.54;
+ g.drawImage(extraCellMask(),0,0);layer.textured=c;return c
+}
+function paintContext(l,selected){
+ const {s,ox,oy}=view,layer=denseLayer(l.size);
+ const x=baseX*s+ox,y=baseY*s+oy;
+ ctx.save();
+ ctx.globalAlpha=selected?.12:1;
+ ctx.drawImage(cellTexture?texturedLayer(layer):layer.image,x,y,2048*s,atlasMeta.height*8*s);
+ // Cell footprints preserve tissue morphology without changing the displayed
+ // windows or the hover values. Filtering uses the original cell annotations.
+ if(selected){
+  const paths=new Path2D();
+  for(let i=0;i<tissue.n;i++){
+   const p=tissue.p[i];
+   if(!p||!selected.has(tissue.l[i]))continue;
+   const u=tissue.x[i]*s+ox,v=tissue.y[i]*s+oy,r=s*extent[i]+2;
+   if(u< -r||u>area.width+r||v< -r||v>area.height+r)continue;
+   for(let j=0;j<p.length;j+=2){
+    const px=u+p[j]*s*.5,py=v+p[j+1]*s*.5;
+    if(j)paths.lineTo(px,py);else paths.moveTo(px,py)
+   }
+   paths.closePath()
+  }
+  ctx.clip(paths);ctx.globalAlpha=1;
+  ctx.drawImage(layer.image,x,y,2048*s,atlasMeta.height*8*s)
+ }
+ ctx.restore()
+}
+function contextTip(x,y){
+ if(!contextView()||(cmp&&x<area.width*split))return false;
+ const u=((x-view.ox)/view.s-baseX)/8,v=((y-view.oy)/view.s-baseY)/8;
+ const occupied=u>=0&&u<256&&v>=0&&v<atlasMeta.height&&support[(v|0)*256+(u|0)];
+ if(!occupied){tip.style.display='none';return true}
+ const i=Math.round(u),j=Math.round(v),layer=denseLayer(L().size),k=i+257*j,count=layer.counts[k];
+ const label=document.createElement('b');
+ label.textContent=L().size+' µm · '+localize('pas de 8 µm','8 µm step');
+ const x0=atlasMeta.base[0]+8*i,y0=atlasMeta.base[1]+8*j;
+ const color=Array.from(layer.values.subarray(k*3,k*3+3));
+ tip.replaceChildren(label,document.createElement('br'),formatCount(count)+localize(' ARN encodés',' encoded transcripts'),document.createElement('br'),
+  'x '+x0+' · y '+y0+' µm',document.createElement('br'),localize('RVB ','RGB ')+color.join(' · '));
+ tip.style.display='block';positionTip(x,y);return true
+}
+
+
+const binLayouts=new WeakMap();
+function grid(l){
+ if(binLayouts.has(l))return binLayouts.get(l);
+ const [x0,y0]=atlasMeta.origin,d=l.size;
+ const left=new Float32Array(l.n),top=new Float32Array(l.n);
+ let k=0;
+ const bins=new Set();
+ for(let x=0;x<256;x++)for(let y=0;y<atlasMeta.height;y++){
+  if(support[y*256+x]){
+   const u=Math.floor((atlasMeta.base[0]+x*8)/d),v=Math.floor((atlasMeta.base[1]+y*8)/d);
+   bins.add(u*65536+v)
+  }
+ }
+ for(const i of [...bins].sort((a,b)=>a-b)){
+  left[k]=Math.floor(i/65536)*d-x0;top[k]=(i%65536)*d-y0;k++
+ }
+ if(k!==l.n)throw Error('Incorrect support for '+d+' µm');
+ const layout={left,top};binLayouts.set(l,layout);
+ return layout;
+}
+function paintBins(l,clip,style,selected){
+ if(style==="field"&&contextView()){paintContext(l,selected);return}
+ const {left,top}=grid(l),{ox,oy,s}=view,d=l.size*s;
+ const x0=clip?clip[0]:0,x1=clip?clip[1]:area.width,h=area.height;
+ const missing=document.documentElement.dataset.theme==='light'?'#c5ceda':'#333945';
+ for(let i=0;i<l.n;i++){
+  const x=left[i]*s+ox,y=top[i]*s+oy;
+  if(x+d<x0||x>x1||y+d<0||y>h)continue;
+  const a=Math.round(x),b=Math.round(y);
+  ctx.globalAlpha=selected&&!selected.has(l.l[i])?.09:1;
+  ctx.fillStyle=style==='field'?'#'+l.c[i]:labMap[l.l[i]]||missing;
+  ctx.fillRect(a,b,Math.round(x+d)-a,Math.round(y+d)-b);
+ }
+ ctx.globalAlpha=1;
+}
+function findBin(l,x,y){
+ const {left,top}=grid(l),u=(x-view.ox)/view.s,v=(y-view.oy)/view.s;
+ for(let i=l.n-1;i>=0;i--){
+  if(u>=left[i]&&v>=top[i]&&u<left[i]+l.size&&v<top[i]+l.size)return i;
+ }
+ return -1;
+}
+// Compare the annotated cells with the selected support of the field.
+// A single offscreen drawing of the original footprints is reused at low zoom.
+let overviewImage;
+function referenceLayer(){
+ return (cmp||contextView())&&L().size?tissue:L();
+}
+function prepareOverview(){
+ if(overviewImage||!inReader)return;
+ const image=document.createElement('canvas'),l=tissue;
+ image.width=2048;image.height=2184;
+ const brush=image.getContext('2d');
+ for(let i=0;i<l.n;i++){
+  const p=l.p[i],x=l.x[i],y=l.y[i];
+  brush.fillStyle=cellPalette.get(l.l[i])||'#868e96';
+  brush.beginPath();
+  if(p){
+   for(let j=0;j<p.length;j+=2){
+    const u=x+p[j]/2,v=y+p[j+1]/2;
+    if(j)brush.lineTo(u,v);else brush.moveTo(u,v);
+   }
+   brush.closePath();
+  }else brush.arc(x,y,1.3,0,Math.PI*2);
+  brush.fill();
+ }
+ overviewImage=image;
+}
+function warmView(){
+ if(!inReader)return;
+ const jobs=[prepareOverview,()=>texturedLayer(denseLayer(32)),()=>texturedLayer(denseLayer(16)),()=>grid(S().layers.bins8)];
+ function next(){
+  if(!jobs.length)return;
+  if(frameId){setTimeout(next,180);return}
+  jobs.shift()();
+  if(window.requestIdleCallback)requestIdleCallback(next);else setTimeout(next,40);
+ }
+ if(window.requestIdleCallback)requestIdleCallback(next);else setTimeout(next,70);
+}
+function alignSplit(x){
+ const key=document.getElementById('key'),menu=document.getElementById('scale');
+ const roomLeft=area.width<760?0:key.offsetLeft+key.offsetWidth;
+ const roomRight=area.width<760?area.width:menu.offsetLeft;
+ lbl1.style.left=lbl2.style.left=x+'px';
+ lbl1.style.visibility=x-roomLeft>=lbl1.offsetWidth+17?'visible':'hidden';
+ lbl2.style.visibility=roomRight-x>=lbl2.offsetWidth+17?'visible':'hidden';
+}
+
+const labelCounts=new WeakMap();
+function countLabels(l){
+ if(l===molecules){
+  const counts=rawRNA?atlasMeta.counts:atlasMeta.retained;
+  return Object.fromEntries(atlasMeta.labels.map((v,i)=>[v,counts[i]]).filter(r=>r[1]))
+ }
+ if(!labelCounts.has(l)){
+  const counts={};
+  for(const name of l.l)counts[name]=(counts[name]||0)+1;
+  labelCounts.set(l,counts);
+ }
+ return labelCounts.get(l);
+}
+
+// Fit the full section in the space left by the two tool columns.
+// On a phone the tools occupy rows above and below the specimen.
+function overviewFit(){
+ const {width:w,height:h}=area;
+ if(!inReader)return {scale:Math.max(.001,Math.min((w-32)/2048,(h-32)/2184)),offset:0};
+ if(w<760){
+  const above=Math.min(266,Math.round(h*.40)),below=Math.min(143,Math.round(h*.25));
+  return {scale:Math.max(.001,Math.min((w-26)/2048,(h-above-below)/2184)),offset:(above-below)/2};
+ }
+ if(w<980&&h>740){
+  const above=306,below=222;
+  return {scale:Math.min((w-26)/2048,(h-above-below)/2184),offset:(above-below)/2};
+ }
+ const panel=w>=1250?376:w>=1041?355:327;
+ return {scale:Math.max(.001,Math.min(Math.max(w*.36,w-panel*2)/2048,(h-135)/2184)),offset:0};
+}
+function minScale(){return overviewFit().scale}
+function displayResolution(){
+ const {width:w,height:h}=area;
+ const ratio=inReader&&!frameId&&!motion?Math.min(window.devicePixelRatio||1,2,Math.sqrt(9e6/(w*h))):1;
+ const nx=Math.round(w*ratio),ny=Math.round(h*ratio);
+ if(cv.width!==nx||cv.height!==ny){cv.width=nx;cv.height=ny}
+ ctx.setTransform(nx/w,0,0,ny/h,0,0);
+}

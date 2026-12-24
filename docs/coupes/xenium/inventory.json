@@ -1,0 +1,32 @@
+{
+  "10x": {
+    "id": "10x",
+    "cells": 51671,
+    "encoded": 6232270,
+    "tiles": 288
+  },
+  "VR01": {
+    "id": "VR01",
+    "cells": 23112,
+    "encoded": 3377861,
+    "tiles": 288
+  },
+  "VR06": {
+    "id": "VR06",
+    "cells": 25182,
+    "encoded": 4930409,
+    "tiles": 288
+  },
+  "VR23": {
+    "id": "VR23",
+    "cells": 20276,
+    "encoded": 4237103,
+    "tiles": 288
+  },
+  "VR35": {
+    "id": "VR35",
+    "cells": 36337,
+    "encoded": 2354975,
+    "tiles": 288
+  }
+}

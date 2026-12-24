@@ -1,0 +1,129 @@
+{
+  "reference": {
+    "transcripts": 6232270,
+    "cells": 51671,
+    "seconds": 11820
+  },
+  "cosmx_fields": [
+    {
+      "slide": "1",
+      "fields": 16,
+      "regions": 36,
+      "rna": 15789120,
+      "assigned": 14362639,
+      "cells": 83212,
+      "empty": 1593,
+      "act": 7316
+    },
+    {
+      "slide": "2",
+      "fields": 10,
+      "regions": 23,
+      "rna": 7572046,
+      "assigned": 6414212,
+      "cells": 52663,
+      "empty": 74,
+      "act": 3139
+    },
+    {
+      "slide": "3",
+      "fields": 5,
+      "regions": 6,
+      "rna": 8755066,
+      "assigned": 7349076,
+      "cells": 17478,
+      "empty": 17,
+      "act": 3008
+    },
+    {
+      "slide": "4",
+      "fields": 6,
+      "regions": 14,
+      "rna": 8760994,
+      "assigned": 7250897,
+      "cells": 27020,
+      "empty": 26,
+      "act": 4681
+    },
+    {
+      "slide": "5",
+      "fields": 6,
+      "regions": 20,
+      "rna": 9640999,
+      "assigned": 8192822,
+      "cells": 21459,
+      "empty": 22,
+      "act": 9513
+    },
+    {
+      "slide": "5b2",
+      "fields": 10,
+      "regions": 24,
+      "rna": 6998442,
+      "assigned": 4914210,
+      "cells": 31885,
+      "empty": 192,
+      "act": 5433
+    },
+    {
+      "slide": "5b3",
+      "fields": 7,
+      "regions": 13,
+      "rna": 5644944,
+      "assigned": 4470650,
+      "cells": 26010,
+      "empty": 59,
+      "act": 2343
+    },
+    {
+      "slide": "6",
+      "fields": 20,
+      "regions": 161,
+      "rna": 36045558,
+      "assigned": 30835318,
+      "cells": 89004,
+      "empty": 31,
+      "act": 29892
+    }
+  ],
+  "cosmx_cell_groups": {
+    "other": 201231,
+    "PanCK_high": 49793,
+    "CD45_high": 27992,
+    "fibroblast_like": 69715
+  },
+  "cosmx_pilots": [
+    {
+      "transcripts": 184321,
+      "cells": 3073,
+      "seconds": 444
+    },
+    {
+      "transcripts": 140430,
+      "cells": 1459,
+      "seconds": 457
+    }
+  ],
+  "timing_snapshot": {
+    "cutoff": "2026-12-21T19:28:00+01:00",
+    "fields": 11,
+    "transcripts": 6762847,
+    "seconds": 11285.3,
+    "min_field_seconds_per_million": 1366.74,
+    "max_field_seconds_per_million": 2269.25
+  },
+  "cosmx_source_linkage": {
+    "aggregate": {
+      "all_fields_matched": 147,
+      "selected_fields_matched": 76,
+      "selected_regions_matched": 281,
+      "published_donors_represented": 9
+    },
+    "exact_cells": {
+      "all_fields_matched": 122,
+      "selected_fields_matched": 64,
+      "selected_regions_matched": 239,
+      "published_donors_represented": 9
+    }
+  }
+}

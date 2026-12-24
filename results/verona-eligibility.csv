@@ -1,0 +1,17 @@
+patient,tumor_rule,fibroblast_rule,eligible_targets,at_least_ten,too_few_near,too_few_far,scored
+VR01,transfer,transfer,1206,46,7,10,29
+VR01,transfer,profile,1206,46,15,4,27
+VR01,profile,transfer,4604,117,6,24,87
+VR01,profile,profile,5086,128,12,18,98
+VR06,transfer,transfer,3275,141,8,62,71
+VR06,transfer,profile,3261,141,7,58,76
+VR06,profile,transfer,6308,188,10,50,128
+VR06,profile,profile,7137,195,2,48,145
+VR23,transfer,transfer,421,7,1,2,4
+VR23,transfer,profile,410,7,2,4,1
+VR23,profile,transfer,5099,197,37,32,128
+VR23,profile,profile,5337,207,28,32,147
+VR35,transfer,transfer,2976,132,5,83,44
+VR35,transfer,profile,2949,132,7,72,53
+VR35,profile,transfer,10326,202,4,64,134
+VR35,profile,profile,10854,206,5,54,147

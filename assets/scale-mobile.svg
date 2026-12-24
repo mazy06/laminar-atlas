@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="481" viewBox="0 0 510 481" role="img">
+<title>Main study, including the full CosMx queue</title><rect width="510" height="481" rx="14" fill="#f5f7f8"/>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+<text x="25" y="39" text-anchor="start" fill="#18589d" font-size="21" font-weight="700"  letter-spacing="1.6">STUDY SCALE</text>
+<path d="M25 57H485 M25 172H485 M25 282H485" fill="none" stroke="#c3cfda"/>
+<text x="25" y="115" text-anchor="start" fill="#132941" font-size="39" font-weight="400" font-family="Georgia,serif" >120,339,787</text>
+<text x="25" y="148" text-anchor="start" fill="#405671" font-size="22" font-weight="400"  >RNA transcripts</text>
+<text x="300" y="115" text-anchor="start" fill="#132941" font-size="39" font-weight="400" font-family="Georgia,serif" >505,309</text>
+<text x="300" y="148" text-anchor="start" fill="#405671" font-size="22" font-weight="400"  >Cell records</text>
+<text x="25" y="226" text-anchor="start" fill="#132941" font-size="39" font-weight="400" font-family="Georgia,serif" >85</text>
+<text x="25" y="259" text-anchor="start" fill="#405671" font-size="22" font-weight="400"  >Windows and fields</text>
+<text x="300" y="226" text-anchor="start" fill="#132941" font-size="39" font-weight="400" font-family="Georgia,serif" >≈56.5 h</text>
+<text x="300" y="259" text-anchor="start" fill="#405671" font-size="22" font-weight="400"  >CPU run time</text>
+<text x="25" y="321" text-anchor="start" fill="#132941" font-size="26" font-weight="600"  >615 eligible regions</text>
+<path d="M25 349h235" stroke-width="15" stroke="#2866a5"/>
+<path d="M266 349H485" stroke-width="15" stroke="#ce8752"/>
+<text x="25" y="398" text-anchor="start" fill="#18589d" font-size="21" font-weight="500"  >318 Xenium · color comparison complete</text>
+<text x="25" y="432" text-anchor="start" fill="#9c4c26" font-size="21" font-weight="500"  >297 CosMx · baseline available</text>
+<text x="25" y="464" text-anchor="start" fill="#405671" font-size="19" font-weight="400"  >Counts include fields awaiting encoding.</text>
+</g></svg>

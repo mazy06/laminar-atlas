@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champ de tissu · Succinylation Atlas</title>
+<meta name="description" content="La coupe 10x de référence : annotations cellulaires et champ d'embeddings Laminar côte à côte, avec la clé des territoires et l'accord par échelle.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="topbar.css">
+
+<style>
+  html,body{height:100%}
+  body{margin:0;background:#fff;display:flex;flex-direction:column}
+  /* La page de la coupe occupe toute la largeur, sous la barre. */
+  #scene{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#fff}
+  #atlas{flex:1 1 auto;min-height:0;position:relative}
+  #laminar-original{position:absolute;inset:0;display:block;border:0;width:100%;height:100%;transform-origin:top left;color-scheme:light}
+  #legende{margin:0;padding:9px 16px;border-top:1px solid var(--line);color:var(--muted);
+    font:500 .8rem/1.4 var(--sans);text-align:center}
+  .topbar #pick{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .topbar #pick span{color:var(--muted);font:500 .9rem/1 var(--sans)}
+  .topbar #pick select{font:500 .88rem/1.2 var(--sans);color:var(--ink);background:var(--paper);
+    border:1px solid var(--line);border-radius:4px;padding:5px 7px;max-width:15rem}
+  .topbar #pick select:hover{border-color:var(--accent)}
+  .topbar #pick select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+  /* Un groupe sans données exploitables reste lisible, mais éteint. */
+  #slice option:disabled{color:#9aa3b0}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topinner">
+    <a class="brand" aria-label="Succinylation Atlas" href="./"><svg class="logo" viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="m3 13 12-7 12 7v14l-12 7-12-7ZM27 13l9-4 4 11-8 9-5-2M7 15l8-5M7 25l8 5m8-15v10M15 6V1m21 8 2-6"/><circle cx="3" cy="13" r="2" fill="currentColor"/><circle cx="15" cy="34" r="2" fill="currentColor"/><circle cx="36" cy="9" r="2" fill="currentColor"/></svg><span>Succinylation Atlas</span></a>
+
+    <nav id="rubrics" aria-label="Sections">
+      <label id="pick"><span id="pick-label"></span>
+        <select id="slice"></select>
+      </label>
+      <a id="back" href="./"></a>
+      <a id="tool" href="coupes/"><span></span></a>
+    </nav>
+
+    <div class="tools">
+      <div id="lang" role="group" aria-label="Language">
+        <button type="button" class="lang" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="scene"><div id="atlas" role="region"><iframe id="laminar-original" title="Champ de tissu"></iframe></div><p id="legende"></p></div>
+
+<script>
+(function () {
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch {} }
+  };
+  const asked = new URLSearchParams(location.search).get('lang');
+  const code = [asked, store.get('succinylation-language')].find(v => v === 'fr' || v === 'en') || 'en';
+  document.documentElement.lang = code;
+  store.set('succinylation-language', code);
+  const fr = code === 'fr';
+
+  document.title = (fr ? 'Champ de tissu' : 'Tissue field') + ' · Succinylation Atlas';
+  const back = document.getElementById('back'), tool = document.getElementById('tool');
+  back.textContent = fr ? 'Retour à l\u2019étude' : 'Back to the study';
+  tool.querySelector('span').textContent = fr ? 'Jeu de données' : 'Dataset';
+  back.href = './?lang=' + code;
+  tool.href = 'coupes/?lang=' + code;
+
+  // La coque des coupes Xenium, telle quelle, dans l'iframe que son code attend.
+  const cadre = document.getElementById('laminar-original');
+  const legende = document.getElementById('legende');
+  const pick = document.getElementById('slice');
+  const sections = ['10x', 'VR01', 'VR06', 'VR23', 'VR35'];
+  const titres = {
+    '10x': fr ? '10x · Coupe initiale' : '10x · Initial section',
+    VR01: 'VR01 · ' + (fr ? 'Vérone' : 'Verona'),
+    VR06: 'VR06 · ' + (fr ? 'Vérone' : 'Verona'),
+    VR23: 'VR23 · ' + (fr ? 'Vérone' : 'Verona'),
+    VR35: 'VR35 · ' + (fr ? 'Vérone' : 'Verona')
+  };
+  const asked2 = new URLSearchParams(location.search).get('coupe') || '';
+  let current = /^[xc]:/.test(asked2) ? asked2
+    : sections.includes(asked2) ? 'x:' + asked2 : 'x:10x';
+  let cosmx = null, avecArn = null, colores = null;
+  document.getElementById('pick-label').textContent = fr ? 'Coupe' : 'Section';
+
+  // Seules les lames rendues complètes sont ouvertes : toutes leurs échelles
+  // tiennent, des cases de 128 µm aux transcrits. Les autres restent listées
+  // mais éteintes, pour ne pas donner à voir des lames à trous.
+  function exploitable(i) {
+    return !avecArn || avecArn.has(i);
+  }
+
+  function fillPick() {
+    pick.textContent = '';
+    const gx = document.createElement('optgroup'); gx.label = 'Xenium';
+    for (const name of sections) {
+      const o = document.createElement('option');
+      o.value = 'x:' + name; o.textContent = titres[name];
+      gx.appendChild(o);
+    }
+    pick.appendChild(gx);
+    if (cosmx) {
+      const gc = document.createElement('optgroup'); gc.label = 'CosMx';
+      cosmx.groups.forEach((g, i) => {
+        const un = g.fovs.length === 1;
+        const o = document.createElement('option');
+        o.value = 'c:' + i;
+        o.textContent = (fr ? 'Lame ' : 'Slide ') + g.slide + ' · '
+          + (fr ? (un ? 'Champ ' : 'Champs ') : (un ? 'Field ' : 'Fields '))
+          + g.fovs.join('/')
+          // Seule une partie des groupes porte ses transcrits.
+          + (avecArn && avecArn.has(i) ? ' · ARN' : '')
+          + (exploitable(i) ? '' : (fr ? ' · à venir' : ' · pending'));
+        // Un groupe sans transcrits ni couleurs Laminar n'a encore que ses
+        // contours : il reste dans la liste, mais hors d'atteinte.
+        o.disabled = !exploitable(i);
+        gc.appendChild(o);
+      });
+      pick.appendChild(gc);
+    }
+    pick.value = current;
+  }
+
+  // Comme dans l'ancienne édition : le thème de la page est recopié sur la
+  // coque, puis on redessine. Sans lui, elle trace ses empreintes en clair.
+  cadre.addEventListener('load', () => {
+    const sous = cadre.contentDocument;
+    if (!sous) return;
+    sous.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+    cadre.contentWindow.draw?.();
+  });
+
+  function load(value) {
+    current = value;
+    const u = new URL(location.href);
+    u.searchParams.set('coupe', value);
+    history.replaceState(null, '', u);
+    cadre.src = 'atlas/vue-' + code + '.html?coupe=' + encodeURIComponent(value)
+      + '&lang=' + code;
+    if (value.startsWith('x:')) {
+      legende.textContent = titres[value.slice(2)];
+    } else if (cosmx) {
+      const g = cosmx.groups[Number(value.slice(2))];
+      const un = g.fovs.length === 1;
+      legende.textContent = (fr ? 'Lame ' : 'Slide ') + g.slide + ' · '
+        + g.fovs.length + (un ? (fr ? ' champ' : ' field')
+                              : (fr ? ' champs adjacents' : ' adjacent fields'));
+    }
+  }
+
+  pick.addEventListener('change', () => load(pick.value));
+
+  Promise.all([
+    fetch('cosmx-groupes.json').then(r => r.ok ? r.json() : null),
+    fetch('rna-cosmx/index.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch('coupes/data/rgb-index.json').then(r => r.ok ? r.json() : []).catch(() => [])
+  ]).then(([d, rna, rgb]) => {
+    cosmx = d;
+    avecArn = new Set(Object.values(rna || {}).map(v => v.groupe));
+    colores = new Set(rgb || []);
+    fillPick();
+    if (current.startsWith('c:')) load(current);
+  }).catch(() => {});
+
+  fillPick();
+  load(current);
+
+  for (const b of document.querySelectorAll('#lang .lang')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === code));
+    b.addEventListener('click', () => {
+      const u = new URL(location.href);
+      u.searchParams.set('lang', b.dataset.lang);
+      location.href = u.toString();
+    });
+  }
+})();
+</script>
+</body>
+</html>

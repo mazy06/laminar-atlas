@@ -1,0 +1,48 @@
+/* Barre du haut — feuille partagée par l'étude et le visualiseur des coupes.
+   Elle porte ses propres couleurs et fontes pour rendre à l'identique sur une
+   page dont la palette diffère. Un seul fichier, donc une seule barre. */
+.topbar{
+  --paper:#fff;--panel:#f4f7fa;--ink:#15202e;--muted:#5b6b80;--line:#dde4ec;
+  --accent:#1c5d91;--wash:#eaf2f9;--shadow:rgba(21,40,64,.11);
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--top:70px;
+  --gutter:clamp(18px,2.4vw,42px);
+  font-family:var(--sans);font-variant-numeric:tabular-nums;
+}
+.topbar *,.topbar *::before,.topbar *::after{box-sizing:border-box}
+/* ---------- barre du haut ---------- */.topbar{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:1px solid var(--line);
+  font-size:.96rem;font-weight:520;color:var(--ink)}.topbar .topinner{width:100%;padding:0 var(--gutter);height:calc(var(--top) - 1px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}.topbar .brand{display:inline-flex;align-items:center;margin-right:auto;font-size:1.2rem;letter-spacing:-.032em;font-weight:640;
+  line-height:1.2;gap:10px;text-decoration:none;color:var(--ink)}.topbar .logo{width:34px;color:var(--accent);flex:none}.topbar .plain{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:40px;
+  min-height:40px;border-radius:8px;appearance:none;background:none;border:0;color:inherit;
+  font:inherit;cursor:pointer;padding:0 10px;text-decoration:none}.topbar .plain:hover{background:var(--panel);color:var(--accent)}.topbar .icon{width:1.24em;height:1.24em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round}.topbar #rubrics{display:flex;align-items:stretch;align-self:stretch;gap:clamp(18px,2.2vw,34px);
+  margin-left:auto;margin-right:0;padding-left:clamp(14px,2vw,30px)}.topbar #rubrics a{display:flex;align-items:center;color:var(--muted);font-size:.9rem;font-weight:500;
+  text-decoration:none;position:relative;letter-spacing:-.004em}.topbar #rubrics a:hover{color:var(--accent)}.topbar #rubrics a[aria-current="true"]{color:var(--ink)}.topbar #rubrics a[aria-current="true"]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;
+  background:var(--accent)}.topbar .tools{display:flex;align-items:center;gap:clamp(8px,1.2vw,18px)}
+/* Langue : bascule en toutes lettres, sans cartouche, séparée d'un filet. */.topbar #lang{display:inline-flex;align-items:center}.topbar #lang .lang{appearance:none;background:none;border:0;cursor:pointer;padding:6px 10px;
+  font:600 .76rem/1 var(--sans);letter-spacing:.07em;color:var(--muted);border-radius:4px}.topbar #lang .lang+.lang{box-shadow:-1px 0 0 var(--line)}.topbar #lang .lang:hover{color:var(--accent)}.topbar #lang .lang[aria-pressed="true"]{color:var(--ink)}.topbar #lang .lang[aria-pressed="true"]:hover{color:var(--accent)}
+
+/* L'entrée vers l'autre écran est un lien de menu comme les rubriques :
+   même taille, même gris, même survol, même soulignement de l'élément courant. */
+.topbar #tool{display:flex;align-items:center;align-self:stretch;text-decoration:none;
+  white-space:nowrap;background:none;border:0;padding:0;min-height:0;border-radius:0;
+  color:var(--muted);font-size:.9rem;font-weight:500;letter-spacing:-.004em;position:relative}
+.topbar #tool .icon{display:none}
+.topbar #tool:hover,.topbar #tool:focus-visible{color:var(--accent);background:none}
+.topbar #tool[aria-current="true"]{color:var(--ink)}
+.topbar #tool[aria-current="true"]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;
+  background:var(--accent)}
+.topbar .track{height:2px;position:absolute;inset:auto 0 -1px;pointer-events:none}.topbar #progress{height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}.topbar #menu{display:none}
+
+
+/* La page hôte définit parfois les mêmes classes (.brand, .tools, .icon…).
+   La barre reprend donc explicitement ce qui, sinon, serait hérité d'elle. */
+.topbar.topbar .brand,.topbar.topbar .brand span,.topbar.topbar #rubrics a,.topbar.topbar #tool,.topbar.topbar #tool span,
+.topbar.topbar .lang,.topbar.topbar .plain{font-family:var(--sans);font-style:normal;text-transform:none}
+.topbar.topbar .brand span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.topbar.topbar .brand svg{display:block;width:34px;height:auto;flex:none;color:var(--accent)}
+.topbar.topbar .tools{flex-wrap:nowrap}
+.topbar.topbar #rubrics{flex-wrap:nowrap;flex:none;width:auto;
+  margin-left:auto;margin-right:0}
+.topbar.topbar #tool span{font-size:.9rem;font-weight:500;color:inherit}
