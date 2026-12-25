@@ -85,9 +85,9 @@ window.CONTENT = {
     ],
     references:[
       {refs:[
-        {t:"Newman AC et coll. Immune-regulated IDO1-dependent tryptophan metabolism is source of one-carbon units for pancreatic cancer and stellate cells. <i>Molecular Cell</i>, 2021.",h:'https://pubmed.ncbi.nlm.nih.gov/33831358/'},
-        {t:"Nengroo MA, Ben-Sahra I et coll. Succinate limits mitochondrial formate production. 2025.",h:'https://pubmed.ncbi.nlm.nih.gov/41161310/'},
-        {t:"Shiau C et coll. Spatially resolved analysis of pancreatic cancer identifies interactions between malignant and immune cells. <i>Nature Genetics</i>, 2024.",h:null},
+        {t:"Newman AC et coll. Immune-regulated IDO1-dependent tryptophan metabolism is source of one-carbon units for pancreatic cancer and stellate cells. <i>Molecular Cell</i>, 2021;81(11):2290–2302.",h:'https://pubmed.ncbi.nlm.nih.gov/33831358/'},
+        {t:"Nengroo MA, Ben-Sahra I et coll. Accumulation of succinate suppresses de novo purine synthesis through succinylation-mediated control of the mitochondrial folate cycle. <i>Molecular Cell</i>, 2025;85(22):4215–4228.",h:'https://pubmed.ncbi.nlm.nih.gov/41161310/'},
+        {t:"Shiau C et coll. Spatially resolved analysis of pancreatic cancer identifies therapy-associated remodeling of the tumor microenvironment. <i>Nature Genetics</i>, 2024;56(11):2466–2478.",h:'https://doi.org/10.1038/s41588-024-01890-9'},
         {t:"Laminar — représentation du contexte moléculaire des transcrits.",h:'https://elihei2.github.io/laminar/'},
         {t:"Méthodes et données de la présente étude.",h:'https://github.com/mazy06/laminar-atlas/blob/main/METHODS.md'}
       ]},
@@ -161,9 +161,9 @@ window.CONTENT = {
     ],
     references:[
       {refs:[
-        {t:'Newman AC et al. Immune-regulated IDO1-dependent tryptophan metabolism is source of one-carbon units for pancreatic cancer and stellate cells. <i>Molecular Cell</i>, 2021.',h:'https://pubmed.ncbi.nlm.nih.gov/33831358/'},
-        {t:'Nengroo MA, Ben-Sahra I et al. Succinate limits mitochondrial formate production. 2025.',h:'https://pubmed.ncbi.nlm.nih.gov/41161310/'},
-        {t:'Shiau C et al. Spatially resolved analysis of pancreatic cancer identifies interactions between malignant and immune cells. <i>Nature Genetics</i>, 2024.',h:null},
+        {t:'Newman AC et al. Immune-regulated IDO1-dependent tryptophan metabolism is source of one-carbon units for pancreatic cancer and stellate cells. <i>Molecular Cell</i>, 2021;81(11):2290–2302.',h:'https://pubmed.ncbi.nlm.nih.gov/33831358/'},
+        {t:'Nengroo MA, Ben-Sahra I et al. Accumulation of succinate suppresses de novo purine synthesis through succinylation-mediated control of the mitochondrial folate cycle. <i>Molecular Cell</i>, 2025;85(22):4215–4228.',h:'https://pubmed.ncbi.nlm.nih.gov/41161310/'},
+        {t:'Shiau C et al. Spatially resolved analysis of pancreatic cancer identifies therapy-associated remodeling of the tumor microenvironment. <i>Nature Genetics</i>, 2024;56(11):2466–2478.',h:'https://doi.org/10.1038/s41588-024-01890-9'},
         {t:'Laminar — representing the molecular context of transcripts.',h:'https://elihei2.github.io/laminar/'},
         {t:'Methods and data for the present study.',h:'https://github.com/mazy06/laminar-atlas/blob/main/METHODS.md'}
       ]},
