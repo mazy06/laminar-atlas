@@ -2387,7 +2387,7 @@ async function loadAmas(){
 }
 function makeGallery(){
  gallery.hidden=false;stage.hidden=true;topNav();
- gallery.innerHTML=`${datasetHead()}<div class="overview collection" id="cosmx"><div><div class="groupHeading"><h2>CosMx</h2><span class="hint">GSE310352</span></div><p id="cosmxTotals"></p></div>
+ gallery.innerHTML=`${datasetHead()}<div class="overview collection" id="cosmx"><div><div class="groupHeading"><h2>CosMx</h2><span class="hint">GSE310352</span></div><p id="cosmxTotals"></p><p class="hint">${L('Cette série devient une cohorte de réplication du protocole IDO1 : ses voisinages de 20 µm seront encodés comme ceux de la cohorte principale. Rien n\u2019est encore calculé.','This series becomes a replication cohort for the IDO1 protocol: its 20 µm neighbourhoods will be encoded as those of the main cohort are. Nothing has been computed yet.')}</p></div>
  <div class="catalogActions"><a href="./fields.csv" download>${L('Tableau','Table')} &darr; CSV</a><button type="button" id="detail" class="iconBtn" aria-haspopup="dialog" title="${L('Détail des champs','Field detail')}" aria-label="${L('Détail des champs','Field detail')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v4.8M12 7.7v.25"/></svg></button></div></div><div id="maps"></div><dialog id="fieldsDlg" class="sheet"></dialog>`;
  $('detail').onclick=openFields;
  drawAmas();
