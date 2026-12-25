@@ -246,7 +246,7 @@ The Xenium windows represent five identified donors. For CosMx, the [field match
 
 ### Reproducibility
 
-For offline use, extract the ZIP and open `succinylation-atlas.html`. Keep the `rna-v1` folder beside it so the viewer can load transcripts as you zoom. The [technical guide](METHODS.md#run-locally) explains how to verify the published scores and rebuild the figures.
+For offline use, run `python3 tools/offline.py`, then extract the `dist/succinylation-atlas.zip` it builds and open `succinylation-atlas.html`. Keep the `rna-v1` folder beside it so the viewer can load transcripts as you zoom. The [technical guide](METHODS.md#run-locally) explains how to verify the published scores and rebuild the figures.
 
 ## Sources and reuse
 
