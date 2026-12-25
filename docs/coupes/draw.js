@@ -1,6 +1,6 @@
 // Orthographic section viewer. All physical positions use local micrometres.
-function startViewer(initial){
- const width=5472*.18,height=3648*.18,pi=Math.PI,rad=pi/180,step=.8;
+function startViewer(initial,amas){
+ const width=amas?amas.largeur:5472*.18,height=amas?amas.hauteur:3648*.18,pi=Math.PI,rad=pi/180,step=.8;
  const fnum=(k,f,a,b)=>clamp(q.has(k)&&Number.isFinite(+q.get(k))?+q.get(k):f,a,b),txt=(v,d=1)=>N(v,d);
  const selected=L('Sélection','Selection'),cmp=L('Comparer','Compare'),rna=L('Transcrits','Transcripts'),cells=L('Cellules','Cells'),slab=L('Plan de coupe','Section plane');
  const zoneName=L('Zone des transcrits nucléaires (estimation, pas un contour mesuré)','Nuclear-transcript zone (estimate, not a measured outline)');
@@ -31,7 +31,7 @@ function startViewer(initial){
  const btn=(id,t,label=t)=>`<button type="button" id="${id}" aria-label="${label}" title="${label}">${t}</button>`;
  const labelField=()=>Object.fromEntries(rows.map(r=>[r.key,r.key+(innerWidth>760?' · '+marks[r.status]+' '+N(r.cells):'')]));
  document.body.classList.add('view');gallery.hidden=true;stage.hidden=false;
- viewerNav(initial,allChoices(labelField,initial),`<select id="other" aria-label="${cmp}"><option value="">${cmp}…</option>${optionsChamp(labelField(),fields[1]||'')}</select>`);
+ viewerNav(amas?amas.nom:initial,allChoices(labelField,amas?amas.nom:initial),`<select id="other" aria-label="${cmp}"><option value="">${cmp}…</option>${optionsChamp(labelField(),fields[1]||'')}</select>`);
  const tabs=tabTitles;
  const modes={XY:'XY · '+L('de dessus','top'),XZ:'XZ · '+L('de face','front'),YZ:'YZ · '+L('de côté','side'),free:L('Libre','Free')};
  stage.innerHTML=`${workspaceTools()}
@@ -85,7 +85,8 @@ function startViewer(initial){
    const params={...forecasts.params(),split:+splitOn,divider:fraction.toFixed(3),zone:+$('nuclei').checked,mode:cam.three?'3d':'2d',x:cam.x.toFixed(2),y:cam.y.toFixed(2),zoom:cam.zoom.toFixed(4),yaw:cam.yaw.toFixed(2),tilt:cam.tilt.toFixed(2),auto:+cam.auto,with:fields[1],color:$('cellMode').value,rule:$('rule').value,points:$('txMode').value,genes:genes.join(','),spread:num('spread'),by:$('group').value,plane:+$('plane').checked,clip:+$('clip').checked,axis:$('orient').value,tx:+$('showT').checked,cells:+$('showC').checked,motion:+$('motion').checked};
    if(solo!==null)params.solo=solo;if(filterSet.size)params.hidden=[...filterSet].join(',');
    for(const k of ['cx','cy','cz','relief','az','el','thick'])params[k]=num(k);
-   history.replaceState(null,'','./'+url(fields[0],params));$('back').href='./'+url('')+'#cosmx';
+   if(amas)chargerTranscrits();
+   history.replaceState(null,'','./'+(amas?url('',{...params,coupe:amas.nom}):url(fields[0],params)));$('back').href='./'+url('')+'#cosmx';
   },140)
  }
  function updateLabels(){
@@ -152,7 +153,7 @@ function startViewer(initial){
  function load(i,k){
   const pane=panes[i];pane.worker?.terminate();pane.data=null;window.viewerReady=false;
   $('predPanel').inert=true;$('predPanel').setAttribute('aria-busy','true');
-  pane.busy.textContent=L('Chargement du champ ','Loading field ')+k+'…';pane.cap.textContent=k;pane.key=k;
+  pane.busy.textContent=(amas?L('Chargement de l\u2019amas ','Loading cluster ')+amas.titre:L('Chargement du champ ','Loading field ')+k)+'\u2026';pane.cap.textContent=amas?amas.titre:k;pane.key=k;
   const run=pane.worker=new Worker('decode.js');
   const fail=m=>{pane.busy.textContent=L('Données indisponibles · ','Data unavailable · ')+m;console.error(m)};
   run.onerror=e=>fail(e.message);
@@ -161,9 +162,11 @@ function startViewer(initial){
    if(pane.worker!==run)return;
    pane.data=d;d.fams=d.genes.map(Fam.resolve);d.familyCounts=new Array(14).fill(0);
    d.fams.forEach((f,i)=>{f.color=parseInt(f.c.slice(1),16);d.familyCounts[f.k]+=d.counts[i]});pane.density=densityPlane(d);d.max={};for(const col of ['act','n','ck','cd3','cd45','dapi'])d.max[col]=Math.max(1,...d.c[col]);
-   const r=map[k];if(d.n!==r.rna||d.m!==r.cells)return fail('inventory');
-   pane.cap.innerHTML=capText(k,d.m,d.n,statusText(r));
-   pane.busy.textContent='';pane.thumb=new Image();pane.thumb.onload=()=>mini();pane.thumb.src='mini/'+k+($('density').checked?'.map':'')+'.png';
+   if(amas){if(d.m!==amas.cellules)return fail('inventory');
+    pane.cap.innerHTML=amas.titre+' \u00b7 '+N(d.m)+' '+cells;}
+   else{const r=map[k];if(d.n!==r.rna||d.m!==r.cells)return fail('inventory');
+    pane.cap.innerHTML=capText(k,d.m,d.n,statusText(r));}
+   pane.busy.textContent='';pane.thumb=new Image();pane.thumb.onload=()=>mini();pane.thumb.src=amas?('amas/'+amas.indice+'.webp'):('mini/'+k+($('density').checked?'.map':'')+'.png');
    d.xlo=Math.min(...d.c.x);d.xhi=Math.max(...d.c.x);d.zs=zValues(d);
    if(panes.every(p=>p.data)){keys();layers();inspect();if(forecasts.on())showTab('view');else if($('plane').checked)showTab('section');else if(num('spread'))showTab('layers');else showTab(tab);window.viewerReady=true;
     $('predPanel').inert=false;$('predPanel').removeAttribute('aria-busy');
@@ -178,7 +181,7 @@ function startViewer(initial){
       }
      });else toast(L('Cellule introuvable','Cell not found'))}
    }invalidate()
-  };run.postMessage({key:k,encoded:map[k].status==='encoded'})
+  };run.postMessage(amas?{amas,encoded:true}:{key:k,encoded:map[k].status==='encoded'})
  }
  function open(){
   stopCamera();
@@ -190,11 +193,11 @@ function startViewer(initial){
    const p={el,cap:el.querySelector('.cap'),glass:el.querySelector('.glass'),model:el.querySelector('.model'),busy:el.querySelector('.busy')};
    p.rna=el.querySelector('.rna');p.labels=el.querySelector('.callouts');p.title=el.querySelector('.focusTitle');p.grip=splitGrip(el.querySelector('.film'),x=>{fraction=x;request();persist()});panes.push(p);events(p)
   }
-  fields.forEach((k,i)=>load(i,k));forecasts.refresh(true);$('choose').value=fields[0];$('other').value=fields[1]||'';invalidate()
+  fields.forEach((k,i)=>load(i,k));forecasts.refresh(true);$('choose').value=amas?amas.nom:fields[0];$('other').value=fields[1]||'';invalidate()
  }
  function switchField(k){if(map[k].status!=='encoded'&&$('cellMode').value==='rgb'){$('cellMode').value='type';splitOn=false}fields[0]=k;if(fields[1]===k)fields.length=1;filterSet.clear();solo=null;open()}
  function go(dir){switchField(all[(all.indexOf(fields[0])+dir+all.length)%all.length])}
- $('choose').onchange=e=>windows2D[e.target.value]?location.assign(sectionUrl(e.target.value,forecasts.on()?{...forecasts.params(false),pred:'fibro'}:{})):switchField(e.target.value);
+ $('choose').onchange=e=>{const v=e.target.value;if(windows2D[v])location.assign(sectionUrl(v,forecasts.on()?{...forecasts.params(false),pred:'fibro'}:{}));else if(String(v).startsWith('c:'))location.assign('./'+url('',{coupe:v}));else switchField(v)};
  $('other').onchange=e=>{fields=e.target.value&&e.target.value!==fields[0]?[fields[0],e.target.value]:[fields[0]];open()};
  on('prev',()=>go(-1));on('next',()=>go(1));
 
@@ -314,9 +317,10 @@ function startViewer(initial){
    ids.push(i);cnt++
   }
   if(use){for(const i of d.gIndex)point(i)}
-  else for(let j=bounds(c,22);j<=bounds(e,22);j++)for(let i=bounds(a,32);i<=bounds(b,32);i++){
-   const t=i+32*j;for(let k=d.tiles[t];k<d.tiles[t+1];k+=stride)point(d.order[k])
-  }
+  else {const tw=d.tw||32,th=d.th||22;
+   for(let j=bounds(c,th);j<=bounds(e,th);j++)for(let i=bounds(a,tw);i<=bounds(b,tw);i++){
+   const t=i+tw*j;for(let k=d.tiles[t];k<d.tiles[t+1];k+=stride)point(d.order[k])
+  }}
   const r=use?clamp(v.sc*.07+1.6,1.85,3.8):sw;
   let cols=s.cGene;
   if(s.tc==='gene'){
@@ -1687,11 +1691,56 @@ function showStudy(f){
   if(note.textContent!==label)note.textContent=label
  }
  function stopCamera(){cancelAnimationFrame(travelling);travelling=0}
+ // Dans un amas, les transcrits se chargent champ par champ : celui que la
+ // camera regarde. Les charger tous tiendrait plus de trois cents
+ // megaoctets en tableaux types.
+ let txEnCours=null;
+ const CW=5472*.18,CH=3648*.18;
+ function champRegarde(){
+  if(!amas)return null;
+  const dedans=amas.champs.find(f=>cam.x>=f.ox&&cam.x<f.ox+CW&&cam.y>=f.oy&&cam.y<f.oy+CH);
+  if(dedans)return {f:dedans,dedans:true};
+  // Les champs d'un amas laissent des vides : au centre de l'amas la camera
+  // peut n'etre sur aucun. On la mene alors au plus proche.
+  let best=amas.champs[0],d0=Infinity;
+  for(const f of amas.champs){
+   const d=(f.ox+CW/2-cam.x)**2+(f.oy+CH/2-cam.y)**2;
+   if(d<d0){d0=d;best=f}
+  }
+  return {f:best,dedans:false}
+ }
+ // Appele a chaque fois que la camera se pose, et non au seul bouton : on
+ // zoome a la molette aussi. Sans champ impose, on ne charge qu'une fois la
+ // vue tenant dans la largeur d'un champ.
+ function chargerTranscrits(impose){
+  const p=panes[focus]||panes[0],d=p?.data;
+  if(!amas||!d||!d.bases||!p.glass)return;
+  if(!impose&&p.glass.clientWidth/basis(p).sc>CW)return;
+  const f=impose||champRegarde()?.f;
+  if(!f||txEnCours===f.key||d.txChamp===f.key)return;
+  txEnCours=f.key;
+  p.busy.textContent=L('Chargement des transcrits du champ ','Loading transcripts of field ')+f.key+'\u2026';
+  const w=new Worker('decode.js');
+  w.onerror=e=>{txEnCours=null;p.busy.textContent=L('Transcrits indisponibles','Transcripts unavailable')};
+  w.onmessage=({data:r})=>{
+   w.terminate();txEnCours=null;p.busy.textContent='';
+   if(r.error||p.data!==d)return;
+   Object.assign(d,{n:r.n,x:r.x,y:r.y,id:r.id,gene:r.gene,code:r.code,genes:r.genes,
+    counts:r.counts,comp:r.comp,zcounts:r.zcounts,tiles:r.tiles,order:r.order,
+    ids:r.ids,txChamp:r.txChamp});
+   d.fams=d.genes.map(Fam.resolve);d.familyCounts=new Array(14).fill(0);
+   d.fams.forEach((g,i)=>{g.color=parseInt(g.c.slice(1),16);d.familyCounts[g.k]+=d.counts[i]});
+   d.zs=zValues(d);keys();layers();invalidate()
+  };
+  w.postMessage({txChamp:{key:f.key,ox:f.ox,oy:f.oy,tw:d.tw,th:d.th,base:d.bases[f.key]}})
+ }
  function travelTo(i,target){
   if(F||!panes[focus]?.v)return;
   stopCamera();const p=panes[focus],v=basis(p),from={...cam};
   const scale=clamp((target?.scale??stops(v)[i])*cam.zoom/v.sc,.4,100),now=performance.now(),duration=motionOK()?Math.min(1100,380+190*Math.abs(Math.log(scale/cam.zoom))):0;
-  const x=i?clamp(target?.x??cam.x,0,width):width/2,y=i?clamp(target?.y??cam.y,0,height):height/2;
+  const vise=i===4&&amas&&!target?champRegarde():null;
+  if(i===4&&amas)chargerTranscrits(vise?vise.f:champRegarde()?.f);
+  const x=i?clamp(vise&&!vise.dedans?vise.f.ox+CW/2:target?.x??cam.x,0,width):width/2,y=i?clamp(vise&&!vise.dedans?vise.f.oy+CH/2:target?.y??cam.y,0,height):height/2;
   if(i===4){$('showT').checked=true;if(!$('showC').checked)$('showC').checked=true}
   else if(i===3){$('showC').checked=true}
   const tick=t=>{
@@ -1779,7 +1828,7 @@ function showStudy(f){
 
  // EXTENSIONS
  const ro=new ResizeObserver(()=>request());ro.observe($('panes'));
- viewer={redraw:request,refresh:()=>{panes.forEach((p,i)=>{if(!F&&p.data&&map[p.key].status==='encoded'&&!p.data.rgb.some(Boolean))load(i,p.key)});$('choose').innerHTML=allChoices(labelField,fields[0]);$('other').innerHTML=`<option value="">${cmp}…</option>`+optionsChamp(labelField(),fields[1]||'')}};
+ viewer={redraw:request,refresh:()=>{panes.forEach((p,i)=>{if(!F&&p.data&&map[p.key].status==='encoded'&&!p.data.rgb.some(Boolean))load(i,p.key)});$('choose').innerHTML=allChoices(labelField,amas?amas.nom:fields[0]);$('other').innerHTML=`<option value="">${cmp}…</option>`+optionsChamp(labelField(),fields[1]||'')}};
  open();showTab('view');updateLabels();
 }
 

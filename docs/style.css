@@ -79,7 +79,7 @@ a:hover{color:var(--accent-deep)}
 @media (prefers-reduced-motion:reduce){#panel,.label,.railhead b,#progress{transition:none}}
 
 /* ---------- article : conventions de revue ---------- */
-main{min-width:0;padding-inline:var(--gutter);counter-reset:sec fig tab}
+main{min-width:0;padding-inline:var(--gutter);counter-reset:sec fig tab eq}
 main>*{max-width:72rem;margin-inline:auto}      /* colonne des figures et tableaux */
 main p,main li,.statement,figcaption,.note,.refs li{max-width:var(--read)}
 /* Le corps du texte est en serif, l'appareil reste en sans. */
@@ -120,15 +120,31 @@ b,strong{color:var(--ink);font-weight:650}
 .cit{font-size:.72em;vertical-align:.45em;line-height:0;font-family:var(--sans);font-weight:600;
   text-decoration:none;padding:0 .1em}
 
-.statement{border-left:2px solid var(--accent);background:var(--wash);border-radius:0 7px 7px 0;
-  padding:15px 20px;margin-top:1.5em}
-.statement b{display:block;margin-bottom:.25em;font-family:var(--sans);font-size:.93rem;
-  letter-spacing:.005em}
+/* Une mise en garde se lit dans le texte, en retrait : ni fond ni cadre. */
+.statement{margin:1.7em 0;padding-left:3.2em}
+.statement b{display:block;margin-bottom:.3em;font-family:var(--sans);font-size:.93rem;
+  color:var(--ink);letter-spacing:.005em}
 
 figure{margin-top:var(--fgap);counter-increment:fig}
 figure.bordered{background:var(--figure);border:1px solid var(--line);border-radius:8px;padding:18px}
 figcaption{font:400 .87rem/1.55 var(--sans);color:var(--muted);margin-top:10px}
 figcaption::before{content:"Figure " counter(fig) ". ";color:var(--ink);font-weight:650}
+
+/* ---------- formules : composition d'article, sans cadre ni fond ---------- */
+/* La formule tient seule sur sa ligne, centrée ; son numéro reste dans la
+   marge de droite, et la liste des symboles se lit en dessous, en retrait. */
+.eq{position:relative;margin:1.75em 0 1.75em;max-width:var(--read);counter-increment:eq}
+.eq .eqnum{position:absolute;top:.45em;right:0;font:400 .82rem/1 var(--sans);color:var(--muted)}
+.eq .eqnum::before{content:"(" counter(eq) ")"}
+.eq .expr{text-align:center;padding:0 3.2em;overflow-x:auto;
+  font:400 1.1rem/1.95 var(--serif);color:var(--ink)}
+.eq .expr div+div{margin-top:.25em}
+.eq dl{margin:.95em 0 0;padding-left:3.2em;display:grid;grid-template-columns:auto 1fr;
+  gap:5px 14px;font:400 .85rem/1.55 var(--sans);color:var(--muted)}
+.eq dt{font-family:var(--serif);color:var(--ink);white-space:nowrap}
+.eq dd{margin:0}
+@media (max-width:620px){.eq .expr{padding:0 2.2em;text-align:left}
+  .eq dl,.statement{padding-left:0}}
 
 .tablewrap{margin-top:var(--fgap);overflow-x:auto;counter-increment:tab}
 table{border-collapse:collapse;width:100%;font:400 .92rem/1.5 var(--sans)}
@@ -143,10 +159,11 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:1px solid var(--ink)
 tbody th{color:var(--ink);font-weight:600;white-space:nowrap}
 td.num,th.num{font-variant-numeric:tabular-nums}
 
-.tag{display:inline-block;font:600 .64rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
-  padding:6px 9px;border-radius:4px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}
-.tag[data-state="done"]{color:var(--accent);border-color:var(--accent);background:var(--wash)}
-.tag[data-state="open"]{color:var(--warm);border-color:color-mix(in srgb,var(--warm) 45%,var(--line))}
+/* L'etat d'une phase se dit par le mot et sa couleur, sans pastille. */
+.tag{display:inline-block;font:600 .64rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted)}
+.tag[data-state="done"]{color:var(--accent)}
+.tag[data-state="open"]{color:var(--warm)}
 
 .refs{list-style:none;padding:0;counter-reset:ref}
 .refs li{counter-increment:ref;padding-left:2.4em;position:relative;margin-top:.8em}

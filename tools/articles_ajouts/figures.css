@@ -1,0 +1,92 @@
+/* ---------- le site numérote ses titres, l'archive non ---------- */
+.chapitre section>h2::before,.chapitre h3::before,.chapitre figcaption::before,.chapitre caption::before{content:none}
+.chapitre section>table+p{margin-top:1.6em}
+.chapitre .aj-marque{font:600 .72rem/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--warm);margin:0 0 .7em}
+.chapitre .aj-avis{max-width:var(--read);margin-top:clamp(30px,3.4vw,48px);color:var(--muted);font:400 .95rem/1.6 var(--sans)}
+.chapitre .aj-credits{margin-top:3.5rem;color:var(--muted);font:400 .82rem/1.55 var(--sans)}
+.chapitre .plate p{font-family:var(--sans)}
+.chapitre table th{text-transform:none;letter-spacing:normal}
+/* ---------- schémas ajoutés : dessins et classes de l'archive, seules les étapes sont ici ---------- */
+.chapitre .aj .nw-plot svg{display:block;width:100%;height:auto;margin:auto;font-family:var(--sans)}
+.chapitre .aj .nw-plot{max-width:none}
+.chapitre .aj-mot{opacity:0;transition:opacity .4s}
+.chapitre .aj[data-stage="0"] .aj-mot0,.chapitre .aj[data-stage="1"] .aj-mot1,
+.chapitre .aj[data-stage="2"] .aj-mot2,.chapitre .aj[data-stage="3"] .aj-mot3{opacity:1}
+.chapitre .aj-etat{font-size:15px;fill:var(--muted)}
+/* C1, d'après la figure 05 */
+.chapitre .aj-duo{display:grid;grid-template-columns:2.3fr 1fr;align-items:center;gap:1em}
+.chapitre .aj .k-node{cursor:default}.chapitre .aj .k-node:hover .halo{opacity:0}
+.chapitre .aj svg .aj-enz text{font-size:14px;font-weight:600;fill:var(--accent)}
+.chapitre .aj-porte{display:none}
+.chapitre .aj[data-stage="1"] .aj-autre .aj-porte,.chapitre .aj[data-stage="2"] .aj-sdha .aj-porte,
+.chapitre .aj[data-stage="3"] .aj-fh .aj-porte{display:inline}
+.chapitre .aj[data-stage="1"] .aj-autre text,.chapitre .aj[data-stage="2"] .aj-sdha text,
+.chapitre .aj[data-stage="3"] .aj-fh text{fill:var(--bad)}
+.chapitre .aj[data-stage="1"] .k-link:not([data-path="5"],[data-path="6"]) .route,
+.chapitre .aj[data-stage="2"] .k-link[data-path="5"] .route,
+.chapitre .aj[data-stage="3"] .k-link[data-path="6"] .route{stroke:var(--bad);stroke-dasharray:4 4}
+.chapitre .aj[data-stage="1"] .k-link:not([data-path="5"],[data-path="6"]) .tip,
+.chapitre .aj[data-stage="2"] .k-link[data-path="5"] .tip,
+.chapitre .aj[data-stage="3"] .k-link[data-path="6"] .tip{display:none}
+.chapitre .aj[data-stage="2"] .pile{display:inline;fill:var(--warm)}
+.chapitre .aj[data-stage="2"] .k-node[data-step="5"] text,.chapitre .aj[data-stage="3"] .k-node[data-step="6"] text{fill:var(--warm);font-weight:690}
+.chapitre .aj:not([data-stage="0"]) .k-flow{display:none}
+.chapitre .aj .k-dot{offset-path:path("M189 53A101 101 0 1 1 188.9 53")}
+.chapitre .aj .k-tail{stroke-dasharray:34 600.6;stroke-dashoffset:34}
+.chapitre .aj:is([data-stage="2"],[data-stage="3"]) .aj-pool :is(.stream,.targetpool){color:var(--bad)}
+.chapitre .aj:is([data-stage="2"],[data-stage="3"]) .aj-pool .trackline{stroke-dasharray:4 5;opacity:.55}
+.chapitre .aj:is([data-stage="2"],[data-stage="3"]) .aj-pool .passing{display:none}
+.chapitre .aj-debit .passing circle{offset-path:path("M210 92H284")}
+.chapitre .aj .passing circle:nth-child(1){offset-distance:10%;--d:0}.chapitre .aj .passing circle:nth-child(2){offset-distance:35%;--d:1}
+.chapitre .aj .passing circle:nth-child(3){offset-distance:60%;--d:2}.chapitre .aj .passing circle:nth-child(4){offset-distance:85%;--d:3}
+/* C2, d'après la figure 08 */
+/* Le fond du cercle reste opaque, pour masquer les liaisons. */
+.chapitre .aj-atome circle{stroke-opacity:.3;transition:stroke-width .4s,stroke-opacity .4s}
+.chapitre .aj-atome text{opacity:.4;transition:opacity .4s}
+.chapitre .aj[data-stage="0"] .aj-atome[data-source=gold] text,.chapitre .aj[data-stage="1"] .aj-atome[data-source=accent] text,
+.chapitre .aj[data-stage="2"] .aj-atome[data-source=rose] text,.chapitre .aj[data-stage="3"] .aj-atome.aj-c text{opacity:1}
+.chapitre .aj[data-stage="0"] .aj-atome[data-source=gold] circle,.chapitre .aj[data-stage="1"] .aj-atome[data-source=accent] circle,
+.chapitre .aj[data-stage="2"] .aj-atome[data-source=rose] circle,.chapitre .aj[data-stage="3"] .aj-atome.aj-c circle{stroke-width:4.5;stroke-opacity:1}
+.chapitre .aj .keylist>div{opacity:.5;transition:opacity .4s}
+.chapitre .aj[data-stage="0"] .aj-cle0,.chapitre .aj[data-stage="1"] .aj-cle1,
+.chapitre .aj[data-stage="2"] .aj-cle2,.chapitre .aj[data-stage="3"] .aj-cle3{opacity:1}
+.chapitre .plate .aj-sdh{text-align:right;padding-right:.25em}
+/* C4, d'après la figure 11 */
+.chapitre .aj button.gate{border:1px solid var(--line);border-radius:5px;padding:15px 19px;font:inherit;min-height:0;transform:none}
+.chapitre .aj button.gate:is(:hover,:focus-visible){background:var(--paper);border-color:var(--stroke)}
+.chapitre .aj .stream[data-stream="0"] .passing circle{offset-path:path("M42 37H180Q203 37 218 64.5T260 92H284")}
+.chapitre .aj .stream[data-stream="1"] .passing circle{offset-path:path("M42 147H180Q203 147 218 119.5T260 92H284")}
+.chapitre .aj .inactive .passing circle{offset-distance:calc(41px + var(--d)*16px)}
+/* C5, d'après la figure N1 */
+.chapitre .aj .nw-labels{display:grid;grid-template-columns:29% 32% 39%}
+.chapitre .aj .nw-labels b{width:auto;color:var(--nw-blue)}
+.chapitre .aj .nw-labels b:first-child{color:var(--nw-gold)}.chapitre .aj .nw-labels b:last-child{padding-left:23%}
+.chapitre .aj-hors{transition:opacity .5s}.chapitre .aj:not([data-stage="0"]) .aj-hors{opacity:.25}
+.chapitre .aj-ecart{opacity:0;transition:opacity .4s}.chapitre .aj:not([data-stage="0"]) .aj-ecart{opacity:1}
+.chapitre .aj-ecart path{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.chapitre .aj-ecart text{font-size:16px;fill:var(--ink)}
+.chapitre .aj-gene{opacity:0;transition:opacity .4s}
+.chapitre .aj:is([data-stage="2"],[data-stage="3"]) .aj-gene{opacity:1}
+.chapitre .aj-liens path{stroke:var(--nw-tone);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.chapitre .aj[data-stage="3"] .aj-liens path{stroke-dashoffset:0;opacity:1}
+/* C3 et C6, d'après l'échelle de la figure 05 */
+.chapitre .aj-mesure .k-measures{border:0;margin:0;padding:0}
+.chapitre .aj-mesure .scale i{opacity:1}
+.chapitre .aj-mesure .scale i.aj-reste{background:var(--stroke);color:var(--stroke);opacity:.45}
+@container(max-width:570px){
+ .chapitre .aj-duo{grid-template-columns:1fr}.chapitre .aj-pool{width:min(100%,230px);margin:auto}
+ .chapitre .aj-ecart text{font-size:27px}
+ .chapitre .aj .pair.atoms{grid-template-columns:1fr}
+ .chapitre .aj button.gate{padding:12px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .chapitre .aj .k-dot{animation:ajSuit 9s linear infinite var(--marche,paused)}
+ .chapitre .aj .k-tail{animation:ajTourne 9s linear infinite var(--marche,paused)}
+ .chapitre .aj .stream:not(.inactive) .passing circle{animation:ajSuit 4.4s linear infinite var(--marche,paused);animation-delay:calc(var(--d)*-1.1s)}
+ .chapitre .aj .aj-debit .passing circle{animation-duration:2.2s}
+ .chapitre .aj[data-playback="running"]{--marche:running}
+ .chapitre .aj[data-playback="running"] .aj-gene .nw-glow{animation:nwPulse 2.3s ease-in-out infinite}
+ .chapitre .aj[data-stage="3"] .aj-liens path{transition:stroke-dashoffset 1.2s}
+}
+@keyframes ajSuit{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes ajTourne{to{stroke-dashoffset:-600.6}}

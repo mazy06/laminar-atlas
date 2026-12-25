@@ -38,6 +38,27 @@
       q.querySelector('span').innerHTML = b.statement.p;
       out.push(q);
     }
+    // Une formule, sans dépendance : l'expression en HTML, puis la liste des
+    // symboles. Plusieurs lignes quand une même règle se lit dans deux sens.
+    if (b.eq) {
+      const f = document.createElement('div'); f.className = 'eq';
+      const n = document.createElement('span'); n.className = 'eqnum'; f.appendChild(n);
+      const e = document.createElement('div'); e.className = 'expr';
+      for (const line of [].concat(b.eq.expr)) {
+        const d = document.createElement('div'); d.innerHTML = line; e.appendChild(d);
+      }
+      f.appendChild(e);
+      if (b.eq.where) {
+        const dl = document.createElement('dl');
+        for (const [sym, def] of b.eq.where) {
+          const dt = document.createElement('dt'); dt.innerHTML = sym;
+          const dd = document.createElement('dd'); dd.textContent = def;
+          dl.append(dt, dd);
+        }
+        f.appendChild(dl);
+      }
+      out.push(f);
+    }
     if (b.table) {
       const w = document.createElement('div'); w.className = 'tablewrap';
       const head = b.table.head.map(h => '<th scope="col">' + h + '</th>').join('');
@@ -137,8 +158,10 @@
     }
     // L'horizon : ce que le protocole ne tranchera pas, posé sous l'échelle des phases.
     const hz = t.horizon, hzT = document.getElementById('horizon-t'),
-          hzP = document.getElementById('horizon-p');
+          hzP = document.getElementById('horizon-p'), hzS = document.getElementById('horizon-s');
     if (hz && hzT && hzP) { hzT.textContent = hz.t; hzP.textContent = hz.p; }
+    // Le second paragraphe dit ce qu'un résultat favorable ne permettrait pas côté soin.
+    if (hz && hzS) { hzS.textContent = hz.s || ''; }
 
     const track = one('#people-track');
     const people = C[code] && C[code].people;

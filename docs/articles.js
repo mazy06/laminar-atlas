@@ -60,4 +60,28 @@
     nav.appendChild(a);
   }
   sh.append(se, sh3, sp, nav);
+
+  // Les explications, puis leur moteur, puis le lexique : chacun lit la page
+  // telle que le précédent la laisse.
+  const charger = src => new Promise((ok, non) => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = ok; el.onerror = non;
+    document.body.appendChild(el);
+  });
+  const chapitre = one('#chapitre');
+  fetch('articles/' + code + '.html')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(html => { chapitre.innerHTML = html; return charger('articles/moteur-' + code + '.js'); })
+    .catch(() => {
+      const p = document.createElement('p');
+      p.append(code === 'fr' ? 'Les explications n’ont pas pu être chargées entièrement. ' : 'The explanations could not be fully loaded. ',
+               link('etude-v1.html#articles', code === 'fr' ? 'Lire l’édition archivée' : 'Read the archived edition'));
+      chapitre.prepend(p);
+    })
+    .then(() => charger('lexique.js'))
+    .then(() => {
+      // Le navigateur a cherché l'ancre avant que la section existe.
+      const cible = location.hash && document.getElementById(location.hash.slice(1));
+      if (cible) cible.scrollIntoView();
+    });
 })();

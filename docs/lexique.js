@@ -294,7 +294,7 @@
   // Un terme n'est pas marque dans un lien, un bouton, un titre, du code
   // ni dans la barre du haut : il y serait soit deja cliquable, soit decoratif.
   var HORS = 'a,button,svg,code,kbd,h1,h2,h3,summary,script,style,select,option,' +
-             '.topbar,.gl,.scope,.phase-index,#people-strip,figcaption';
+             '.topbar,.gl,.scope,.phase-index,#people-strip,figcaption,.profile,.nw-trace,.lab,.k-player,.fighead,.step';
 
   function langue() {
     var l = document.documentElement.lang;

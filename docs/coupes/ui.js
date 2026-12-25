@@ -17,7 +17,7 @@ function optionsAmas(g,sel){
  }).join('')+`</optgroup>`
 }
 // Une valeur de selecteur mene soit a une fenetre Xenium, soit a un amas.
-const allerVers=v=>location.assign(windows2D[v]?sectionUrl(v,forecasts.params(false)):'../champ.html'+url('',{coupe:v}));
+const allerVers=v=>location.assign(windows2D[v]?sectionUrl(v,forecasts.params(false)):'./'+url('',{coupe:v}));
 const optionsChamp=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${String(v)===k?'selected':''} ${champOuvrable(k)?'':'disabled'}>${t}${champOuvrable(k)?'':L(' · à venir',' · pending')}</option>`).join('');
 const palette=['#8994a8','#d36a52','#508ed7','#e7b345'],names=[L('Autres','Other'),'PanCK '+L('élevé','high'),L('Immunitaire','Immune'),L('Fibroblastique','Fibroblast-like')],statusNames={encoded:L('Encodé','Encoded'),pending:L('Retenu en attente','Selected, pending'),other:L('Non retenu','Not selected')},marks={encoded:'✓',pending:'◷',other:'○'};
 const dot=c=>`<i class="dot" style="background:${c}"></i>`,slide=L('Lame','Slide'),field=L('Champ','Field'),title=L('Jeu de données · coupes','Dataset · sections'),gallery=$('gallery'),stage=$('stage'),nav=$('nav');
@@ -50,7 +50,9 @@ function sectionOptions(k){
  return `<optgroup label="Xenium">${options(Object.fromEntries(Object.keys(windows2D).map(t=>[t,xeniumTitle(t)])),k)}</optgroup>`
 }
 function allChoices(labelField,k){
- return `<optgroup label="CosMx">${optionsChamp(labelField(),k)}</optgroup>${sectionOptions(k)}`
+ const g=amas&&amas.length?optionsAmas(amas,k)
+  :`<optgroup label="CosMx">${optionsChamp(labelField(),k)}</optgroup>`;
+ return g+sectionOptions(k)
 }
 // Shared viewing controls. Data engines only supply the camera and available layers.
 const magnifications=()=>[L('Vue entière','Overview'),L('Compartiment','Compartment'),L('Niche','Niche'),L('Cellules','Cells'),L('Transcrits','Transcripts')];
@@ -2409,7 +2411,7 @@ function amasCard(g,i){
  const ouvrable=!amasArn||amasArn.has(i);
  const un=g.fovs.length===1;
  const titre=slide+' '+g.slide+' &middot; '+(un?field:L('Champs','Fields'))+' '+g.fovs.join('/');
- const u='../champ.html'+url('',{coupe:'c:'+i});
+ const u='./'+url('',{coupe:'c:'+i});
  const vue=amasRendu.has(i)
   ? `<span class="amasVue"><img src="./amas/${i}.webp" alt="" loading="lazy" decoding="async"></span>`
   : `<span class="amasVue" data-fields="${g.fields.map(f=>f.k).join(',')}"></span>`;
@@ -2417,6 +2419,23 @@ function amasCard(g,i){
  ${vue}
  <b>${titre}${ouvrable?' <span aria-hidden="true">&#8599;</span>':''}</b>
  <small>${N(g.cells)} ${L('cellules','cells')}<br>${arn?N(arn)+' '+L('transcrits','transcripts'):L('contours seuls','outlines only')}${ouvrable?'':` &middot; <em>${L('à venir','pending')}</em>`}</small></a>`
+}
+// Ce que le visualiseur doit savoir d'un amas avant d'y caler sa camera :
+// ses champs et leur place, son etendue, son effectif. L'ordonnee se compte
+// depuis le haut de l'amas, comme partout ailleurs ici.
+async function amasDescripteur(i){
+ const g=await loadAmas(),a=g[i];
+ if(!a)return null;
+ const W=984.96,H=656.64;
+ const x0=Math.min(...a.fields.map(f=>f.x)),y1=Math.max(...a.fields.map(f=>f.y));
+ const un=a.fovs.length===1;
+ return {
+  champs:a.fields.map(f=>({key:f.k,ox:f.x-x0,oy:y1-f.y})),
+  largeur:Math.max(...a.fields.map(f=>f.x))-x0+W,
+  hauteur:y1-Math.min(...a.fields.map(f=>f.y))+H,
+  nom:'c:'+i,indice:i,cellules:a.cells,
+  titre:slide+' '+a.slide+' \u00b7 '+(un?field:L('Champs','Fields'))+' '+a.fovs.join('/')
+ }
 }
 async function drawAmas(){
  const g=await loadAmas();
@@ -2463,6 +2482,7 @@ async function refresh(first=false){
  }
  if(first&&Object.hasOwn(labModes,q.get('lab')))await renderStudy();
  else if(first&&Object.hasOwn(windows2D,q.get('section')))await openSection(q.get('section'));
+ else if(first&&String(q.get('coupe')||'').startsWith('c:')&&typeof startViewer==='function'){const a=await amasDescripteur(Number(q.get('coupe').slice(2)));if(a)startViewer(a.champs[0].key,a);else makeGallery()}
  else if(first&&map[q.get('field')]&&typeof startViewer==='function')startViewer(q.get('field'));
  else if(viewer)viewer.refresh();else if(first)makeGallery();else drawAmas();
 }
