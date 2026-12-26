@@ -473,7 +473,7 @@ Fit both models with identical held-out patients and fields. Keep all specimens 
 
 ### Independence of the validation cohorts
 
-A protocol amendment dated 25 December 2026 excludes one GEO series from any validation on tissue unseen by Laminar-b. No external prediction result was used to select cohorts. The amendment changes neither the encoding under way nor any parameter of the principal comparison.
+A protocol amendment dated 25 December 2026 excludes one GEO series from any validation on tissue unseen by Laminar-b. No external prediction result was used to select cohorts. The amendment changes neither the encoding, completed on 26 December 2026, nor any parameter of the principal comparison.
 
 **What the declared corpus contains.** We read the [corpus published by Heidari and colleagues](https://huggingface.co/Elihei/laminar-b/blob/6cba762e7a061b69dbe15e4ebcbaf6cca8fc826f/corpus.csv) at the pinned revision used locally, `6cba762e`. It lists 75 public datasets, 73 distinct series identifiers and 632 sections. Of those sections, 631 come from Xenium and one from Atera whole transcriptome. No row declares CosMx as its platform. The single occurrence of the word is the title of a platform comparison, of which only the Xenium part is in the corpus.
 
