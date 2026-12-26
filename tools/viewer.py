@@ -88,8 +88,8 @@ TOPBAR = '''<header class="topbar">
 '''
 
 HIDE = ('<style>'
-        # La marque, la langue et le thème du visualiseur : la barre du site les remplace.
-        '#nav>.brand,#nav>#viewerlang,#nav>#theme{display:none !important}'
+        # La marque et la langue du visualiseur : la barre du site les remplace.
+        '#nav>.brand,#nav>#viewerlang{display:none !important}'
         # Sa rangée propre disparaît : son contenu est remonté dans la barre.
         'body>header:not(.topbar){display:none}'
         # Le fil d'Ariane prend la place libre, les rubriques restent à droite,
@@ -160,6 +160,135 @@ def relative(text):
     return text
 
 
+# ---------- Le site est clair, et le reste ----------
+# ui.js force le thème clair depuis l'origine, et la barre du site masquait déjà
+# la bascule : la mécanique sombre ne servait plus qu'à revenir par surprise.
+# Elle est retirée ici, à la copie, pour qu'une régénération ne la ramène pas.
+# Chaque motif est exigé au nombre exact : si le visualiseur d'origine change,
+# la copie s'arrête au lieu de laisser passer du sombre.
+#
+# Le fond sombre des dessins de tissu n'est pas un thème : il reste.
+
+SOMBRE = '[data-theme=dark]'
+
+
+def sans_regles(css, nom):
+    """Retire les règles CSS dont le sélecteur porte le thème sombre."""
+    compte = 0
+    while True:
+        i = css.find(SOMBRE)
+        if i < 0:
+            return css, compte
+        debut = max(css.rfind('}', 0, i), css.rfind('>', 0, i)) + 1
+        fin = css.find('}', i)
+        require(fin > 0, f'{nom} : règle sombre sans fin')
+        require('[data-theme=light]' not in css[debut:i],
+                f'{nom} : clair et sombre partagent un sélecteur, à trancher à la main')
+        css = css[:debut] + css[fin + 1:]
+        compte += 1
+
+
+def sans_passage(texte, debut, fin, remplacement, nom):
+    """Remplace de « debut » jusqu'à la fin de « fin », une fois exactement."""
+    i = texte.find(debut)
+    require(i >= 0 and texte.find(debut, i + 1) < 0, f'{nom} : passage introuvable ou répété')
+    j = texte.find(fin, i)
+    require(j > 0, f'{nom} : fin du passage introuvable')
+    return texte[:i] + remplacement + texte[j + len(fin):]
+
+
+# Remplacements exacts, par fichier : (avant, après, nombre attendu).
+CLAIR = {
+    'theme.css': [(':root,:root[data-theme=light]{', ':root{', 1)],
+    # Le bouton n'existe plus : ses sélecteurs ne désignent plus rien.
+    'index.html': [('#nav>.brand,#nav>#viewerlang,#nav>#theme{display:none !important}',
+                    '#nav>.brand,#nav>#viewerlang{display:none !important}', 1)],
+    'style.css': [
+        ('.view nav #theme{margin-left:auto}', '', 1),
+        ('.view nav #theme,.view #lang,.view #back{flex:none}', '.view #lang,.view #back{flex:none}', 1),
+        ('.view nav #theme,.view nav #lang{margin:0;min-height:28px}',
+         '.view nav #lang{margin:0;min-height:28px}', 1),
+    ],
+    'ui.js': [
+        ('<button id="theme" type="button"></button>', '', 1),
+        (" caption();$('viewerlang')", " $('viewerlang')", 1),
+        ('const u=new URLSearchParams({lang:html.lang,theme:html.dataset.theme})',
+         'const u=new URLSearchParams({lang:html.lang})', 1),
+        ('frame.contentDocument.documentElement.dataset.theme=html.dataset.theme;', '', 1),
+        ('\'<head><base href="./"><script>document.documentElement.dataset.theme="\'+html.dataset.theme+\'"<\\/script>\'',
+         '\'<head><base href="./">\'', 1),
+    ],
+    'xenium': [
+        ('<style>:root,:root[data-theme=light]{', '<style>:root{', 1),
+        ("light=document.documentElement.dataset.theme==='light'", 'light=true', 1),
+        ("const missing=document.documentElement.dataset.theme==='light'?'#c5ceda':'#333945'",
+         "const missing='#c5ceda'", 1),
+        ('const pale=document.documentElement.dataset.theme==="light"', 'const pale=true', 1),
+        ('(document.documentElement.dataset.theme==="light"?"#c5ceda":"#333945")', '"#c5ceda"', 1),
+    ],
+}
+
+# Passages entiers à couper dans ui.js : la bascule et ce qui ne sert qu'à elle.
+COUPES_UI = [
+    # La légende du bouton, le bouton lui-même, puis la seule redraw qui ne
+    # servait qu'à repeindre les liens au changement de thème.
+    (" function caption(){$('theme')", "Dark')}", ''),
+    ("$('theme').onclick=()=>{", '.href=sectionUrl(t)}};', ''),
+    ('redraw:()=>{for(const a of gallery.querySelectorAll',
+     "u.searchParams.set('theme',html.dataset.theme);a.href=u}}", 'redraw:()=>{}'),
+]
+
+
+def deja_clair(texte):
+    """Un fichier sans trace de thème n'a plus rien à perdre."""
+    return not any(m in texte for m in (SOMBRE, 'cosmxTheme', "=='dark'", '=="dark"', '#theme'))
+
+
+def eclaircir(nom, texte):
+    """Retire le thème sombre d'un fichier de la coque.
+
+    Repasser sur un fichier déjà clair ne fait rien : la copie et la passe sur
+    place donnent donc le même résultat, quel que soit l'ordre.
+    """
+    if deja_clair(texte):
+        return texte
+    genre = 'xenium' if nom.startswith('xenium/') else nom
+    if genre == 'ui.js':
+        for debut, fin, reste in COUPES_UI:
+            texte = sans_passage(texte, debut, fin, reste, nom)
+    for avant, apres, attendu in CLAIR.get(genre, []):
+        require(texte.count(avant) == attendu,
+                f'{nom} : {texte.count(avant)} fois « {avant[:40]}… », {attendu} attendu')
+        texte = texte.replace(avant, apres)
+    texte, _ = sans_regles(texte, nom)
+    require(deja_clair(texte), f'{nom} : du thème sombre subsiste')
+    return texte
+
+
+def eclaircir_sur_place():
+    """Applique l'éclaircissement aux fichiers déjà dans docs/coupes/.
+
+    Une copie complète demande le service du visualiseur et le dossier de
+    travail ; cette passe n'en a pas besoin, et donne le même résultat que la
+    prochaine copie, puisqu'elle emploie la même fonction.
+    """
+    require(OUT.is_dir(), f'dossier des coupes introuvable : {OUT}')
+    fichiers = [(n, OUT / n) for n in SHELL]
+    fichiers += [('xenium/' + f.name, f) for f in sorted((OUT / 'xenium').glob('*.html'))]
+    touches = 0
+    for nom, chemin in fichiers:
+        if not chemin.exists():
+            continue
+        avant = chemin.read_text(encoding='utf-8')
+        apres = eclaircir(nom, avant)
+        if apres != avant:
+            chemin.write_text(apres, encoding='utf-8')
+            touches += 1
+            print(f'  éclairci : {nom:24} {len(avant) - len(apres):>6} octets de moins')
+    print(f'\n{touches} fichiers éclaircis, {len(fichiers) - touches} déjà clairs.')
+    return 0
+
+
 def main():
     require(SOURCE.is_dir(), f'dossier du visualiseur introuvable : {SOURCE}')
     require(SITE.is_dir(), f'dossier du site introuvable : {SITE}')
@@ -188,6 +317,7 @@ def main():
                                 '<link rel="stylesheet" href="style.css">'
                                 '<link rel="stylesheet" href="topbar.css">' + HIDE)
             text = text.replace('<body>', '<body>\n' + TOPBAR)
+        text = eclaircir(name, text)
         (OUT / name).write_text(text, encoding='utf-8')
         weighed[name] = (OUT / name).stat().st_size
     require('ui.js' in weighed and 'index.html' in weighed, 'coquille incomplète')
@@ -211,7 +341,9 @@ def main():
     pages = sorted((SOURCE / 'xenium').glob('*.html.gz'))
     require(pages, 'aucune coupe Xenium')
     for f in pages:
-        (OUT / 'xenium' / f.name[:-3]).write_bytes(gzip.open(f, 'rb').read())
+        page = gzip.open(f, 'rb').read().decode('utf-8')
+        (OUT / 'xenium' / f.name[:-3]).write_text(eclaircir('xenium/' + f.name[:-3], page),
+                                                  encoding='utf-8')
     for f in sorted((SOURCE / 'xenium').glob('*.png')):
         shutil.copy2(f, OUT / 'xenium' / f.name)
     inventory = SOURCE / 'xenium' / 'inventory.json'
@@ -248,4 +380,4 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(eclaircir_sur_place() if '--eclaircir' in sys.argv else main())

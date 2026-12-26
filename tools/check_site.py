@@ -227,6 +227,32 @@ def controle_extraits():
           f'{len(appels["fr"])} appelés dans les deux langues.')
 
 
+def controle_clair():
+    """Aucun écran du nouveau site ne connaît de thème sombre.
+
+    L'édition archivée garde le sien : elle ne change que pour corriger une
+    erreur. Partout ailleurs la bascule, la palette sombre et la préférence
+    enregistrée ont été retirées, et tools/viewer.py les retire à chaque copie.
+    Ce contrôle empêche qu'elles reviennent par un fichier régénéré.
+    """
+    gele = ('guide/', 'etude-v1.html', 'data/', 'rna-v1/')
+    marques = ('[data-theme=dark]', '[data-theme="dark"]', 'cosmxTheme', "=='dark'", '=="dark"')
+    fautifs, lus = [], 0
+    for f in sorted(SITE.rglob('*')):
+        chemin = f.relative_to(SITE).as_posix()
+        if not f.is_file() or f.suffix not in ('.html', '.css', '.js', '.txt'):
+            continue
+        if any(chemin.startswith(g) for g in gele):
+            continue
+        lus += 1
+        texte = f.read_text(encoding='utf-8', errors='ignore')
+        trouve = [m for m in marques if m in texte]
+        if trouve:
+            fautifs.append(f'{chemin} ({", ".join(trouve)})')
+    exige(not fautifs, 'thème sombre revenu dans : ' + ', '.join(fautifs))
+    print(f'Thème : {lus} fichiers servis, tous clairs ; l\'édition archivée garde le sien.')
+
+
 def controle_poids():
     tailles = {f: f.stat().st_size for f in SITE.rglob('*') if f.is_file()}
     total = sum(tailles.values())
@@ -243,6 +269,7 @@ def controle_poids():
 
 if __name__ == '__main__':
     for controle in (controle_texte, controle_donnees, controle_pages, controle_articles,
+                     controle_clair,
                      controle_extraits, controle_poids):
         controle()
     if erreurs:

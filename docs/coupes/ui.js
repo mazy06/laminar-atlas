@@ -24,12 +24,12 @@ const dot=c=>`<i class="dot" style="background:${c}"></i>`,slide=L('Lame','Slide
 const typeLegend=names.map((n,i)=>`<span>${dot(palette[i])}${n}</span>`).join(''),relative=L('Profils cellulaires · estimation à partir des intensités PanCK, CD45, CD3 et des ARN selon la règle choisie. Ces catégories ne constituent pas un diagnostic histologique.','Cell profiles · estimate based on PanCK, CD45, CD3 intensities and RNA according to the selected rule. These categories are not a histological diagnosis.');
 let densityOn=true;let rows=[],all=[],map={},flag,timeout,viewer=null;
 function toast(t){$('toast').textContent=t;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').textContent='',4500)}
-function url(key,conf={}){const u=new URLSearchParams({lang:html.lang,theme:html.dataset.theme});if(key)u.set('field',key);for(const [k,v]of Object.entries(conf))if(v!=null)u.set(k,v);return '?'+u}
+function url(key,conf={}){const u=new URLSearchParams({lang:html.lang});if(key)u.set('field',key);for(const [k,v]of Object.entries(conf))if(v!=null)u.set(k,v);return '?'+u}
 function topNav(extra=''){
- nav.innerHTML=`<a class="brand" title="Succinylation Atlas" href="../etude-v1.html${url('')}#dvEntry"><svg viewBox="0 0 240 90" width="240" aria-hidden="true"><g fill="var(--paper)" stroke-width="2"><path d="M36 58 157 39 205 63 84 83Z" stroke="var(--warm)"/><path d="M36 42 157 23 205 47 84 67Z" stroke="var(--accent)"/><path d="M36 26 157 7 205 31 84 51Z" stroke="var(--stroke)"/></g></svg><span>Succinylation Atlas</span></a>${extra}<span class="end"></span><select id="viewerlang" aria-label="${L('Langue','Language')}">${options({fr:'FR',en:'EN'},html.lang)}</select><button id="theme" type="button"></button>`;
- function caption(){$('theme').textContent=html.dataset.theme==='dark'?L('☼ Clair','☼ Light'):L('◐ Sombre','◐ Dark')}
- caption();$('viewerlang').onchange=e=>{const u=new URL(location);u.searchParams.set('lang',e.target.value);location.replace(u)};
- $('theme').onclick=()=>{html.dataset.theme=html.dataset.theme==='dark'?'light':'dark';localStorage.cosmxTheme=html.dataset.theme;caption();const u=new URL(location);u.searchParams.set('theme',html.dataset.theme);history.replaceState(null,'',u);if($('back'))$('back').href='./'+url('')+(q.has('section')?'#xenium':'#cosmx');if($('openGuide'))$('openGuide').href=guideUrl(q.get('section'));if(viewer)viewer.redraw();else{drawMaps();for(const [i,t] of Object.keys(windows2D).entries())document.querySelectorAll('.windowLink')[i].href=sectionUrl(t)}};
+ nav.innerHTML=`<a class="brand" title="Succinylation Atlas" href="../etude-v1.html${url('')}#dvEntry"><svg viewBox="0 0 240 90" width="240" aria-hidden="true"><g fill="var(--paper)" stroke-width="2"><path d="M36 58 157 39 205 63 84 83Z" stroke="var(--warm)"/><path d="M36 42 157 23 205 47 84 67Z" stroke="var(--accent)"/><path d="M36 26 157 7 205 31 84 51Z" stroke="var(--stroke)"/></g></svg><span>Succinylation Atlas</span></a>${extra}<span class="end"></span><select id="viewerlang" aria-label="${L('Langue','Language')}">${options({fr:'FR',en:'EN'},html.lang)}</select>`;
+
+ $('viewerlang').onchange=e=>{const u=new URL(location);u.searchParams.set('lang',e.target.value);location.replace(u)};
+ 
 }
 const metrics={fov:field,cells:L('Cellules','Cells'),rna:L('Transcrits','Transcripts'),act:L('ACTA2 assignés','Assigned ACTA2'),zones:L('Zones retenues','Selected regions'),...Object.fromEntries(names.map((s,i)=>['t'+i,s+' (%)']))};
 function metric(r,k){return k.startsWith('t')?100*r.types[+k[1]]/r.cells:r[k]}
@@ -1533,7 +1533,7 @@ function saveSection(){
  }
  window.sectionChanged=()=>{if(!queued)queued=requestAnimationFrame(sync)};
  image.onload=window.sectionChanged;
- viewer={redraw:()=>{if(api){frame.contentDocument.documentElement.dataset.theme=html.dataset.theme;frame.contentWindow.draw()}},refresh:()=>{}};
+ viewer={redraw:()=>{if(api){frame.contentWindow.draw()}},refresh:()=>{}};
  frame.onload=()=>{
   api=frame.contentWindow.bridge;if(!api)return;
   const sub=frame.contentDocument;
@@ -1629,7 +1629,7 @@ function saveSection(){
  };
  const response=await fetch('./xenium/'+k+'-'+html.lang+'.html');
  if(!response.ok)throw Error('Xenium '+k);
- const base=(await response.text()).replace('<head>','<head><base href="./"><script>document.documentElement.dataset.theme="'+html.dataset.theme+'"<\/script>')
+ const base=(await response.text()).replace('<head>','<head><base href="./">')
  .replace(/function overviewFit\(\)\{[\s\S]*?\n\}/,'function overviewFit(){return {scale:Math.max(.001,Math.min((area.width-22)/2048,(area.height-22)/2184)),offset:0}}')
  .replace(/function alignSplit\(x\)\{[\s\S]*?\n\}/,'function alignSplit(x){}')
  .replace('</head>',`<style>.predView #tip,header,#key,#scale,#secs,#stat,#res,#bar,#div,#lbl1,#lbl2{display:none!important}main#main,body main{position:relative!important;inset:auto!important;margin:0!important;width:100%!important;height:100%!important;flex:1!important;min-height:0!important;border-radius:0!important}#bar{bottom:8px!important;left:8px!important;color:white!important;background:#0d1523ed!important}#bar span{color:white!important}#bar .ln{background:white!important;border-color:white!important}html:root[data-theme]{--map-bg:#070c12;--bg:#070c12}body{padding:0!important}</style></head>`);
@@ -1669,7 +1669,7 @@ function renderStudy(){
  gallery.innerHTML=`<div class="labHead"><div><div class="kicker">Laminar · ${L('Données locales','Local data')}</div><h1>${labTitle}</h1></div>
   <div class="labNav">${Object.entries(labModes).map(([k,t])=>`<a href="${labURL(k)}" ${mode===k?'aria-current="page"':''}>${t}</a>`).join('')}</div></div>
   <div id="labMain"></div>`;
- viewer={refresh:()=>{},redraw:()=>{for(const a of gallery.querySelectorAll('a[href]')){const u=new URL(a.href);u.searchParams.set('theme',html.dataset.theme);a.href=u}}};
+ viewer={refresh:()=>{},redraw:()=>{}};
  if(mode==='tables')return labArchive();
  if(mode==='pilot')return labPilot();
  if(mode==='weights')return labWeights();

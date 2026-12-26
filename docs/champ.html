@@ -128,12 +128,10 @@
     pick.value = current;
   }
 
-  // Comme dans l'ancienne édition : le thème de la page est recopié sur la
-  // coque, puis on redessine. Sans lui, elle trace ses empreintes en clair.
+  // La coque est chargée : on redessine. Le thème ne se recopie plus, le site
+  // n'en a qu'un.
   cadre.addEventListener('load', () => {
-    const sous = cadre.contentDocument;
-    if (!sous) return;
-    sous.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+    if (!cadre.contentDocument) return;
     cadre.contentWindow.draw?.();
   });
 

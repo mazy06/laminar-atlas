@@ -78,11 +78,8 @@ main #div{touch-action:none}
  main #lbl1,main #lbl2{font-size:10px;max-width:110px;white-space:normal;text-align:center}
 }
 main #stat .tx-center[hidden]{display:none}main #stat .tx-center{line-height:1.55;max-width:100%;text-align:left}main #stat[data-ready=error]{color:var(--txt)}
-</style><style>:root,:root[data-theme=light]{
+</style><style>:root{
  color-scheme:light;--bg:#fefdfb;--map-bg:#f0f2f6;--txt:#2a3343;--dim:#465368;--faint:#526078;--white:#131f35;--frame:#cfd6e2;--glass:rgba(254,253,251,.92);--pick:#344e86;--wash:#e9eef8;--hair:rgba(19,31,53,.72)
-}
-:root[data-theme=dark]{
- color-scheme:dark;--bg:#0e1014;--map-bg:#111318;--txt:#d7d9de;--dim:#b3bece;--faint:#a5afc0;--white:#f4f3ef;--frame:#353c48;--glass:rgba(21,25,31,.91);--pick:#b4c6f5;--wash:#232d42;--hair:rgba(244,243,239,.8)
 }
 [hidden]{display:none!important}
 header{display:grid;grid-template-columns:minmax(max-content,30%) minmax(0,1fr);column-gap:clamp(22px,3.8vw,72px);row-gap:7px;align-items:center;padding:clamp(16px,2vh,28px) clamp(22px,3.3vw,60px);border-bottom:1px solid var(--frame)}
@@ -695,7 +692,7 @@ function moving(){
 
 
 function paintMolecules(selected,bg){
- const {s,ox,oy}=view,light=document.documentElement.dataset.theme==='light';
+ const {s,ox,oy}=view,light=true;
  const x0=0,x1=area.width,h=area.height,cells=tissue;
  pointRaster(selected,light,bg);
 
@@ -844,7 +841,7 @@ function paintBins(l,clip,style,selected){
  if(style==="field"&&contextView()){paintContext(l,selected);return}
  const {left,top}=grid(l),{ox,oy,s}=view,d=l.size*s;
  const x0=clip?clip[0]:0,x1=clip?clip[1]:area.width,h=area.height;
- const missing=document.documentElement.dataset.theme==='light'?'#c5ceda':'#333945';
+ const missing='#c5ceda';
  for(let i=0;i<l.n;i++){
   const x=left[i]*s+ox,y=top[i]*s+oy;
   if(x+d<x0||x>x1||y+d<0||y>h)continue;
@@ -1082,7 +1079,7 @@ function paint(l, clip, force){
   return;
  }
  const left=clip?clip[0]:0,right=clip?clip[1]:w;
- const pale=document.documentElement.dataset.theme==="light";
+ const pale=true;
  if(inReader&&force==='lab'&&!A&&(view.s<=.90||frameId&&view.s<=1.55)){
   prepareOverview();
   ctx.drawImage(overviewImage,view.ox,view.oy,2048*view.s,2184*view.s);
@@ -1096,7 +1093,7 @@ function paint(l, clip, force){
   const margin=(extent[i]||l.r||5.5)*view.s+2;
   if(X<left-margin||Y< -margin||X>right+margin||Y>h+margin)continue;
   ctx.globalAlpha = A ? (A.has(l.l[i]) ? 1 : 0.09) : 1;
-  ctx.fillStyle = md==="field" ? "#"+l.c[i] : (labMap[l.l[i]]||(document.documentElement.dataset.theme==="light"?"#c5ceda":"#333945"));
+  ctx.fillStyle = md==="field" ? "#"+l.c[i] : (labMap[l.l[i]]||"#c5ceda");
   if(poly && l.p[i]){ trace(l,i,l.p[i]); ctx.fill();
    ctx.strokeStyle=pale?"rgba(255,255,255,.82)":"rgba(0,0,0,.55)"; ctx.stroke(); }
   else { const rr=l.r?Math.max(l.r>2?1.1:.45,l.r*view.s):Math.max(1.1,5.5*view.s);
