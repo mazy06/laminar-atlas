@@ -615,15 +615,60 @@ cannot carry a primary claim.
 external validation on another platform.** Xenium, PMID 41005303. Six patients,
 one section each; the sample records give the treatment arms directly — patients
 1, 4 and 5 treatment-naive, patients 2, 3 and 6 after chemoradiotherapy. The
-deposit is a single 48 GB archive of six Xenium bundles. **Not re-checked here:**
-that the 480-gene custom panel contains IDO1. That was reported from the deposit's
-own differential expression file; confirming it requires downloading a bundle of
-several gigabytes. Two costs are certain: adapting the preprocessing to the Xenium
-bundle format, and a different panel — the encoder input rests on 959 shared
-genes, and against a 480-gene panel it is the intersection that counts. That is
-not a flaw of the dataset. It is what would make a success there worth more.
+deposit is a single 48 GB archive of six Xenium bundles.
 
-**Order.** If both are used they answer different questions, and the order
+**The panel was read, on 26 December 2026, without downloading a bundle.** A
+`.tar.gz` is a stream, so the first 24 MB of one sample — GSM8454448, requested by
+byte range — decompress far enough to reach the per-cluster differential
+expression table, which names every gene the panel carries. It lists **480 genes,
+no control probes, and IDO1 among them**. The five genes the Shiau immune-context
+analysis uses are there too: IFNG, STAT1, CXCL9, CXCL10 and LAMP3. This also
+checks the repository's own `genes_communs.csv`, which turns out to match the
+deposit exactly — 479 genes beside IDO1, none missing, none in excess.
+
+The cost that remains is the panel itself. The encoder input rests on 959 genes,
+and **276 of them are in this panel** — under a third. Validation there would run
+on an input nearly three quarters of which is absent, which is a far stronger test
+than the main cohort can pose, and a far easier one to fail for reasons that have
+nothing to do with the biology. Adapting the preprocessing to the Xenium bundle
+format is the other certain cost. Neither is a flaw of the dataset. The narrowness
+is what would make a success there worth more.
+
+**[GSE320290](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE320290) —
+the closest input, and the one that cannot validate anything.** CosMx, one
+sample, read on 26 December 2026 from the deposit's own per-cell and expression
+tables by byte range, the same way as above. Its panel is the Human RNA 6K
+Discovery: the matrix carries 6,518 targets, 343 of them control probes, leaving
+**6,175 genes**. IDO1 is there, so are IFNG, STAT1, CXCL9, CXCL10 and LAMP3, and
+so are CD3D, CD3E and CD8A as RNA. Against the encoder input this is a different
+world from the Xenium panel: **903 of the 959 genes are present**, 94 per cent,
+where GSE274673 offers 276.
+
+Three facts rule it out as validation all the same, and they are in the sample
+record, not inferred. There is **one donor**. The disease is **undifferentiated
+carcinoma of the pancreas**, not the ductal adenocarcinoma this study is about.
+And the tissue is **post-mortem** — the record gives an age at autopsy. One donor
+cannot support a patient-level holdout at all, and autopsy tissue brings RNA
+degradation that would confound any comparison of absolute levels. What it could
+serve is narrower and still worth naming: a technical check that the encoding and
+the prediction run end to end on a 6K panel, on tissue nobody chose for us,
+before the question of validation is raised.
+
+**A fourth lead, left open.** The Stony Brook CosMx deposit
+([Zenodo 25063596](https://doi.org/10.5281/zenodo.25063596), CC BY) states in its
+README four patients on two slides, the 1,000-gene Universal Cell
+Characterization panel, and 339,616 cells after quality control. Its section
+table was checked here: 366 fields of view, 109 on slide 1 and 257 on slide 2,
+which also shows that only 109 of the 138 fields the README names for slide 1 are
+assigned to a section. The protein question that was left open is now settled, and
+negatively: the README enumerates the per-cell stain intensities as PanCK, CD68,
+CD45, membrane and DAPI, with **no CD3 channel**. Its gene list was not read — it
+lives inside Seurat objects of 207 MB and 1.8 GB, and the first 28 MB of the
+smaller one hold no feature names. Four patients on the same platform, openly
+licensed, is the strongest candidate on paper; it stays a candidate until that
+list is read.
+
+**Order.** If both of the first two are used they answer different questions, and the order
 matters. GSE277782 costs almost nothing to try and asks the metastasis question in
 addition. GSE274673 belongs after the primary prediction is fixed, not before:
 choosing thresholds while looking at it is exactly the second open point above.
