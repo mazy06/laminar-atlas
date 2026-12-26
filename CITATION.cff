@@ -1,0 +1,126 @@
+cff-version: 1.2.0
+message: >-
+  Si vous utilisez ce travail, citez-le comme ci-dessous. Les jeux de données
+  analysés ont leurs propres citations : voir LICENSES.md et METHODS.md.
+title: "Succinylation Atlas — Laminar peut-il prédire l'expression d'IDO1 dans le cancer du pancréas ?"
+abstract: >-
+  Étude bilingue en quatre phases sur le cancer du pancréas. Elle éprouve ce que le
+  contexte moléculaire d'un transcrit, représenté par l'encodeur spatial Laminar-b,
+  ajoute au-delà du mélange local de types cellulaires. Deux tâches sont mesurées :
+  le classement des cellules tumorales par proximité d'un fibroblaste dans 318
+  régions Xenium, et la part d'ARN d'IDO1 par type cellulaire dans 13 tumeurs. La
+  prédiction d'IDO1 elle-même reste non éprouvée : son protocole est scellé et aucun
+  score n'existe à ce jour. Le dépôt contient le site, le visualiseur de tissus, les
+  tables agrégées qui sont la source de chaque chiffre publié, et les outils de
+  vérification.
+type: software
+authors:
+  # À VÉRIFIER : le découpage nom / prénom est déduit du nom d'auteur des commits.
+  # Un découpage faux produit une citation fausse dans tous les gestionnaires de
+  # références, et il ne se corrige plus une fois le DOI attribué.
+  - family-names: Mazy
+    given-names: Toufik
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # À REMPLIR
+    # affiliation: ""                                  # À REMPLIR
+repository-code: "https://github.com/mazy06/laminar-atlas"
+url: "https://mazy06.github.io/laminar-atlas/"
+license: MIT
+license-url: "https://github.com/mazy06/laminar-atlas/blob/main/LICENSES.md"
+keywords:
+  - transcriptomique spatiale
+  - spatial transcriptomics
+  - cancer du pancréas
+  - pancreatic cancer
+  - IDO1
+  - Xenium
+  - CosMx
+  - plan d'analyse scellé
+  - score de Brier
+languages:
+  - fr
+  - en
+references:
+  - type: article
+    title: >-
+      BANKSY unifies cell typing and tissue domain segmentation for scalable
+      spatial omics data analysis
+    authors:
+      - family-names: Singhal
+        given-names: Vipul
+      - family-names: Chou
+        given-names: Nigel
+      - family-names: Prabhakar
+        given-names: Shyam
+    journal: Nature Genetics
+    year: 2024
+    volume: 56
+    start: 431
+    end: 441
+    doi: 10.1038/s41588-024-01664-3
+    notes: >-
+      Comparateur déclaré du protocole, et modèle de forme des normes de rédaction.
+  - type: article
+    title: >-
+      Spatially resolved analysis of pancreatic cancer identifies
+      therapy-associated remodeling of the tumor microenvironment
+    authors:
+      - family-names: Shiau
+        given-names: Carina
+    journal: Nature Genetics
+    year: 2024
+    volume: 56
+    start: 2466
+    end: 2478
+    doi: 10.1038/s41588-024-01890-9
+    notes: Cohorte de 13 tumeurs analysée en phases 2 et 3.
+  - type: article
+    title: >-
+      Immune-regulated IDO1-dependent tryptophan metabolism is source of
+      one-carbon units for pancreatic cancer and stellate cells
+    authors:
+      - family-names: Newman
+        given-names: Alice C.
+    journal: Molecular Cell
+    year: 2021
+    volume: 81
+    start: 2290
+    end: 2302
+    doi: 10.1016/j.molcel.2021.03.019
+    notes: Motive le choix d'IDO1.
+  - type: article
+    title: >-
+      Accumulation of succinate suppresses de novo purine synthesis through
+      succinylation-mediated control of the mitochondrial folate cycle
+    authors:
+      - family-names: Nengroo
+        given-names: Mushtaq A.
+      - family-names: Ben-Sahra
+        given-names: Issam
+    journal: Molecular Cell
+    year: 2025
+    volume: 85
+    start: 4215
+    end: 4228
+    doi: 10.1016/j.molcel.2025.10.002
+    notes: >-
+      Pose la question de l'approvisionnement en formate quand la mitochondrie en
+      fournit moins.
+  - type: article
+    title: >-
+      TRIPOD+AI statement: updated guidance for reporting clinical prediction
+      models that use regression or machine learning methods
+    authors:
+      - family-names: Collins
+        given-names: Gary S.
+    journal: BMJ
+    year: 2024
+    volume: 385
+    number: e078378
+    doi: 10.1136/bmj-2023-078378
+    notes: Grille de report appliquée au protocole, dans manuscrit/TRIPOD-AI.md.
+  - type: software
+    title: Laminar-b
+    notes: >-
+      Encodeur spatial figé, révision 6cba762e, CC BY-NC 4.0. Les poids ne sont pas
+      redistribués dans ce dépôt.
+    url: "https://huggingface.co/Elihei/laminar-b"
