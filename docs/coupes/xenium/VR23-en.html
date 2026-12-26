@@ -760,15 +760,23 @@ function extraCellMask(){
  const c=document.createElement('canvas');c.width=1536;c.height=atlasMeta.height*6;
  const brush=c.getContext('2d');brush.fillRect(0,0,c.width,c.height);
  brush.globalCompositeOperation='destination-out';
+ // Hors lecteur, prepareOverview ne dessine rien : sans aperçu, le masque
+ // reste plein et n'est pas mémorisé, pour être refait dès qu'il existe.
+ if(!overviewImage)return c;
  brush.drawImage(overviewImage,-baseX*.75,-baseY*.75,1536,1638);
  extraCell=c;return c
 }
 function texturedLayer(layer){
  if(layer.textured)return layer.textured;
+ const masque=extraCellMask();
+ // Sans aperçu, le masque est plein : la texture ne serait qu'un voile égal.
+ // La couche est alors rendue telle quelle, et rien n'est mémorisé : la
+ // texture revient d'elle-même au tracé suivant, une fois l'aperçu prêt.
+ if(!extraCell)return layer.image;
  const c=document.createElement('canvas');c.width=layer.image.width;c.height=layer.image.height;
  const g=c.getContext('2d');g.drawImage(layer.image,0,0);
  g.globalCompositeOperation='destination-out';g.globalAlpha=.54;
- g.drawImage(extraCellMask(),0,0);layer.textured=c;return c
+ g.drawImage(masque,0,0);layer.textured=c;return c
 }
 function paintContext(l,selected){
  const {s,ox,oy}=view,layer=denseLayer(l.size);
