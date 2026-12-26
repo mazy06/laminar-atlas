@@ -220,6 +220,11 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 
 @media (max-width:860px){
   .shell{grid-template-columns:minmax(0,1fr)}
+  /* Le rail est masqué ici, mais l'épinglage gardait sa colonne : sa règle est
+     plus spécifique, et une media query n'ajoute pas de spécificité. On la
+     reprend donc à l'identique, plus bas dans la feuille. Sans quoi le texte
+     tombait à 232 px de large sur un écran de 375, et les mots se coupaient. */
+  :root.rail-pinned .shell{grid-template-columns:minmax(0,1fr)}
   #rail{display:none}
   .brand span{display:none}
 }
