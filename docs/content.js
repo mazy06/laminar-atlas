@@ -33,7 +33,7 @@ window.CONTENT = {
     meta:[['Statut',"Phase 2 · encodage des voisinages en cours"],
           ['Cohortes','13 tumeurs CosMx · antécédent sur 5 fenêtres Xenium'],
           ['Voisinages','20 µm, définis par centres'],
-          ['Révision','24 décembre 2026']],
+          ['Révision','25 décembre 2026']],
     abstractTitle:'Résumé',
     abstract:[
       "Laminar représente chaque transcrit dans le contexte des molécules qui l'entourent. Nous éprouvons ce que ce contexte spatial ajoute au-delà du mélange local de types cellulaires, sur deux tâches mesurables puis sur une troisième encore ouverte.",
@@ -132,7 +132,9 @@ window.CONTENT = {
       {p:"Le nombre d'itérations sur données réelles, le coût de l'ajustement de Poisson et la durée des huit comparaisons secondaires restent estimés et non mesurés. Les cinq facteurs de pénalité par bloc sont une proposition, pas un résultat."},
       {p:"Le travail Xenium présenté plus haut porte sur une autre cohorte, une autre plateforme et d’autres gènes. Aucun de ses résultats ne transfère mécaniquement à ce protocole."},
       {p:"L’intervalle à 95 % prévu est exploratoire : obtenu par rééchantillonnage apparié des patients, il reste conditionnel aux modèles ajustés et ne couvre pas l’incertitude d’un nouvel apprentissage. L’étendue des retraits successifs est un diagnostic de stabilité, pas un intervalle de confiance."},
-      {p:"Trois points restent ouverts, déclarés ici avant les résultats. D’abord la version exacte des poids de Laminar-b employés en local : le corpus annoncé mentionne des données Xenium et Atera, sans les coupes CosMx de Shiau — l’encodeur n’a donc peut-être jamais vu ce type de données. Ensuite un recoupement éventuel des donneurs entre cohortes, que nous n’avons pas vérifié. Enfin le registre avant filtrage d’un prélèvement, U4-a, qui manque."}
+      {p:"Le corpus déclaré des poids employés en local a été lu à la révision épinglée : 75 jeux de données et 632 coupes, dont 631 issues de Xenium et une d’Atera, sans aucune donnée CosMx — ni les coupes de Shiau, ni la série du visualiseur. C’est une vérification de ce que les auteurs du modèle publient, non de ce qui a réellement servi à l’entraînement."},
+      {p:"Un seul jeu pancréatique y figure, et c’est l’une des cohortes que nous envisagions de comparer. L’amendement du 25 décembre 2026 exclut donc cette série de toute validation sur tissus inédits : employée ainsi, l’encodeur aurait déjà vu ces tissus, et retirer IDO1 avant un nouvel encodage n’efface pas cette exposition. Aucune cohorte de validation externe n’est qualifiée à ce jour."},
+      {p:"Deux points restent ouverts, déclarés ici avant les résultats. D’abord un recoupement éventuel des donneurs entre cohortes, que nous n’avons pas vérifié. Ensuite le registre avant filtrage d’un prélèvement, U4-a, qui manque."}
     ],
     references:[
       {refs:[
@@ -161,7 +163,7 @@ window.CONTENT = {
     meta:[['Status','Phase 2 · neighbourhood encoding under way'],
           ['Cohorts','13 CosMx tumours · antecedent on 5 Xenium windows'],
           ['Neighbourhoods','20 µm, defined by centres'],
-          ['Revised','24 December 2026']],
+          ['Revised','25 December 2026']],
     abstractTitle:'Abstract',
     abstract:[
       'Laminar represents each transcript in the context of the molecules around it. We test what that spatial context adds beyond the local mix of cell types, on two measurable tasks and then on a third that remains open.',
@@ -260,7 +262,9 @@ window.CONTENT = {
       {p:'The iteration count on real data, the cost of the Poisson fit and the duration of the eight secondary comparisons remain estimated, not measured. The five per-block penalty factors are a proposal, not a result.'},
       {p:'The Xenium work presented above rests on a different cohort, a different platform and different genes. None of its results transfers mechanically to this protocol.'},
       {p:'The planned 95% interval is exploratory: obtained by paired resampling of patients, it stays conditional on the fitted models and does not cover the uncertainty of a fresh training run. The spread across successive withdrawals is a diagnostic of stability, not a confidence interval.'},
-      {p:'Three points remain open, declared here before the results. First, the exact version of the Laminar-b weights used locally: the declared corpus lists Xenium and Atera data, without the CosMx sections of Shiau — so the encoder may never have seen this kind of data. Second, a possible overlap of donors between cohorts, which we have not checked. And last, the pre-filtering registry of one sample, U4-a, which is missing.'}
+      {p:'The declared corpus of the weights used locally has been read at the pinned revision: 75 datasets and 632 sections, 631 of them from Xenium and one from Atera, with no CosMx data at all — neither the Shiau sections nor the series behind the viewer. This is a check on what the model’s authors publish, not on what actually entered training.'},
+      {p:'A single pancreatic dataset does appear there, and it is one of the cohorts we had considered for comparison. The amendment of 25 December 2026 therefore excludes that series from any validation on unseen tissue: used that way, the encoder would already have seen those tissues, and removing IDO1 before a fresh encoding does not erase that exposure. No external validation cohort is qualified to date.'},
+      {p:'Two points remain open, declared here before the results. First, a possible overlap of donors between cohorts, which we have not checked. And last, the pre-filtering registry of one sample, U4-a, which is missing.'}
     ],
     references:[
       {refs:[

@@ -70,7 +70,7 @@ Both rules recover all nine published donors in the selected data. The four unma
 
 To repeat the matching check, place the eight GEO cell-by-gene matrices in a directory and export worksheet **3. single-cell spatial samples** from Supplementary Table 1 as UTF-8 CSV. Run `python3 tools/cohort.py path/to/matrices path/to/samples.csv`. The output contains aggregate counts only.
 
-## How to read Figure 15C
+## How to read Figure 1
 
 The README map uses the same 2,048 × 2,184 µm window as the interactive 10x figure. Its background shows all 51,671 cell footprints in grayscale, shaded by the brightness of their Laminar colors. This is a reconstruction from spatial RNA data. Each translucent square marks one scored region in its original coordinates. Gray areas include unscored cells, and the dark background shows gaps between footprints.
 
@@ -84,11 +84,33 @@ The README map uses the same 2,048 × 2,184 µm window as the interactive 10x fi
 
 The [paired scores](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#study-overview) use identical regions for the two fits in each section. The slope joins two scores for one section. It does not encode elapsed time. The [regional plot](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#generalisation) places baseline and augmented AUC on equally scaled axes. Exact ties sit on the diagonal. Coincident points can be selected individually from the two lists. The [Verona plot](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#verona-pattern) preserves every regional change on the vertical axis. Horizontal displacement within patient groups only separates overlapping points. Diamonds denote arithmetic means, with equal weight per region.
 
-**Distance controls (15A).** For each radius, exclude tumor centers too close to the window edge. Keep positions fixed and redistribute non-tumor labels within 128 µm blocks. The plotted interval covers the central 95% of the simulated percentages. It describes variation under that permutation rule, which can disrupt cell clusters. It cannot quantify uncertainty across donors. The denominator and permutation count are reported for each radius.
+### Figure numbering
 
-**Matched regions (15B).** Require at least 15 eligible tumor centers and five fibroblasts per complete square. Match similar regions without replacement. Half the sum of absolute differences in class proportions must be at most 0.20, and the smaller cell count must reach 80% of the larger one. No pair qualifies on any grid for VR23. A difference within a selected pair does not isolate a causal neighborhood effect.
+The archived edition numbered its figures by the section of a single page: 15C,
+15C.2, 15D. This edition numbers them in order of appearance, with Extended Data
+for the controls. Links into the archived edition still resolve, because its
+anchors are named rather than numbered.
 
-**Cell-type prediction (15D).** The [confusion matrix](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#confusions) is a separate classification check. It uses a vote among the 15 closest RGB colors in the training strips, with four vertical test strips and a 128 µm buffer. The original annotation indexes rows and the predicted class indexes columns. Fill intensity is the fraction of the annotated row assigned to the predicted class. Hatching indicates zero support. The CSV exports counts for the selected grid and context. The denominator of overall accuracy is the number of bins in that selection.
+| This edition | Archived edition | Anchor in the archived edition |
+|---|---|---|
+| Figure 1 | 15C | `#study-overview` |
+| Figure 3 | 15C.2 | `#generalisation` |
+| Figure 4 | — | `#verona-pattern` |
+| Figure 7 | 15C.10 | `#shiau` |
+| Extended Data Fig. 1 | 15D | `#confusions` |
+| Extended Data Fig. 2 | 15C.9 | `#cosmx-coverage` |
+| Extended Data Fig. 4 | 15A | — |
+| Extended Data Fig. 5 | 15B | — |
+
+Figures 2, 5 and 6 and Extended Data Fig. 3 have no counterpart in the archived
+edition. The archived edition keeps its own numbering: it changes only to correct
+an error.
+
+**Distance controls (Extended Data Fig. 4).** For each radius, exclude tumor centers too close to the window edge. Keep positions fixed and redistribute non-tumor labels within 128 µm blocks. The plotted interval covers the central 95% of the simulated percentages. It describes variation under that permutation rule, which can disrupt cell clusters. It cannot quantify uncertainty across donors. The denominator and permutation count are reported for each radius.
+
+**Matched regions (Extended Data Fig. 5).** Require at least 15 eligible tumor centers and five fibroblasts per complete square. Match similar regions without replacement. Half the sum of absolute differences in class proportions must be at most 0.20, and the smaller cell count must reach 80% of the larger one. No pair qualifies on any grid for VR23. A difference within a selected pair does not isolate a causal neighborhood effect.
+
+**Cell-type prediction (Extended Data Fig. 1).** The [confusion matrix](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#confusions) is a separate classification check. It uses a vote among the 15 closest RGB colors in the training strips, with four vertical test strips and a 128 µm buffer. The original annotation indexes rows and the predicted class indexes columns. Fill intensity is the fraction of the annotated row assigned to the predicted class. Hatching indicates zero support. The CSV exports counts for the selected grid and context. The denominator of overall accuracy is the number of bins in that selection.
 
 To assign a context, require at least two other annotated centers within 1.6 times the bin size. Combine the two tumor labels only for this context rule. Homogeneous neighborhoods contain only the central class. Mixed neighborhoods include a different class. The tumor–fibroblast interface is a subset of mixed neighborhoods. The full view also includes isolated bins. Changing grid spacing changes the eligible bins.
 
@@ -127,7 +149,7 @@ The [CSV](results/regions.csv) contains one row per section and region. Columns 
 
 **Selection.** The 60 µm margin leaves 17,743 tumor-labeled centers across the five windows. The rule requiring five near and five far cells in the same 128 µm square leaves 12,056 ranked cells. Results apply to that selected population. See [eligibility by label rule](results/verona-eligibility.csv) and [VR23 locations](results/vr23-locations.csv).
 
-**What was held out?** In the strip analysis, a 128 µm buffer separates training and test centers. A [frozen spatial encoder](https://elihei2.github.io/laminar/docs/user_guide/model.html) can still share context across those strips. The held-out patient and other-slide tests split the regression data. We have no verified exclusion of these tissues from encoder pretraining. None of these comparisons establishes independent protein-level confirmation, physical contact or a metabolic mechanism.
+**What was held out?** In the strip analysis, a 128 µm buffer separates training and test centers. A [frozen spatial encoder](https://elihei2.github.io/laminar/docs/user_guide/model.html) can still share context across those strips. The held-out patient and other-slide tests split the regression data. Neither the public 10x pancreatic section nor the Verona data appears in the [declared pretraining corpus](#independence-of-the-validation-cohorts) at the revision used, which is a check on what the model’s authors publish rather than on what entered training. None of these comparisons establishes independent protein-level confirmation, physical contact or a metabolic mechanism.
 
 With NumPy available, run the following command at the repository root.
 
@@ -147,7 +169,7 @@ The check reads the published cell layers with [tissue.py](tools/tissue.py), rec
 | FAP and αSMA | Protein markers on separate biopsies | These cells lack matched Laminar colors. |
 | CosMx | PanCK-high centers and fibroblast-like neighbors with ACTA2 RNA | ACTA2 transcript detection does not establish αSMA protein expression. |
 
-The 15D confusion matrix uses the active section. The territory scores in the tissue viewer use a separate evaluation. The 297-region CosMx selection and the 318-region Xenium test have different targets. No combined estimate is defined. The 80-field baseline has spatial predictions for 295 regions and slide-held-out predictions for 297. The two CosMx pilot windows use a different endpoint and are reported separately.
+The Extended Data Fig. 1 confusion matrix uses the active section. The territory scores in the tissue viewer use a separate evaluation. The 297-region CosMx selection and the 318-region Xenium test have different targets. No combined estimate is defined. The 80-field baseline has spatial predictions for 295 regions and slide-held-out predictions for 297. The two CosMx pilot windows use a different endpoint and are reported separately.
 
 ### Reading the D04 and D05 animation
 
@@ -155,11 +177,11 @@ The first view shows an example ring centered on a near tumor cell in each regio
 
 The second view compares two separate models, one using ring features alone and one using color features alone. The third view starts from the full baseline. The middle score adds the color contribution from the augmented model to each original baseline score. The last score comes from the fully refitted model. This breakdown depends on how the models were fitted and cannot establish a biological mechanism.
 
-The final grids use the [within-region cell ranks](results/d04-d05-ranks.json) under the two fits. The arrays follow the cell order in Figure 15C for vertical bands and a 128 µm buffer. Higher ranks indicate stronger predictions of proximity. Rows are near cells and columns are far cells, both ordered by increasing baseline score. A square turns blue if the ordering becomes correct and orange if it becomes incorrect. Gray includes pairs that stay correct or stay incorrect. Pairs share cells, so they are not independent observations.
+The final grids use the [within-region cell ranks](results/d04-d05-ranks.json) under the two fits. The arrays follow the cell order in Figure 1 for vertical bands and a 128 µm buffer. Higher ranks indicate stronger predictions of proximity. Rows are near cells and columns are far cells, both ordered by increasing baseline score. A square turns blue if the ordering becomes correct and orange if it becomes incorrect. Gray includes pairs that stay correct or stay incorrect. Pairs share cells, so they are not independent observations.
 
 ### Checking the pattern across 170 regions
 
-Figure 15C.2 uses the 8,708 eligible tumor cells in the 170 scored regions of the 10x section. Each square in the animation keeps its region identity as it moves from the tissue map to a group. The [regional table](results/10x-color-vs-ring.csv) reports two distinct differences in AUC for each region.
+Figure 3 uses the 8,708 eligible tumor cells in the 170 scored regions of the 10x section. Each square in the animation keeps its region identity as it moves from the tissue map to a group. The [regional table](results/10x-color-vs-ring.csv) reports two distinct differences in AUC for each region.
 
 - `color_minus_ring` compares two separately fitted models. The color model uses the three Laminar channels, their squares and their pairwise products. The ring model uses the cell count and cell type proportions at distances above 20 µm and up to 60 µm.
 - `delta_auc` measures what adding the color terms changes in the full baseline, which already includes the ring. Both comparisons use predictions for the held-out vertical strip with a 128 µm buffer.
@@ -326,7 +348,7 @@ The Verona test using the other three patients for training improves local AUC i
 
 ## Are similar regions associated with similar gains?
 
-Figures 14A and 15C.2b–3c connect the model schematic, the five windows, the paired validations and the similarity map. The schematic is illustrative. The maps use measured cell centers. The gallery uses the spatial-strip comparison across 318 regions. In Verona, 97 of 148 regions gain in all three tests, 17 lose in all three, 19 have both signs, and 15 include a tie without a sign reversal. These are repeated measurements on the same regions.
+The five windows are Figure 1, the paired validations Figure 4, and the similarity map Extended Data Fig. 3. The model schematic accompanies them without a figure number, because it is illustrative rather than measured. The maps use measured cell centers. The gallery uses the spatial-strip comparison across 318 regions. In Verona, 97 of 148 regions gain in all three tests, 17 lose in all three, 19 have both signs, and 15 include a tie without a sign reversal. These are repeated measurements on the same regions.
 
 **Two different inputs.** Prediction uses per-cell RGB coordinates and their quadratic terms. Similarity uses the full 1,024-dimensional regional representation. For each of four Verona windows, we sum the saved Laminar-b transcript-vector sums from the 8 µm bins within each 128 µm square, then L2-normalize once. The dot product of two unit vectors is the cosine. We checked each bin count and each regional total against the original exports and the transcript coordinates. The complete grid has 16 × 17 squares per window, with an 8 µm strip excluded. The matched comparison here covers the four Verona patients. The map can show all matches or restrict its three neighbors to scored squares. This filter has no effect on the analyses.
 
@@ -370,7 +392,7 @@ Run `python3 tools/check_microscopy.py` to verify all five checksums, both sets 
 
 ## CosMx RNA coverage
 
-Figure 15C.9 describes RNA detections in a fixed population. The selection of 80 fields and 297 regions preceded the color comparison. The RNA coverage questions and the second detection threshold are exploratory. Neither changes the primary ACTA2 neighborhood rule. No partial Laminar scores enter the calculations.
+Extended Data Fig. 2 describes RNA detections in a fixed population. The selection of 80 fields and 297 regions preceded the color comparison. The RNA coverage questions and the second detection threshold are exploratory. Neither changes the primary ACTA2 neighborhood rule. No partial Laminar scores enter the calculations.
 
 ### Inputs and eligibility
 
@@ -448,6 +470,28 @@ The [input helper](tools/without_ido1.py) excludes negative controls in the Shia
 **Before any prediction.** Lock eligibility, outcome, error metric and aggregation before examining results. Avoid target-dependent cell labels, segmentation filters, annotation scores and post-selection. Require independent labels or labels recomputed without IDO1 for the primary claim. Recalculate depth, centroids derived from RNA, neighborhood summaries and every input feature from allowed information. Create new embeddings, caches and checkpoint identifiers. Audit whether the frozen encoder saw these specimens in pretraining. Holding patients out of downstream fitting alone cannot rule that out.
 
 Fit both models with identical held-out patients and fields. Keep all specimens from each tumor together, fitting preprocessing, feature selection and model choices on training patients alone. Compare cell composition, RNA depth and technical covariates against those same features plus Laminar. Report each patient’s paired difference, the mean with equal patient weights and the sensitivity without U5. Never infer metabolic flux or protein activity from predictive performance.
+
+### Independence of the validation cohorts
+
+A protocol amendment dated 25 December 2026 excludes one GEO series from any validation on tissue unseen by Laminar-b. No external prediction result was used to select cohorts. The amendment changes neither the encoding under way nor any parameter of the principal comparison.
+
+**What the declared corpus contains.** We read the [corpus published by Heidari and colleagues](https://huggingface.co/Elihei/laminar-b/blob/6cba762e7a061b69dbe15e4ebcbaf6cca8fc826f/corpus.csv) at the pinned revision used locally, `6cba762e`. It lists 75 public datasets, 73 distinct series identifiers and 632 sections. Of those sections, 631 come from Xenium and one from Atera whole transcriptome. No row declares CosMx as its platform. The single occurrence of the word is the title of a platform comparison, of which only the Xenium part is in the corpus.
+
+**Consequences for each series.** Neither the Shiau data nor GSE310352 appears in that corpus. One pancreatic series does: [GSE313662](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE313662), six sections, which is also listed in our own feasibility inventory as a candidate comparison cohort. Used as external validation, the encoder would already have seen those tissues.
+
+| Series | Use permitted by the amendment | Condition still to be met |
+| :--- | :--- | :--- |
+| GSE313662 | Illustration, labelled as declared in Laminar-b pretraining | Exclusion maintained for the current weights |
+| [GSE274673](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE274673) | Feasibility check on six patients | The three cell intensities and 683 genes are missing from the tables examined. Any adapted replication needs a separate plan |
+| [GSE310352](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE310352) | Candidate for a CosMx replication documented as already explored | Check the overlap between studies, the field boundaries and the masking before any analysis |
+
+The exclusion covers the whole of GSE313662, because the manifest describes the series without listing its individual samples. It also holds if IDO1 is removed before a fresh encoding: that removal does not erase the encoder’s earlier exposure to the tissue. Exposure demonstrates neither memorisation nor a bias of known size or direction. The excluded sections may still appear in an illustration carrying the label **“series declared in Laminar-b pretraining”**. They inform no choice of variables, thresholds or settings, and enter no aggregate estimate of external gain.
+
+For GSE310352, our metadata reconciliation links 149 fields to nine patient identifiers, and every one of the 147 rows in the detailed table of [Lyubetskaya et al.](https://ars.els-cdn.com/content/image/1-s2.0-S2211124725015992-mmc2.xlsx) has a unique counterpart. Those same nine patients already appear in the earlier 80-field exploration. An additional field from one of them is not a new patient. That series can therefore address reproducibility in a study other than Shiau, but it cannot serve as a confirmation cohort held entirely apart from our own exploration.
+
+**Four conditions before claiming an external validation.** Document independence against both Shiau and the corpus at the revision used, by identifiers, republications and tissue origin; a reliable key must cover every field and specimen of a donor, and counts alone do not supply one. Verify the same population and the same inputs — three cell intensities, fields before RNA filtering, molecule coordinates and cell identifiers, panel, controls and units — with no RNA marker substituted for a fluorescence channel and no unmeasured gene recorded as a zero count. Mask the target completely, removing every IDO1 molecule and its coordinates before the inputs are formed, including for depth controls, and produce new vectors if the earlier ones included the target. Freeze both predictors, their transformations and their settings before any external performance is seen, and report a refit on the external patients separately from an application without refitting.
+
+**Limit.** This is the corpus the model’s authors declare. The check covers what they publish, not what actually entered training. No external validation cohort is qualified to date.
 
 ### What the protocol already avoids
 
@@ -546,6 +590,47 @@ is BANKSY: no training, runs on CPU, its neighborhood scale is a parameter, and
 Laminar's own table already includes it. Two independent benchmarks report that no
 foundation model dominates.
 
+### Candidate cohorts for replication
+
+Nothing here is decided, downloaded or scheduled. Two public datasets were
+examined on GEO; what each record states is separated below from what was read
+directly out of a deposited file, and from what was not re-checked.
+
+**[GSE277782](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE277782) —
+replication on the same platform.** CosMx SMI, PMID 40269162. The seven samples
+are Pt-8 primary with two liver metastases, Pt-5 primary with two liver
+metastases, and Pt-13 primary: **three patients across two slides**. The header of
+the deposited expression matrix carries **1,010 targets including IDO1**, together
+with IFNG, STAT1, CXCL9, CXCL10 and LAMP3 — the genes the Shiau immune-context
+analysis already uses. Two `tx_file` archives are deposited, one per slide, giving
+one row per molecule with global coordinates, so the 20 µm encoding applies
+without rewriting the preprocessing. Its limit is structural: three patients means
+three blocks under patient-level holdout, far below what the point on patient
+count above requires, and the two slides add a between-slide batch on top of the
+within-section one. This dataset can test whether a prediction transfers, and
+whether it holds away from the primary site, which the main cohort cannot ask. It
+cannot carry a primary claim.
+
+**[GSE274673](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE274673) —
+external validation on another platform.** Xenium, PMID 41005303. Six patients,
+one section each; the sample records give the treatment arms directly — patients
+1, 4 and 5 treatment-naive, patients 2, 3 and 6 after chemoradiotherapy. The
+deposit is a single 48 GB archive of six Xenium bundles. **Not re-checked here:**
+that the 480-gene custom panel contains IDO1. That was reported from the deposit's
+own differential expression file; confirming it requires downloading a bundle of
+several gigabytes. Two costs are certain: adapting the preprocessing to the Xenium
+bundle format, and a different panel — the encoder input rests on 959 shared
+genes, and against a 480-gene panel it is the intersection that counts. That is
+not a flaw of the dataset. It is what would make a success there worth more.
+
+**Order.** If both are used they answer different questions, and the order
+matters. GSE277782 costs almost nothing to try and asks the metastasis question in
+addition. GSE274673 belongs after the primary prediction is fixed, not before:
+choosing thresholds while looking at it is exactly the second open point above.
+Together they add nine patients to the thirteen tumors here, which still leaves
+the work in the range the comparable studies call exploratory.
+
+
 ## Run locally
 
 Run `python3 tools/offline.py` from the repository root and open `dist/succinylation-atlas.html` in a current browser. Keep `rna-v1/` beside the HTML file. To move the guide, copy `dist/succinylation-atlas.zip` and extract it first. All five sections and both languages work offline.
@@ -584,11 +669,11 @@ python3 tools/offline.py
 - `check.py` compares each CSV row with the embedded regional counts and AUC scores. It checks both language editions, the figures and the data blocks for all ten views.
 - `banner.py` generates both animated SVG banners using the 10x cell polygons, the annotation palette and the per-cell Laminar colors. The ranking results come from `results/regions.csv`.
 - `figure.py` redraws the comparison across the five Xenium sections. It uses `tissue.py` to reconstruct the 10x background and position the 170 scored regions.
-- `study.py` redraws the study overview and the neighboring regions. It uses the 10x cell outlines and center coordinates to verify the proximity counts in Figure 15C. The timing and RNA input totals come from [the encoding summary](results/study.json).
+- `study.py` redraws the study overview and the neighboring regions. It uses the 10x cell outlines and center coordinates to verify the proximity counts in Figure 1. The timing and RNA input totals come from [the encoding summary](results/study.json).
 - `mobile.py` builds four figures for narrow screens.
-- `region_tour.py` animates the 10x map in both README layouts. The simulated click selects D05. Its close-up uses the measured cell outlines, Laminar colors and nearest fibroblast links from Figure 15C. Readers who prefer reduced motion see the static map.
+- `region_tour.py` animates the 10x map in both README layouts. The simulated click selects D05. Its close-up uses the measured cell outlines, Laminar colors and nearest fibroblast links from Figure 1. Readers who prefer reduced motion see the static map.
 - `pair_tour.py` rebuilds both D04 and D05 animations. It verifies the two ring averages per region, the two full-model AUCs, changes in pair order and each cell’s net change.
-- `section_tour.py` cross-checks the French and English Figure 15C.2 diagnostics, reconstructs the groups and exceptions, writes the 170-row CSV and draws animated and static views. It reads the precomputed split summaries from the guide. The regional CSV alone cannot reproduce cell-level splits.
+- `section_tour.py` cross-checks the French and English Figure 3 diagnostics, reconstructs the groups and exceptions, writes the 170-row CSV and draws animated and static views. It reads the precomputed split summaries from the guide. The regional CSV alone cannot reproduce cell-level splits.
 - `verona_tour.py` renders four matched tissue maps and patient comparisons from the guide, writes both Verona tables and supplies a static comparison for readers who prefer reduced motion.
 - `vr23_tour.py` rebuilds the VR23 animation and the static comparison for both screen sizes.
 - `blind_summary.py` checks all 1,360 candidate locations across the four Verona windows and the separate 10x reference. `blind_tour.py` renders the four Verona maps and reveals the frozen selection. Its small color previews sample the cell polygons at 4 µm resolution with six display levels per channel. All numerical scores use the original eight-bit channels.

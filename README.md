@@ -159,7 +159,7 @@ The eight slide files cover **80 selected fields**. Two of 8,315 eligible center
 
 **We found no consistent direction for IDO1 across these summaries.** Sparse detections, background signal and RNA depth limit interpretation. At the first threshold, the mean regional differences for SUCNR1 and NT5E were −0.53 and −1.89 pp, respectively. Neither RNA measures metabolic flux. The panel omits SHMT2, SIRT5 and all four SDH subunit genes. The available protein measurements cannot confirm FAP or αSMA in these same cells. Neither the cell types in the published experiments nor an exchange of formate can be established here.
 
-[Explore Figure 15C.9](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#cosmx-coverage) · [Regional counts](results/cosmx-zones.csv) · [Field counts](results/cosmx-fields.csv) · [Panel](results/cosmx-targets.csv) · [Negative probes](results/cosmx-controls.csv) · [Reproduce the counts](METHODS.md#cosmx-rna-coverage)
+[Explore Extended Data Fig. 2](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#cosmx-coverage) · [Regional counts](results/cosmx-zones.csv) · [Field counts](results/cosmx-fields.csv) · [Panel](results/cosmx-targets.csv) · [Negative probes](results/cosmx-controls.csv) · [Reproduce the counts](METHODS.md#cosmx-rna-coverage)
 
 ### Shiau · Where does the IDO1 signal come from?
 
@@ -182,7 +182,7 @@ We reanalyzed [Shiau et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11816915/)
 
 **Why we cannot infer an immune mechanism.** The IFNG association persists without U5, but IFNG also tracks negative probes (ρ = 0.929 with U5). None of the ten immune comparisons meets the 5% threshold after adjustment. The average difference near immune cells changes sign between 10 and 30 µm. The cell-type contrast emerged during exploration, and RNA contributed to the labels. Independent confirmation is still needed.
 
-[Explore Figure 15C.10](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#shiau) · [Paired rates](results/shiau/paired_dc.csv) · [All cell types](results/shiau/types.csv) · [Sensitivity analysis](results/shiau/stability.csv) · [Methods](METHODS.md#shiau-ido1-analysis)
+[Explore Figure 7](https://mazy06.github.io/laminar-atlas/etude-v1.html?lang=en#shiau) · [Paired rates](results/shiau/paired_dc.csv) · [All cell types](results/shiau/types.csv) · [Sensitivity analysis](results/shiau/stability.csv) · [Methods](METHODS.md#shiau-ido1-analysis)
 
 ## Phase 3. Predicting IDO1
 

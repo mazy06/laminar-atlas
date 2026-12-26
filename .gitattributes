@@ -3,3 +3,6 @@ docs/rna-v1/*/*.js binary linguist-generated=true
 docs/guide/*.txt linguist-language=HTML
 *.csv text eol=lf
 *.svg text eol=lf
+
+# Pièces scellées : aucune conversion, leurs empreintes doivent survivre au clonage.
+depot/** -text
