@@ -449,6 +449,103 @@ The [input helper](tools/without_ido1.py) excludes negative controls in the Shia
 
 Fit both models with identical held-out patients and fields. Keep all specimens from each tumor together, fitting preprocessing, feature selection and model choices on training patients alone. Compare cell composition, RNA depth and technical covariates against those same features plus Laminar. Report each patient’s paired difference, the mean with equal patient weights and the sensitivity without U5. Never infer metabolic flux or protein activity from predictive performance.
 
+### What the protocol already avoids
+
+The same review listed six documented pitfalls that the choices recorded above
+already avoid. They are written here because a choice whose reason is not written
+down looks arbitrary, and is the first thing dropped when the protocol is revised.
+Every reference was read at abstract level through the Europe PMC API, and each
+identifier below was checked against it.
+
+**Patient leakage.** Holding out one patient at a time avoids the leakage measured
+by [FViT](https://europepmc.org/article/MED/43091733): 99% of the retrieved weight
+came from other sections of the queried patient, and the gain from retrieval fell
+from +0.013 to −0.002 once those sections were masked.
+
+**A misleading AUROC.** With negatives dominating, the ROC plot flatters a model;
+[Saito and Rehmsmeier](https://europepmc.org/article/MED/25738806) show the
+precision–recall plot is more informative. Taking the Brier score as the primary
+measure sidesteps the objection rather than arguing with it.
+
+**Imbalance hidden by rebalancing.** No resampling is applied, so the Brier score
+keeps its reading as overall performance in the sense of
+[Steyerberg et al.](https://europepmc.org/article/MED/20010215)
+
+**Dilution across many genes.** A single outcome gene means there is no average
+over a panel to hide behind — the gap between 50 highly expressed genes and 1,000
+that the H&E literature reports cannot arise here.
+
+**Dependence on a ligand–receptor resource.** Predicting from neighboring RNAs and
+their positions, with no LR database, avoids the disagreement between methods and
+resources measured by [Dimitrov et al.](https://europepmc.org/article/MED/35680885)
+
+**Patients weighted equally.** Averaging within a patient before averaging across
+patients stops a patient with many cells from carrying the result, consistent with
+the blocking logic of [Roberts et al.](https://doi.org/10.1111/ecog.02881)
+
+### Open methodological points
+
+A review of this protocol, against the published literature on predicting
+expression from spatial context, listed eight points to settle before any
+prediction is made. All eight are below, followed by the choice of baseline model.
+Nothing in this list has been decided. It is written so that silence is not later
+mistaken for a decision.
+
+**Overlapping neighborhoods.** Two cells less than 40 µm apart share part of their
+20 µm neighborhood, so their encoder inputs are not independent. Holding out whole
+patients does not address dependence *inside* a field. Any standard error,
+permutation scheme or resampling that treats cells as independent will be too
+narrow. Fix the unit of resampling — field or patient — before fitting.
+
+**Truncated neighborhoods.** A cell near a field boundary has part of its 20 µm
+disc outside the imaged area, so its neighborhood is smaller for a reason that is
+positional, not biological. The local comparison above already excludes malignant
+centers closer than the radius to a boundary; encoding every cell does not. Either
+exclude edge cells from the primary claim or carry the truncated fraction as a
+covariate.
+
+**Within-section batch effects.** Intensity, density and segmentation quality
+drift across a single section, and neighboring cells share that drift — the
+within-section case of the four that
+[SpaBEAT](https://europepmc.org/article/MED/43145473) distinguishes. It can
+therefore imitate a neighborhood signal. The comparison baseline must be fitted on
+the same position-dependent nuisance features, without Laminar.
+
+**Calibration reported separately.** A per-patient Brier score is defensible but
+has no published precedent in single-cell spatial prediction. Report a calibration
+curve beside the score rather than folding calibration and discrimination into one
+number.
+
+**The declared baseline.** Which model exactly is the comparison point? The
+per-patient base rate is the floor. Add per-gene counts and counts per distance
+band: the H&E literature shows an apparently large gain resting entirely on a weak
+baseline — [REGEN](https://doi.org/10.20944/preprints202611.0744.v1) reports
+Pearson r of 0.158 against 0.035 for its baseline on the 50 highest-expressed
+genes, and far less across a 1,000-gene panel.
+
+**Selection made without the held-out patient.** Thresholds, the choice of
+neighboring genes and hyperparameters must all be fixed on training patients
+alone. REGEN measures that up to 37% of a selected gene panel changes depending on
+whether the evaluated patient is excluded from the selection.
+
+**Cell labels derived from RNA.** If a cell type enters the predictors, the
+circularity of [Gao, Bien and Witten](https://europepmc.org/article/MED/38660582)
+applies: testing a difference between groups
+that were themselves defined by clustering inflates the type I error, and the
+problem persists even across two separate, independent datasets. Sample splitting
+does not remove it.
+
+**How many patients.** The two comparable works declare themselves exploratory
+with 8 and 4 patients. This cohort has 13 tumors. That number bounds what any
+conclusion can claim, whatever the measured difference.
+
+**A baseline that is not a foundation model.** Laminar's published evaluation
+covers HEST-1k, Visium and Xenium — not CosMx, not pancreas, not the prediction of
+a single gene. This study sits outside that evaluated domain. The baseline to beat
+is BANKSY: no training, runs on CPU, its neighborhood scale is a parameter, and
+Laminar's own table already includes it. Two independent benchmarks report that no
+foundation model dominates.
+
 ## Run locally
 
 Run `python3 tools/offline.py` from the repository root and open `dist/succinylation-atlas.html` in a current browser. Keep `rna-v1/` beside the HTML file. To move the guide, copy `dist/succinylation-atlas.zip` and extract it first. All five sections and both languages work offline.
