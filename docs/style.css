@@ -89,7 +89,8 @@ h1{font-size:clamp(2rem,4vw,2.85rem);line-height:1.1;margin:14px 0 16px;letter-s
   max-width:30ch}
 .lede{color:var(--ink);margin:0 0 24px}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:2px 28px;
-  border-top:1px solid var(--line);padding-top:16px;max-width:72rem}
+  border-top:1px solid var(--line);padding-top:16px;max-width:72rem;
+  margin-bottom:clamp(28px,3.3vw,44px)}
 .meta div{padding:6px 0}
 .meta dt{font:600 .66rem/1.6 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
 .meta dd{margin:0;font:550 .94rem/1.45 var(--sans);color:var(--ink)}
