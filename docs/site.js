@@ -60,7 +60,10 @@
   // le retape jamais : il affiche le fichier et les lignes d'où il vient. La
   // note explicative tient dans l'infobulle du lexique, la même pour la page.
   function extrait(id, t) {
-    const e = (window.EXTRAITS || {})[id];
+    // Un extrait peut avoir une version par langue : la prose écrite pour le
+    // lecteur se traduit, le code de l'étude non.
+    const tous = window.EXTRAITS || {};
+    const e = tous[id + '-' + t.lang] || tous[id];
     if (!e) return null;
     const box = document.createElement('div');
     box.className = 'code';

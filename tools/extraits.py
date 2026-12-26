@@ -55,7 +55,14 @@ EXTRAITS = [
     dict(id='penalite-equivalente', fichier=f'{PROTOCOLE}/penalite_bloc.py', fonction='effective',
          note=dict(fr="La pénalité vue par chaque bloc. Mettre le bloc Laminar à l'échelle s revient à diviser sa pénalité par s².",
                    en='The penalty each block sees. Scaling the Laminar block by s is the same as dividing its penalty by s².')),
+    # Deux scripts, un par langue : leur prose s'adresse au lecteur, elle se
+    # traduit donc, à la différence du code de l'étude. Le suffixe de langue
+    # suffit au site pour choisir ; les chiffres annoncés sont contrôlés des deux
+    # côtés contre la même table.
     dict(id='auc-regionale', fichier='tools/reproduire/auc_regionale.py', entier=True,
+         note=dict(fr="Le script tourne tel quel : il lit la table publiée et recalcule les deux AUC citées. Il n'a besoin que de pandas.",
+                   en='The script runs as it stands: it reads the published table and recomputes the two AUCs quoted. It needs only pandas.')),
+    dict(id='auc-regionale-en', fichier='tools/reproduire/regional_auc.py', entier=True,
          note=dict(fr="Le script tourne tel quel : il lit la table publiée et recalcule les deux AUC citées. Il n'a besoin que de pandas.",
                    en='The script runs as it stands: it reads the published table and recomputes the two AUCs quoted. It needs only pandas.')),
 ]

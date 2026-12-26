@@ -196,19 +196,32 @@ def controle_extraits():
 
     # Le script reproductible annonce son propre résultat. Ce résultat est
     # recalculé ici depuis la table publiée : il ne peut pas mentir.
-    script = (ROOT / 'tools/reproduire/auc_regionale.py').read_text(encoding='utf-8')
     with (ROOT / 'results/regions.csv').open(encoding='utf-8', newline='') as f:
         lignes = list(csv.DictReader(f))
     deltas = [float(r['delta_auc']) for r in lignes]
     avant = mean(float(r['auc_baseline']) for r in lignes)
     apres = mean(float(r['auc_with_color']) for r in lignes)
     mieux, pires = sum(d > 0 for d in deltas), sum(d < 0 for d in deltas)
-    sortie = [f'# AUC régionale moyenne : {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})',
-              f'# Classement : {mieux} régions meilleures sur {len(deltas)}, '
-              f'{pires} moins bonnes, {len(deltas) - mieux - pires} inchangées']
-    for ligne in sortie:
-        exige(ligne in script,
-              f'tools/reproduire/auc_regionale.py : sortie annoncée fausse, attendu « {ligne} »')
+    egal = len(deltas) - mieux - pires
+    sorties = {
+        'tools/reproduire/auc_regionale.py': [
+            f'# AUC régionale moyenne : {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})',
+            f'# Classement : {mieux} régions meilleures sur {len(deltas)}, '
+            f'{pires} moins bonnes, {egal} inchangées'],
+        'tools/reproduire/regional_auc.py': [
+            f'# Mean regional AUC: {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})',
+            f'# Ranking: {mieux} regions better out of {len(deltas)}, '
+            f'{pires} worse, {egal} unchanged'],
+    }
+    # Chaque script de tools/reproduire/ doit annoncer une sortie vraie, et
+    # aucun ne doit échapper au contrôle en n'étant pas déclaré ici.
+    presents = sorted(x.relative_to(ROOT).as_posix() for x in (ROOT / 'tools/reproduire').glob('*.py'))
+    exige(presents == sorted(sorties),
+          f'tools/reproduire : scripts non contrôlés {sorted(set(presents) - set(sorties))}')
+    for chemin, lignes_attendues in sorties.items():
+        texte = (ROOT / chemin).read_text(encoding='utf-8')
+        for ligne in lignes_attendues:
+            exige(ligne in texte, f'{chemin} : sortie annoncée fausse, attendu « {ligne} »')
     etat = 'conformes à leur source' if conforme else 'DÉRIVÉS de leur source'
     print(f'Extraits : {len(attendus)} {etat}, '
           f'{len(appels["fr"])} appelés dans les deux langues.')

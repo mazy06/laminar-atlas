@@ -3,12 +3,25 @@
    découpage et échoue si ce fichier a dérivé. */
 window.EXTRAITS = {
  "auc-regionale": {
-  "a": 22,
-  "code": "\"\"\"Recalcule l'AUC régionale citée en phase 1, depuis la table publiée.\n\n    pip install pandas\n    python3 auc_regionale.py\n\nLa table couvre les cinq fenêtres Xenium, une ligne par région. Aucun accès au\ndépôt privé : l'adresse ci-dessous est publique.\n\"\"\"\nimport pandas as pd\n\nTABLE = 'https://raw.githubusercontent.com/mazy06/laminar-atlas/main/results/regions.csv'\n\nr = pd.read_csv(TABLE)\navant, apres = r.auc_baseline.mean(), r.auc_with_color.mean()\nmieux, pires = (r.delta_auc > 0).sum(), (r.delta_auc < 0).sum()\n\nprint(f'AUC régionale moyenne : {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})')\nprint(f'Classement : {mieux} régions meilleures sur {len(r)}, '\n      f'{pires} moins bonnes, {len(r) - mieux - pires} inchangées')\n\n# AUC régionale moyenne : 0.588 -> 0.703  (gain 0.115)\n# Classement : 256 régions meilleures sur 318, 54 moins bonnes, 8 inchangées",
+  "a": 25,
+  "code": "\"\"\"Recalcule l'AUC régionale citée en phase 1, depuis la table publiée.\n\n    pip install pandas\n    python3 auc_regionale.py\n\nLa table couvre les cinq fenêtres Xenium, une ligne par région. Aucun accès au\ndépôt privé : l'adresse ci-dessous est publique.\n\nJumeau français de regional_auc.py. Même calcul, mêmes chiffres ; seule la\nformulation change, pour que chaque page montre le script dans sa langue.\n\"\"\"\nimport pandas as pd\n\nTABLE = 'https://raw.githubusercontent.com/mazy06/laminar-atlas/main/results/regions.csv'\n\nr = pd.read_csv(TABLE)\navant, apres = r.auc_baseline.mean(), r.auc_with_color.mean()\nmieux, pires = (r.delta_auc > 0).sum(), (r.delta_auc < 0).sum()\n\nprint(f'AUC régionale moyenne : {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})')\nprint(f'Classement : {mieux} régions meilleures sur {len(r)}, '\n      f'{pires} moins bonnes, {len(r) - mieux - pires} inchangées')\n\n# AUC régionale moyenne : 0.588 -> 0.703  (gain 0.115)\n# Classement : 256 régions meilleures sur 318, 54 moins bonnes, 8 inchangées",
   "de": 1,
-  "empreinte": "faf229e54a1ca79b",
+  "empreinte": "284ea53faf2013ef",
   "fichier": "tools/reproduire/auc_regionale.py",
   "id": "auc-regionale",
+  "langage": "python",
+  "note": {
+   "en": "The script runs as it stands: it reads the published table and recomputes the two AUCs quoted. It needs only pandas.",
+   "fr": "Le script tourne tel quel : il lit la table publiée et recalcule les deux AUC citées. Il n'a besoin que de pandas."
+  }
+ },
+ "auc-regionale-en": {
+  "a": 25,
+  "code": "\"\"\"Recomputes the regional AUC quoted in phase 1, from the published table.\n\n    pip install pandas\n    python3 regional_auc.py\n\nThe table covers the five Xenium windows, one row per region. No access to the\nprivate repository is needed: the address below is public.\n\nEnglish twin of auc_regionale.py. Same computation, same figures; only the\nwording differs, so that each page shows the script in its own language.\n\"\"\"\nimport pandas as pd\n\nTABLE = 'https://raw.githubusercontent.com/mazy06/laminar-atlas/main/results/regions.csv'\n\nr = pd.read_csv(TABLE)\nbefore, after = r.auc_baseline.mean(), r.auc_with_color.mean()\nbetter, worse = (r.delta_auc > 0).sum(), (r.delta_auc < 0).sum()\n\nprint(f'Mean regional AUC: {before:.3f} -> {after:.3f}  (gain {after - before:.3f})')\nprint(f'Ranking: {better} regions better out of {len(r)}, '\n      f'{worse} worse, {len(r) - better - worse} unchanged')\n\n# Mean regional AUC: 0.588 -> 0.703  (gain 0.115)\n# Ranking: 256 regions better out of 318, 54 worse, 8 unchanged",
+  "de": 1,
+  "empreinte": "ec51d4ec2dd28e82",
+  "fichier": "tools/reproduire/regional_auc.py",
+  "id": "auc-regionale-en",
   "langage": "python",
   "note": {
    "en": "The script runs as it stands: it reads the published table and recomputes the two AUCs quoted. It needs only pandas.",

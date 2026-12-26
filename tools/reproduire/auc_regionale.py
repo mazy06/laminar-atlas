@@ -5,6 +5,9 @@
 
 La table couvre les cinq fenêtres Xenium, une ligne par région. Aucun accès au
 dépôt privé : l'adresse ci-dessous est publique.
+
+Jumeau français de regional_auc.py. Même calcul, mêmes chiffres ; seule la
+formulation change, pour que chaque page montre le script dans sa langue.
 """
 import pandas as pd
 
