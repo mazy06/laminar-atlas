@@ -1143,7 +1143,7 @@ function startViewer(initial,amas){
   const bins=Array.from({length:10},(_,i)=>f.zCounts[i]||0),max=Math.max(...bins,1);
   $('focusCard').innerHTML=`<div class="ident">${dot(palette[f.type])}${L('Profil estimé','Estimated profile')} · ${names[f.type]} · ${rules[$('rule').value]}</div>
   <h2>${L('Cellule','Cell')} ${f.id} · 3D</h2>
-  ${['4_13/3917','4_13/3951','1_5/4795','1_21/1519'].includes(f.p.key+'/'+f.id)?`<a href="${labURL('case3917',{center:f.id})}">${L('ACTA2 · analyser les classements','ACTA2 · inspect the rankings')} ↗</a>`:''}
+  ${['4_13/3917','4_13/3951','1_5/4795','1_21/1519'].includes(f.p.key+'/'+f.id)?`<a href="${labURL('case3917',{center:f.id})}">${L('ACTA2 · analyser les classements','ACTA2 · inspect the rankings')} ↳</a>`:''}
   ${forecasts.canRead(f.p.key,f.id)?`<button id="cResult">${L('Voir le résultat','View result')} →</button>`:''}
   <button type="button" id="toInspect">${L('Voir les intensités et le voisinage','View intensities and neighbors')} <span>→</span></button>
   ${dl([[rna,N(n)],[L('Gènes distincts','Distinct genes'),N(f.rank.length)],['ACTA2',N(c.act[j])],[L('Contour XY · CosMx','XY outline · CosMx'),f.w?N(f.w,2)+' × '+N(f.h,2)+' µm':'—'],[L('Plans occupés','Occupied planes'),z.join(', ')||'—'],[L('Épaisseur estimée','Estimated thickness'),n?'≈ '+N(f.depth,2)+' µm':'—']])}
@@ -1619,7 +1619,7 @@ function showStudy(f){
  const model=[L('Contrôles','Controls'),L('+ RVB','+ RGB'),'+ 1 024 D'];
  const visit=(who,metric)=>'/3d/index.html'+url('',{...forecasts.params(false),color:f.saved.color,neighbors:20,metric,profile:'main',flat:+b.flat,relief:num('relief'),motion:+$('motion').checked})+'#'+k+'/'+who;
  const selected=b.mode==='geneLocal'?b.gene:b.mode;
- let body=`<div class="readHead"><h3>${title}</h3><a href="../etude-v1.html${url('')}#cxRestricted" target="_blank" rel="noopener" title="${L('Analyse de sensibilité, 57 champs','Sensitivity analysis, 57 fields')}">15C.8g ↗</a></div>
+ let body=`<div class="readHead"><h3>${title}</h3><a href="../etude-v1.html${url('')}#cxRestricted" target="_blank" rel="noopener" title="${L('Analyse de sensibilité, 57 champs','Sensitivity analysis, 57 fields')}">15C.8g ↳</a></div>
  <p class="observation"><b>${obs} · ${r} µm</b><br>${fib.length?L('Voisins de profil fibroblastique avec au moins un ARN ACTA2','Fibroblast-like neighbors with at least one ACTA2 transcript')+' <strong>'+pos.length+' / '+fib.length+'</strong>':L('Aucun voisin de profil fibroblastique.','No fibroblast-like neighbor.')}</p>`;
  const matching=eligibleRule&&result&&fib.length===result.nf&&pos.length===result.pos;
  if(!eligibleRule){
@@ -1641,14 +1641,14 @@ function showStudy(f){
   <p>${L('Score de classement brut. Un score plus élevé indique une présence plus probable d’ACTA2 chez les voisins ciblés. Ces scores ne sont pas des probabilités.','Raw ranking score. Higher values favor ACTA2 presence among the target neighbors. Scores are not probabilities.')}</p>
   <p>${area.pairs?L('Pour la zone, part des paires bien classées sur '+area.pairs+(area.pairs===1?' paire':' paires')+'.','For this region, fraction ranked correctly out of '+area.pairs+(area.pairs===1?' pair':' pairs')+'.'):L('Aucune paire comparable dans cette zone.','No comparable pairs in this region.')}
   ${isPaired?L('Paires qui incluent ce centre — '+result.pairs+'.','Pairs including this center — '+result.pairs+'.'):L('Centre sans paire comparable.','Center has no matching pair.')}</p>`;
-  body+=`<a class="visitCenter" href="${labField(true,k,z,archive.config)}">${L('Gain net de la zone','Regional net gain')} · ${z} ↗</a>`;
+  body+=`<a class="visitCenter" href="${labField(true,k,z,archive.config)}">${L('Gain net de la zone','Regional net gain')} · ${z} ↳</a>`;
   if(!fib.length&&archive.config.fit==='restricted')body+=`<p class="unscored">${L('Hors du domaine d’apprentissage restreint. Aucun voisin de profil fibroblastique.','Outside the restricted training population. No fibroblast-like neighbors.')}</p>`;
   body+=`<p class="hint">${L('ACTA2 était présent dans les entrées de Laminar. Les résultats du contrôle masqué ne sont pas inclus.','Laminar inputs included ACTA2. Masked-control results are not included.')}</p>`
  }
  if(archive&&eligibleRule&&!result?.pairs){
   const ids=Object.keys(archive.scores).filter(i=>archive.scores[i].pairs).sort((a,e)=>b.dist[d.ids[a]]-b.dist[d.ids[e]]);
   const who=ids[0];
-  if(who)body+=`<a class="visitCenter" href="${visit(who,'act')}">${L('Centre apparié le plus proche','Nearest matched center')} · #${who} ↗<small>${L('Zone','Region')} ${archive.scores[who].zone} · ${N(b.dist[d.ids[who]],1)} µm</small></a>`
+  if(who)body+=`<a class="visitCenter" href="${visit(who,'act')}">${L('Centre apparié le plus proche','Nearest matched center')} · #${who} ↳<small>${L('Zone','Region')} ${archive.scores[who].zone} · ${N(b.dist[d.ids[who]],1)} µm</small></a>`
  }
  $('studyResult').innerHTML=body;
  if($('protocol'))on('protocol',()=>{

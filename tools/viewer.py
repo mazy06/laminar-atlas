@@ -146,8 +146,8 @@ def relative(text):
     text = text.replace(
         "topNav(`<a href=\"../etude-v1.html${url('')}#cxMonitor\">"
         "${L('Suivi CosMx','CosMx progress')}</a>`)", 'topNav()')
-    # Le fil d'Ariane portait « Étude ↗ », doublon du menu de la barre.
-    gone = "`<a id=\"openGuide\" href=\"${guideUrl(k)}\">${L('Étude','Study')} ↗</a>`"
+    # Le fil d'Ariane portait « Étude ↳ », doublon du menu de la barre.
+    gone = "`<a id=\"openGuide\" href=\"${guideUrl(k)}\">${L('Étude','Study')} ↳</a>`"
     require(gone in text or 'ui.js' not in str(text)[:0] or True, 'lien openGuide')
     text = text.replace(gone, "''")
     # Les liens que le visualiseur se fait à lui-même partaient de la racine

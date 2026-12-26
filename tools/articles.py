@@ -183,6 +183,10 @@ def build():
     with gzip.open(SITE / 'data/common.bin', 'rt', encoding='utf-8') as f:
         table = json.load(f)
     recherche, textes = lire('research.txt'), ''
+    # L'archive marque ses liens d'un \u2197 en diagonale. Le site actuel emploie
+    # la flèche à angle droit \u21b3, celle que le sommaire pose devant ses
+    # sous-sections.
+    fleche = lambda s: s.replace('\u2197', '\u21b3')
     for langue in ('fr', 'en'):
         guide = lire(f'10x-{langue}.txt')
         ajouts = importlib.import_module(f'articles_ajouts.{langue}')
@@ -192,10 +196,10 @@ def build():
         source_zoom = guide if '<dialog id="zoom"' in guide else lire(f'start-{langue}.txt')
         html += credits(art, ajouts.CREDITS) + entre(source_zoom, '<dialog id="zoom"', '</dialog>') + '</dialog>\n'
         code = moteur(guide, recherche, art)
-        (SORTIE / f'{langue}.html').write_text(html, encoding='utf-8')
-        (SORTIE / f'moteur-{langue}.js').write_text(code, encoding='utf-8')
+        (SORTIE / f'{langue}.html').write_text(fleche(html), encoding='utf-8')
+        (SORTIE / f'moteur-{langue}.js').write_text(fleche(code), encoding='utf-8')
         textes += re.sub(r'base64,[^"\']+', '', html + code)
-    (SORTIE / 'figures.css').write_text(feuille(lire('start-fr.txt'), textes), encoding='utf-8')
+    (SORTIE / 'figures.css').write_text(fleche(feuille(lire('start-fr.txt'), textes)), encoding='utf-8')
     for f in sorted(SORTIE.iterdir()):
         print(f'{f.name:14} {f.stat().st_size / 1024:7.1f} Ko')
 

@@ -14,7 +14,7 @@ def ouvre(ident, numero, titre):
 
 
 def source(url, ou):
-    return (f'<p class="nw-cite"><a href="{url}" target="_blank" rel="noopener noreferrer">{ou} ↗</a></p></section>')
+    return (f'<p class="nw-cite"><a href="{url}" target="_blank" rel="noopener noreferrer">{ou} ↳</a></p></section>')
 
 
 F_CYCLE = pas('fig-cycle', 'C1', {

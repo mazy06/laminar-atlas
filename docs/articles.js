@@ -44,7 +44,7 @@
     const read = link(art.readh, art.readt); read.className = 'nw-read';
     const foot = document.createElement('div');
     foot.append(link(art.whoh, art.whot), document.createTextNode(' · '),
-                link(art.doi, code === 'fr' ? 'Publication ↗' : 'Paper ↗', true));
+                link(art.doi, code === 'fr' ? 'Publication ↳' : 'Paper ↳', true));
     el.append(tag, h, p, read, foot);
     box.appendChild(el);
   }

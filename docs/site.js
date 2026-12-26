@@ -32,7 +32,10 @@
       out.push(h);
     }
     if (b.statement) {
-      const q = document.createElement('div'); q.className = 'statement';
+      // Un filet signale la famille ; plein quand le passage établit quelque
+      // chose, pointillé quand il pose une limite.
+      const q = document.createElement('div');
+      q.className = 'statement' + (b.statement.k === 'portee' ? ' portee' : '');
       q.innerHTML = '<b></b><span></span>';
       q.querySelector('b').textContent = b.statement.t;
       q.querySelector('span').innerHTML = b.statement.p;
@@ -127,8 +130,19 @@
 
     // Le bandeau des équipes de recherche, repris de l'édition archivée.
     const cap = document.getElementById('specimen-cap');
-    if (cap) cap.textContent = code === 'fr' ? 'Ouvrir la coupe 10x ↗' : 'Open the 10x section ↗';
+    const hint = document.getElementById('specimen-hint');
+    // La légende dit d'abord ce qu'on regarde et qu'on peut l'actionner ; le lien suit.
+    if (hint) hint.textContent = code === 'fr'
+      ? 'Une même zone, deux lectures. Glissez pour comparer.'
+      : 'One zone, two readings. Drag to compare.';
+    if (cap) cap.textContent = code === 'fr' ? 'Ouvrir la coupe 10x ↳' : 'Open the 10x section ↳';
     if (cap) cap.href = 'champ.html?lang=' + code;
+    // En mobile la légende disparaît : le disque lui-même ouvre la coupe.
+    const open = document.getElementById('specimen-open');
+    if (open) {
+      open.href = 'champ.html?lang=' + code;
+      open.setAttribute('aria-label', code === 'fr' ? 'Ouvrir la coupe 10x' : 'Open the 10x section');
+    }
     const labT = document.getElementById('lab-types'), labL = document.getElementById('lab-laminar');
     if (labT) labT.textContent = code === 'fr' ? 'Types cellulaires' : 'Cell types';
     if (labL) labL.textContent = code === 'fr' ? 'Couleur Laminar' : 'Laminar color';
@@ -141,7 +155,7 @@
       if (oc && og.alt) oc.alt = og.alt;
       if (ot) ot.textContent = og.title;
       if (oi) oi.textContent = og.intro;
-      if (ol) { ol.textContent = og.link + ' \u2197'; ol.href = og.href; }
+      if (ol) { ol.textContent = og.link + ' \u21b3'; ol.href = og.href; }
     }
     const phases = one('#phases');
     if (phases && t.phases) {
@@ -218,9 +232,9 @@
       const a = document.createElement('a');
       a.href = item.href || ('#' + item.id);
       if (item.href) a.rel = 'noopener';
-      a.innerHTML = (item.ic ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'
-        + item.ic + '"/></svg>' : '<span class="ic" aria-hidden="true"></span>')
-        + '<span class="num" aria-hidden="true"></span><span class="label"></span>';
+      // Le sommaire d'un article numéroté se repère à ses numéros : un seul
+      // repère par ligne, visible aussi quand le rail est replié.
+      a.innerHTML = '<span class="num" aria-hidden="true"></span><span class="label"></span>';
       a.querySelector('.num').textContent = item.num;
       a.querySelector('.label').textContent = item[code];
       a.setAttribute('aria-label', item[code]);

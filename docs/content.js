@@ -8,21 +8,21 @@ window.CONTENT = {
     {id:'references',fr:'Références', en:'References', ic:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7.5h7M8 11h7'}
   ],
   nav: [
-    {id:'abstract',  num:'—',  fr:'Résumé', en:'Abstract', ic:'M5 3h9l5 5v13H5zM14 3v5h5M8 13h8M8 17h5'},
-    {id:'question',  num:'1',  fr:'Question et cadre', en:'Question and frame', ic:'M9.1 9a3 3 0 1 1 4.2 2.7c-.8.4-1.3 1.2-1.3 2.1v.5M12 18.5h.01'},
-    {id:'methodes',  num:'2',  fr:'Données et méthodes', en:'Data and methods', ic:'M9 3h6M10 3v6l-5.2 9A1 1 0 0 0 5.7 20h12.6a1 1 0 0 0 .9-1.5L14 9V3'},
-    {id:'resultats', num:'3',  fr:'Résultats', en:'Results', ic:'M3 20h18M7 20v-7m5 7V6m5 14v-4'},
-    {id:'phase-1',   num:'3.1',fr:'Prédiction spatiale', en:'Spatial prediction', ic:'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 10h.01'},
-    {id:'phase-2',   num:'3.2',fr:'Identité cellulaire', en:'Cell identity', ic:'M8 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM16.5 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM16.5 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'},
-    {id:'phase-3',   num:'3.3',fr:'Prédire IDO1', en:'Predicting IDO1', ic:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.5h.01'},
-    {id:'phase-4',   num:'3.4',fr:'Formate et purines', en:'Formate and purines', ic:'M12 7.5V4M12 20v-3M6.6 9.6 4 8M20 16l-2.6-1.4M6.6 14.4 4 16M20 8l-2.6 1.6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'},
-    {id:'limites',   num:'4',  fr:'Limites et réserves', en:'Limitations', ic:'M12 3 2.5 20h19zM12 10v4M12 17h.01'},
-    {id:'references',num:'5',  fr:'Références', en:'References', ic:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7.5h7M8 11h7'},
+    {id:'abstract',  num:'—',  fr:'Résumé', en:'Abstract'},
+    {id:'question',  num:'1',  fr:'Question et cadre', en:'Question and frame'},
+    {id:'methodes',  num:'2',  fr:'Données et méthodes', en:'Data and methods'},
+    {id:'resultats', num:'3',  fr:'Résultats', en:'Results'},
+    {id:'phase-1',   num:'3.1',fr:'Prédiction spatiale', en:'Spatial prediction'},
+    {id:'phase-2',   num:'3.2',fr:'Identité cellulaire', en:'Cell identity'},
+    {id:'phase-3',   num:'3.3',fr:'Prédire IDO1', en:'Predicting IDO1'},
+    {id:'phase-4',   num:'3.4',fr:'Formate et purines', en:'Formate and purines'},
+    {id:'limites',   num:'4',  fr:'Limites et réserves', en:'Limitations'},
+    {id:'references',num:'5',  fr:'Références', en:'References'},
     {sep:true},
-    {href:'coupes/', num:'↗', fr:"Suivi de l'encodage", en:'Encoding monitor', ic:'M3 12h4l3-8 4 16 3-8h4'},
-    {href:'etude-v1.html', num:'↗', fr:'Édition archivée', en:'Archived edition', ic:'M3 7h18v4H3zM5 11v9h14v-9M10 15h4'},
-    {href:'https://github.com/mazy06/laminar-atlas/blob/main/METHODS.md', num:'↗',
-     fr:'Méthodes détaillées', en:'Full methods', ic:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'}
+    {href:'coupes/', num:'↳', fr:"Suivi de l'encodage", en:'Encoding monitor'},
+    {href:'etude-v1.html', num:'↳', fr:'Édition archivée', en:'Archived edition'},
+    {href:'https://github.com/mazy06/laminar-atlas/blob/main/METHODS.md', num:'↳',
+     fr:'Méthodes détaillées', en:'Full methods'}
   ],
   fr: {
     lang:'fr', tool:'Jeu de données', contents:'Sommaire', pin:'Épingler le sommaire',
@@ -44,7 +44,7 @@ window.CONTENT = {
     question:[
       {p:"La question centrale est de prédiction, non de description : chez un patient laissé de côté, les ARN voisins et leurs positions suffisent-ils à désigner les régions riches en IDO1 ?"},
       {p:"Deux travaux sur le métabolisme du formate la motivent. Newman et ses collègues [1] ont identifié une route du tryptophane vers le formate dans des modèles de cancer du pancréas. Nengroo, Ben-Sahra et leurs collègues [2] ont montré comment un excès de succinate limite la production mitochondriale de formate. Les deux convergent vers une source de carbone pour les purines ; nous ignorons si l'une des routes compense l'autre."},
-      {statement:{t:'Ce que cette étude ne fait pas',p:"Elle ne mesure aucun flux métabolique. Le lien avec le formate est une hypothèse de travail, énoncée pour être éprouvée plus tard, et non un résultat."}}
+      {statement:{k:'limite',t:'Ce que cette étude ne fait pas',p:"Elle ne mesure aucun flux métabolique. Le lien avec le formate est une hypothèse de travail, énoncée pour être éprouvée plus tard, et non un résultat."}}
     ],
     methodes:[
       {h3:'Population et cibles',id:'m-cibles'},
@@ -103,7 +103,7 @@ window.CONTENT = {
       {h3:'Pondération, incertitude et retraits',id:'m-incertitude'},
       {p:"Pendant l’apprentissage, chaque patient porte le même poids total, réparti entre ses cellules. Les prélèvements d’un même patient ne sont jamais séparés : U6-a_1 avec U6-a_2, de même pour T4 et U4. Une classe unique à l’apprentissage, des comptages tous nuls, une non-convergence ou une prédiction invalide suspendent la comparaison concernée au lieu de produire un chiffre."},
       {p:"Les 13 retraits, un patient à la fois, relancent chacun la validation imbriquée complète sur les autres. L’étendue des 13 moyennes mesure la sensibilité à chaque retrait : c’est un diagnostic de stabilité, non un intervalle de confiance, les plis n’étant pas indépendants [6]. Si l’intervalle à 95 % contient zéro, le sens du gain est qualifié d’incertain."},
-      {statement:{t:'Ce que ces formules ne disent pas',p:"Un gain de Brier n’est pas une proportion de cellules corrigées, et aucune de ces quantités n’est mesurée à ce jour : l’encodage des voisinages est en cours. Les valeurs de pénalité n’ont été retenues sur aucun patient."}},
+      {statement:{k:'limite',t:'Ce que ces formules ne disent pas',p:"Un gain de Brier n’est pas une proportion de cellules corrigées, et aucune de ces quantités n’est mesurée à ce jour : l’encodage des voisinages est en cours. Les valeurs de pénalité n’ont été retenues sur aucun patient."}},
       {p:"Le protocole complet, les sources de données et les contrôles figurent dans les méthodes détaillées [5]. Le suivi de l'encodage en cours est accessible depuis la barre du haut."}
     ],
     resultats:[
@@ -119,7 +119,7 @@ window.CONTENT = {
       {h3:'Prédiction spatiale',id:'phase-1',tag:['Mesuré','done']},
       {p:"Dans cinq fenêtres Xenium, nous avons comparé des paires de cellules déjà étiquetées tumorales, dont une seule avait un centre de fibroblaste à moins de 20 µm, en demandant laquelle le modèle classe en premier."},
       {p:"L'AUC régionale moyenne passe de <b>0,588 à 0,703</b>, soit un gain de <b>0,115</b>. Le classement s'améliore dans <b>256 régions sur 318</b>, se dégrade dans 54 et reste inchangé dans 8. La comparaison porte sur 12 056 cellules étiquetées tumorales."},
-      {statement:{t:'Ce que ce résultat établit',p:"Les trois canaux de couleur ajoutent de l'information de classement à la référence spécifiée, dans ces tissus. L'ARN contribue à la fois aux couleurs et aux étiquettes de type cellulaire."}},
+      {statement:{k:'portee',t:'Ce que ce résultat établit',p:"Les trois canaux de couleur ajoutent de l'information de classement à la référence spécifiée, dans ces tissus. L'ARN contribue à la fois aux couleurs et aux étiquettes de type cellulaire."}},
       {h3:'Identité cellulaire et ARN',id:'phase-2',tag:['Observé','done']},
       {p:"Dans les <b>13 tumeurs</b> de la cohorte Shiau [3], IDO1 représente une part d'ARN plus grande dans les cellules dendritiques activées que dans les cellules malignes. Le constat vaut pour les 13 tumeurs, sans exception."},
       {h3:'Prédire IDO1',id:'phase-3',tag:['Proposé',null]},
@@ -148,7 +148,7 @@ window.CONTENT = {
     origin:{"alt": "Cellule animale en coupe. Les mitochondries orange entourent le noyau.", "title": "Ce qui a conduit à cette question", "link": "Comprendre les articles", "href": "articles.html", "intro": "Le formate fournit du carbone pour fabriquer les purines. Les travaux de Newman motivent notre choix d’IDO1. Ceux de Ben-Sahra posent la question de l’approvisionnement de la cellule quand la mitochondrie fournit moins de formate. Les cartes de Carina Shiau permettent de situer les ARN dans les tumeurs du pancréas. Un travail antérieur sur cinq fenêtres Xenium, portant sur d’autres gènes, a montré que le voisinage pouvait informer un classement : l’AUC régionale moyenne y passe de 0,588 à 0,703. Il répond à une autre question, sur une autre cohorte, et ne préjuge en rien de ce qui suit."},
     phases:[{"tag": "Phase 1", "t": "Fixer les cibles", "s": "Fait · 71 851 cellules admissibles", "h": "#methodes"}, {"tag": "Phase 2", "t": "Encoder les voisinages", "s": "En cours · 71 206 voisinages à 20 µm", "h": "#methodes"}, {"tag": "Phase 3", "t": "Comparer à la référence", "s": "À venir · score de Brier", "h": "#resultats"}, {"tag": "Phase 4", "t": "Éprouver le résultat", "s": "À venir · un patient retiré à la fois", "h": "#limites"}],
     horizon:{t:"L’horizon, hors de portée de cette étude", p:"Même favorable, le résultat ne dira rien de l’activité enzymatique d’IDO1, de la production de formate, ni de la succinylation de SHMT2. Ces mécanismes demandent d’autres mesures que des ARN et leurs positions.",s:"Côté traitement, un résultat favorable ne dirait pas quoi administrer. Au mieux, il aiderait à choisir à qui proposer un essai visant IDO1, dont les essais cliniques ont jusqu’ici donné des résultats mitigés. Il ne guiderait ni la chimiothérapie ni la radiothérapie : nos 20 µm sont ceux d’une lame, mesurés après l’opération, sur des tumeurs non appariées."},
-    people:[{"name": "Issam Ben-Sahra, PhD", "org": "Northwestern University · 2025", "text": "Comment l’excès de succinate freine la production de formate dans la mitochondrie.", "profil": "etude-v1.html#chercheur", "href": "etude-v1.html#s5", "read": "Nengroo et al. ↗", "img": "portraits/ben-sahra.jpg", "mono": null}, {"name": "Alice Newman, PhD", "org": "University of Glasgow · 2021", "text": "Comment une cellule cancéreuse du pancréas peut fournir du formate à une cellule stellaire.", "profil": "etude-v1.html#newman", "href": "etude-v1.html#newman-etude", "read": "Newman et al. ↗", "img": null, "mono": "AN"}, {"name": "Carina Shiau", "org": "Massachusetts General Hospital · 2024", "text": "Comment les cartes de 13 tumeurs du pancréas éclairent les relations entre les cellules cancéreuses et leurs voisines.", "profil": "etude-v1.html#carina-shiau", "href": "etude-v1.html#shiau", "read": "Shiau et al. ↗", "img": null, "mono": "CS"}],
+    people:[{"name": "Issam Ben-Sahra, PhD", "org": "Northwestern University · 2025", "text": "Comment l’excès de succinate freine la production de formate dans la mitochondrie.", "profil": "etude-v1.html#chercheur", "href": "etude-v1.html#s5", "read": "Nengroo et al. ↳", "img": "portraits/ben-sahra.jpg", "mono": null}, {"name": "Alice Newman, PhD", "org": "University of Glasgow · 2021", "text": "Comment une cellule cancéreuse du pancréas peut fournir du formate à une cellule stellaire.", "profil": "etude-v1.html#newman", "href": "etude-v1.html#newman-etude", "read": "Newman et al. ↳", "img": null, "mono": "AN"}, {"name": "Carina Shiau", "org": "Massachusetts General Hospital · 2024", "text": "Comment les cartes de 13 tumeurs du pancréas éclairent les relations entre les cellules cancéreuses et leurs voisines.", "profil": "etude-v1.html#carina-shiau", "href": "etude-v1.html#shiau", "read": "Shiau et al. ↳", "img": null, "mono": "CS"}],
     ends:[{t:'Jeu de données · coupes',h:'coupes/'},{t:'Édition archivée',h:'etude-v1.html'},
           {t:'Dépôt GitHub',h:'https://github.com/mazy06/laminar-atlas'}]
   },
@@ -172,7 +172,7 @@ window.CONTENT = {
     question:[
       {p:'The central question is one of prediction, not description: in a held-out patient, do the neighbouring RNAs and their positions suffice to point out the regions rich in IDO1?'},
       {p:'Two studies of formate metabolism motivate it. Newman and colleagues [1] identified a route from tryptophan to formate in pancreatic cancer models. Nengroo, Ben-Sahra and colleagues [2] showed how excess succinate limits mitochondrial formate production. Both converge on a carbon source for purines; we do not know whether one route compensates for the other.'},
-      {statement:{t:'What this study does not do',p:'It measures no metabolic flux. The link to formate is a working hypothesis, stated so that it can be tested later, not a result.'}}
+      {statement:{k:'limite',t:'What this study does not do',p:'It measures no metabolic flux. The link to formate is a working hypothesis, stated so that it can be tested later, not a result.'}}
     ],
     methodes:[
       {h3:'Population and targets',id:'m-cibles'},
@@ -231,7 +231,7 @@ window.CONTENT = {
       {h3:'Weighting, uncertainty and withdrawals',id:'m-incertitude'},
       {p:'During training each patient carries the same total weight, shared among its cells. Samples from one patient are never split apart: U6-a_1 with U6-a_2, likewise for T4 and U4. A single class in training, counts all zero, a failure to converge or an invalid prediction suspend the comparison concerned instead of producing a figure.'},
       {p:'The 13 withdrawals, one patient at a time, each re-run the full nested validation on the others. The spread of those 13 means measures the sensitivity to each withdrawal: it is a diagnostic of stability, not a confidence interval, since the folds are not independent [6]. If the 95% interval contains zero, the direction of the gain is called uncertain.'},
-      {statement:{t:'What these formulas do not say',p:'A Brier gain is not a proportion of cells put right, and none of these quantities is measured to date: the encoding of neighbourhoods is still running. No penalty value has been chosen on any patient.'}},
+      {statement:{k:'limite',t:'What these formulas do not say',p:'A Brier gain is not a proportion of cells put right, and none of these quantities is measured to date: the encoding of neighbourhoods is still running. No penalty value has been chosen on any patient.'}},
       {p:'The full protocol, data sources and controls are in the detailed methods [5]. The monitor for the encoding now under way is reachable from the top bar.'}
     ],
     resultats:[
@@ -247,7 +247,7 @@ window.CONTENT = {
       {h3:'Spatial prediction',id:'phase-1',tag:['Measured','done']},
       {p:'In five Xenium windows we compared pairs of cells already labelled as tumour cells, only one of which had a fibroblast centre within 20 µm, asking which one the model ranks first.'},
       {p:'Mean regional AUC rises from <b>0.588 to 0.703</b>, a gain of <b>0.115</b>. The ranking improved in <b>256 of 318 regions</b>, fell in 54 and was unchanged in 8. The comparison covers 12,056 tumour-labelled cells.'},
-      {statement:{t:'What this result establishes',p:'The three colour channels add ranking information to the specified reference, in these tissues. RNA contributes both to the colours and to the cell-type labels.'}},
+      {statement:{k:'portee',t:'What this result establishes',p:'The three colour channels add ranking information to the specified reference, in these tissues. RNA contributes both to the colours and to the cell-type labels.'}},
       {h3:'Cell identity and RNA',id:'phase-2',tag:['Observed','done']},
       {p:'In the <b>13 tumours</b> of the Shiau cohort [3], IDO1 represents a greater share of RNA in activated dendritic cells than in malignant cells. This holds for all 13 tumours, without exception.'},
       {h3:'Predicting IDO1',id:'phase-3',tag:['Proposed',null]},
@@ -276,7 +276,7 @@ window.CONTENT = {
     origin:{"alt": "Cross section of an animal cell. Orange mitochondria surround the nucleus.", "title": "What led to this question", "link": "Explore the papers", "href": "articles.html", "intro": "Formate supplies carbon for purine synthesis. Newman’s work motivated our choice of IDO1. Ben-Sahra’s work raises the question of how cells obtain carbon when mitochondria supply less formate. Carina Shiau’s maps locate RNA molecules in pancreatic tumors. Earlier work on five Xenium windows, on other genes, showed that the neighbourhood can inform a ranking: mean regional AUC there rises from 0.588 to 0.703. It answers a different question, on a different cohort, and settles nothing about what follows."},
     phases:[{"tag": "Phase 1", "t": "Fix the targets", "s": "Done · 71,851 admissible cells", "h": "#methodes"}, {"tag": "Phase 2", "t": "Encode the neighbourhoods", "s": "Under way · 71,206 neighbourhoods at 20 µm", "h": "#methodes"}, {"tag": "Phase 3", "t": "Compare with the reference", "s": "To come · Brier score", "h": "#resultats"}, {"tag": "Phase 4", "t": "Test the result", "s": "To come · one patient withheld at a time", "h": "#limites"}],
     horizon:{t:'The horizon, beyond the reach of this study', p:'Even a favourable result will say nothing about the enzymatic activity of IDO1, about formate production, or about the succinylation of SHMT2. Those mechanisms call for measurements other than RNA and its positions.',s:'On treatment, a favourable result would not say what to give. At best it would help choose whom to offer a trial aimed at IDO1, whose clinical trials have so far given mixed results. It would guide neither chemotherapy nor radiotherapy: our 20 µm are those of a slide, measured after surgery, on tumours that are not paired.'},
-    people:[{"name": "Issam Ben-Sahra, PhD", "org": "Northwestern University · 2025", "text": "How excess succinate limits the supply of formate from mitochondria.", "profil": "etude-v1.html#chercheur", "href": "etude-v1.html#s5", "read": "Nengroo et al. ↗", "img": "portraits/ben-sahra.jpg", "mono": null}, {"name": "Alice Newman, PhD", "org": "University of Glasgow · 2021", "text": "How a pancreatic cancer cell can supply formate to a neighboring stellate cell.", "profil": "etude-v1.html#newman", "href": "etude-v1.html#newman-etude", "read": "Newman et al. ↗", "img": null, "mono": "AN"}, {"name": "Carina Shiau", "org": "Massachusetts General Hospital · 2024", "text": "How maps of 13 pancreatic tumors reveal the relationships between cancer cells and their neighbors.", "profil": "etude-v1.html#carina-shiau", "href": "etude-v1.html#shiau", "read": "Shiau et al. ↗", "img": null, "mono": "CS"}],
+    people:[{"name": "Issam Ben-Sahra, PhD", "org": "Northwestern University · 2025", "text": "How excess succinate limits the supply of formate from mitochondria.", "profil": "etude-v1.html#chercheur", "href": "etude-v1.html#s5", "read": "Nengroo et al. ↳", "img": "portraits/ben-sahra.jpg", "mono": null}, {"name": "Alice Newman, PhD", "org": "University of Glasgow · 2021", "text": "How a pancreatic cancer cell can supply formate to a neighboring stellate cell.", "profil": "etude-v1.html#newman", "href": "etude-v1.html#newman-etude", "read": "Newman et al. ↳", "img": null, "mono": "AN"}, {"name": "Carina Shiau", "org": "Massachusetts General Hospital · 2024", "text": "How maps of 13 pancreatic tumors reveal the relationships between cancer cells and their neighbors.", "profil": "etude-v1.html#carina-shiau", "href": "etude-v1.html#shiau", "read": "Shiau et al. ↳", "img": null, "mono": "CS"}],
     ends:[{t:'Dataset · sections',h:'coupes/'},{t:'Archived edition',h:'etude-v1.html'},
           {t:'GitHub repository',h:'https://github.com/mazy06/laminar-atlas'}]
   }

@@ -41,9 +41,9 @@ function datasetHead(){
  const sets=Object.values(windows2D);
  return `<div class="catalogHead"><div class="kicker">${L('Pancréas tumoral','Pancreatic cancer')} &nbsp; / &nbsp; ${L('Données spatiales','Spatial data')}</div>
  <h1>${L('Atlas des coupes','Tissue atlas')}</h1>
- <div class="collectionNav"><a class="explore" href="${labURL('xenium')}">${labTitle} ↗</a><a href="#xenium">Xenium <span>05</span></a><a href="#cosmx">CosMx <span>${rows.length}</span></a></div></div>
+ <div class="collectionNav"><a class="explore" href="${labURL('xenium')}">${labTitle} ↳</a><a href="#xenium">Xenium <span>05</span></a><a href="#cosmx">CosMx <span>${rows.length}</span></a></div></div>
  <section id="xenium" class="collection"><div class="groupHeading"><h2>Xenium</h2><p>${L('5 fenêtres de 4,47 mm² chacune','5 windows of 4.47 mm² each')} · ${N(sum(sets,'cells'))} ${L('cellules','cells')} · ${N(sum(sets,'encoded'))} ${L('transcrits encodés','encoded transcripts')}</p></div>
- <div class="windows">${sets.map(o=>`<a class="windowLink" href="${sectionUrl(o.id)}"><img src="./xenium/${o.id}.png" width="384" height="410" alt=""><b>${xeniumTitle(o.id)} <span aria-hidden="true">↗</span></b><small>${N(o.cells)} ${L('cellules','cells')}<br>${N(o.encoded)} ${L('transcrits encodés','encoded transcripts')}</small></a>`).join('')}</div>
+ <div class="windows">${sets.map(o=>`<a class="windowLink" href="${sectionUrl(o.id)}"><img src="./xenium/${o.id}.png" width="384" height="410" alt=""><b>${xeniumTitle(o.id)} <span aria-hidden="true">↳</span></b><small>${N(o.cells)} ${L('cellules','cells')}<br>${N(o.encoded)} ${L('transcrits encodés','encoded transcripts')}</small></a>`).join('')}</div>
  <p class="hint">${L('Couleurs Laminar par cellule. Ouvrez une coupe pour comparer le champ aux annotations de référence (10x) ou aux profils estimés à partir des ARN (Vérone).','Laminar colors per cell. Open a section to compare the field with reference labels (10x) or RNA-based profile estimates (Verona).')}</p></section>`
 }
 function sectionOptions(k){
@@ -555,7 +555,7 @@ function predictionPanel({xenium=false,key,update,repaint,locate,inspect,activat
   hotRegion=null;
   if(!regions.size){
    signFilter=null;
-   root.innerHTML=`<div class="gainEmpty">${L('Aucune zone testée dans ce champ pour cette analyse.','This analysis has no tested regions in this field.')} <a href="./${url('6_18',{pred:'ACTA2',gain})}">${L('Ouvrir le champ 6_18','Open field 6_18')} ↗</a></div>`;
+   root.innerHTML=`<div class="gainEmpty">${L('Aucune zone testée dans ce champ pour cette analyse.','This analysis has no tested regions in this field.')} <a href="./${url('6_18',{pred:'ACTA2',gain})}">${L('Ouvrir le champ 6_18','Open field 6_18')} ↳</a></div>`;
    return
   }
   if(!signs[signFilter])signFilter=null;
@@ -819,7 +819,7 @@ function predictionPanel({xenium=false,key,update,repaint,locate,inspect,activat
   const el=$('pairResult'),c=pair.center;
   const btn=$('compareHoods');
   btn.disabled=pair.pinned==null;
-  btn.textContent=L('Comparer les voisinages','Compare neighborhoods')+' ↗';
+  btn.textContent=L('Comparer les voisinages','Compare neighborhoods')+' ↳';
   for(const entry of $('pairList').children){
    const id=+entry.dataset.peer;
    entry.setAttribute('aria-pressed',String(pair.pinned===id));
@@ -907,7 +907,7 @@ function predictionPanel({xenium=false,key,update,repaint,locate,inspect,activat
   box.innerHTML=`<div class="pairTools"><button id="pairBack">← ${gain?regionTitle:L('Prédictions','Predictions')}</button><button id="pairFit">${L('Recadrer','Fit pairs')}</button></div>
    <div class="pairHead"><strong>${L('Comparaisons','Cell comparisons')} · ${labelId(c.id)}</strong>
    <small>${topics[topic]}${xenium?"":" · "+rankLabels.model[config.model]} · ${L('zone ','region ')}${c.zone}</small></div>
-   ${gain?'':`<button id="pairToMap">${L('Gain net de la zone','Regional net gain')} · ${c.zone} ↗</button>`}
+   ${gain?'':`<button id="pairToMap">${L('Gain net de la zone','Regional net gain')} · ${c.zone} ↳</button>`}
    <div class="pairSource"><b><i>A</i>${c.outcome==='mixed'?L('Centre · bilan mixte','Center · mixed results'):L('Centre sélectionné','Selected center')}</b><strong>${pairScore(c.score)}</strong><small>${condition}</small></div>
    ${analysisButtons}
    ${modeButtons('pairUnit',true)}
@@ -1005,10 +1005,10 @@ function predictionPanel({xenium=false,key,update,repaint,locate,inspect,activat
   if(effect||gain||topic==='ACTA2'&&Object.keys(rankParams(config)).length)$('predMethod').textContent=modelNote();
   const source=topic==='IGFBP7'||topic==='CALD1';
   $('labLink').href=source?labURL('sources',{gene:topic}):labURL(xenium?'xenium':'cosmx',{unit:k,...(xenium?{}:rankParams(config))});
-  $('labLink').textContent=(source?L('Comparer les fichiers','Compare files'):L('Comparer les zones et exporter','Compare regions and export'))+' ↗';
+  $('labLink').textContent=(source?L('Comparer les fichiers','Compare files'):L('Comparer les zones et exporter','Compare regions and export'))+' ↳';
   $('weightLink').hidden=topic!=='ACTA2'||!['4_13','6_4'].includes(k);
   $('weightLink').href=labURL('weights',{unit:k});
-  $('weightLink').textContent=L('Pondération · 1 024 D contre RVB','Weighting · 1,024 D vs RGB')+' ↗';
+  $('weightLink').textContent=L('Pondération · 1 024 D contre RVB','Weighting · 1,024 D vs RGB')+' ↳';
   $('rankForm').hidden=topic!=='ACTA2'||!gain;
   $('rankForm').innerHTML=topic==='ACTA2'?rankPickers(config,'rank-'):'';
   for(const el of $('rankForm').querySelectorAll('select'))el.onchange=()=>{
@@ -1027,7 +1027,7 @@ function predictionPanel({xenium=false,key,update,repaint,locate,inspect,activat
   $('predNav').hidden=!list.length;
   const available=records.length>0;
   $('predCount').innerHTML=available?`<b>${N(list.length)} / ${N(records.length)}</b> · ${xenium?L('coupe','section'):L('champ','field')} ${k}${!list.length?' · '+L('Aucun résultat dans cette catégorie.','No results in this category.'):''}`:
-  `<p>${L('Aucune prédiction conservée pour ce test dans ','No saved prediction for this test in ')}${k}.</p>`+(xenium?'':`<a href="./${url('5_16',{pred:topic})}">${L('Ouvrir un champ évalué','Open a tested field')} · 5_16 ↗</a>`);
+  `<p>${L('Aucune prédiction conservée pour ce test dans ','No saved prediction for this test in ')}${k}.</p>`+(xenium?'':`<a href="./${url('5_16',{pred:topic})}">${L('Ouvrir un champ évalué','Open a tested field')} · 5_16 ↳</a>`);
   $('predExplanation').textContent=rank?
    (xenium?L('Chaque paire compare deux centres tumoraux de la même zone, l’un proche d’un fibroblaste, l’autre éloigné. Le plus proche doit obtenir le score le plus élevé. ','Each pair compares two tumor centers in one region, one near a fibroblast and the other farther away. The closer one should score higher. '):L('Même zone. Le score doit être plus élevé pour le centre dont au moins un de ces voisins exprime ACTA2. ','Same region. The center with ACTA2 in at least one of these neighbors should rank higher. '))+
     L('La couleur résume les classements de chaque cellule. Ils sont tous corrects, tous faux ou mixtes. Un résultat mixte combine réussites et erreurs.','Colors summarize pair rankings for each cell. Mixed means at least one correct and one incorrect ranking.')+
@@ -1326,7 +1326,7 @@ async function openSection(k){
  <button id="showTypes">${L('Explorer les territoires','Explore territories')}</button><p class="hint">${L('Les données de cette fenêtre sont en 2D. La règle et le lasso utilisent les positions en µm.','This window contains 2D data. The ruler and lasso use positions in µm.')}</p>
  </div>
  <div class="panel" hidden id="layers"><h2>${L('Territoires','Territories')}</h2><p class="hint">${note} ${L('Survolez un profil ou cliquez pour l’isoler.','Hover over a profile or click to isolate it.')}</p><div id="xList"></div><button id="resetTypes">${L('Tout réafficher','Show all')}</button></div>
- <div class="panel" hidden id="section"><h2>${xeniumTitle(k)}</h2><p>2 048 × 2 184 µm · ${L('4,47 mm²','4.47 mm²')}</p><div id="xScores"></div><a href="${guideUrl(k)}">${L('Ouvrir cette coupe dans l’étude','Open this section in the study')} ↗</a></div>
+ <div class="panel" hidden id="section"><h2>${xeniumTitle(k)}</h2><p>2 048 × 2 184 µm · ${L('4,47 mm²','4.47 mm²')}</p><div id="xScores"></div><a href="${guideUrl(k)}">${L('Ouvrir cette coupe dans l’étude','Open this section in the study')} ↳</a></div>
  <div class="panel" hidden id="cell"><h2>${L('Inspecteur','Inspector')}</h2><div id="inspect"><p>${L('Cliquez dans une cellule pour la sélectionner.','Click inside a cell to select it.')}</p></div><div id="selection"></div></div></aside></div>`;
  $('panes').innerHTML=`<div class="pane"><div class="cap">${capText(k,o.cells,o.encoded,'✓ '+statusNames.encoded)}</div>
  <div class="film"><iframe id="laminar-original" title="${xeniumTitle(k)}"></iframe><canvas id="drawTool" hidden></canvas><div id="xScaleBar"><span></span><i></i></div><div class="busy">${L('Chargement','Loading')}…</div></div></div>`;
@@ -1585,7 +1585,7 @@ function saveSection(){
    <div class="cellActions"><button id="xFocus">${L('Voir le voisinage','View neighborhood')}</button>
    ${forecasts.canRead(k,c.j)?`<button id="xResult">${L('Voir le résultat','View result')}</button>`:''}</div>
    <div id="xRead" hidden><button type="button" id="xSingle">← ${L('Cellule seule','Cell only')}</button><label class="range">${L('Rayon entre centres','Center-to-center radius')}<output id="xDistance"></output><input id="xRadius" type="range" min="5" max="100" step="1" value="20"></label><div id="xNear"></div></div>
-   <dl><dt>X</dt><dd>${N(c.x,1)} µm</dd><dt>Y</dt><dd>${N(c.y,1)} µm</dd><dt>Laminar</dt><dd>${dot(c.color)} ${c.color}</dd><dt>${L('Transcrits','Transcripts')}</dt><dd>${N(c.n)}</dd></dl><p class="hint">${note} ${L('Coordonnées locales de la fenêtre.','Local window coordinates.')}</p><p class="hint">${unavailable} <a id="cosExample" href="./${url('6_4',{mode:'3d'})}">${L('Autre échantillon en 3D','Different sample in 3D')} · CosMx 6_4 ↗</a></p>`;
+   <dl><dt>X</dt><dd>${N(c.x,1)} µm</dd><dt>Y</dt><dd>${N(c.y,1)} µm</dd><dt>Laminar</dt><dd>${dot(c.color)} ${c.color}</dd><dt>${L('Transcrits','Transcripts')}</dt><dd>${N(c.n)}</dd></dl><p class="hint">${note} ${L('Coordonnées locales de la fenêtre.','Local window coordinates.')}</p><p class="hint">${unavailable} <a id="cosExample" href="./${url('6_4',{mode:'3d'})}">${L('Autre échantillon en 3D','Different sample in 3D')} · CosMx 6_4 ↳</a></p>`;
    $('xSingle').onclick=single;
    if($('xResult'))$('xResult').onclick=()=>{leaveNear(true);forecasts.select(c.j)};
    single();
@@ -1686,9 +1686,9 @@ function renderStudy(){
  const init=Object.hasOwn(src,q.get('unit'))?q.get('unit'):'*';
  const unitKeys=Object.keys(src);
  $('labMain').innerHTML=`<div class="labIntro"><h2>${cos?L('ACTA2 dans le voisinage','ACTA2 in the neighborhood'):L('Proximité des fibroblastes','Fibroblast proximity')}</h2>
-  <a href="../etude-v1.html${url('')}#${cos?'cosmx80':'interfaces'}">${L('Lire l’étude','Read the study')} ↗</a></div>
+  <a href="../etude-v1.html${url('')}#${cos?'cosmx80':'interfaces'}">${L('Lire l’étude','Read the study')} ↳</a></div>
   <p>${cos?L('Les modèles RVB et 1 024 D incluent les mêmes contrôles. L’appariement porte sur le nombre de voisins fibroblastiques à 20 µm. ACTA2 reste visible par Laminar. Les 23 champs réservés sont maintenant évalués. À effectif égal, 268 des 297 zones contiennent des paires comparables.','The RGB and 1,024 D models use the same controls. Matching uses the number of fibroblast-like neighbors within 20 µm. Laminar still sees ACTA2. The 23 reserved fields are now scored. Matching on neighbor counts leaves comparable pairs in 268 of 297 regions.'):L('Dans une même zone, la cellule tumorale proche d’un fibroblaste doit obtenir le score le plus élevé. Chaque point compare le modèle de référence au modèle enrichi des couleurs Laminar.','In each region the tumor cell closer to a fibroblast should rank higher. Each point compares the baseline with the model using Laminar colors.')}</p>
-  ${cos?`<div class="weightLinks"><a href="${labURL('tables',{table:'CosMx/rgb-297'})}">${L('Test des couleurs · 297 zones','Color test · 297 regions')} ↗</a><a href="${labURL('tables',{table:'CosMx/ido1-80'})}">${L('IDO1 · comptages par zone','IDO1 · counts by region')} ↗</a></div>`:''}
+  ${cos?`<div class="weightLinks"><a href="${labURL('tables',{table:'CosMx/rgb-297'})}">${L('Test des couleurs · 297 zones','Color test · 297 regions')} ↳</a><a href="${labURL('tables',{table:'CosMx/ido1-80'})}">${L('IDO1 · comptages par zone','IDO1 · counts by region')} ↳</a></div>`:''}
   <div class="labFields">${cos?rankPickers(config,'lab-'):''}
    ${cos?pick('labBatch',L('Série','Series'),Object.fromEntries(batches.map((v,i)=>[i,v]))):''}
    ${cos?pick('labSlide',slide,Object.fromEntries([...new Set(Object.keys(src).map(k=>k.split('_')[0]))].map(k=>[k,k]))):''}
@@ -1727,7 +1727,7 @@ function renderStudy(){
   filtered.sort((a,b)=>a[sort]==null&&b[sort]!=null?1:b[sort]==null&&a[sort]!=null?-1:(reverse?-1:1)*cmp(a[sort]??'',b[sort]??'')||cmp(a.k,b.k)||cmp(a.zone,b.zone));
   $('labRows').innerHTML=`<table><thead><tr>${Object.entries(headers).map(([k,t])=>`<th aria-sort="${sort===k?(reverse?'descending':'ascending'):'none'}"><button data-order="${k}">${t}${sort===k?(reverse?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${filtered.map((r,i)=>{
    const scored=r.net!=null;
-   return `<tr data-row="${i}" data-balance="${r.sign}"><td><a href="${link(r)}">${r.k} ↗</a></td><td>${r.zone}</td><td>${N(r.total)}</td>${scored?`<td>${labSigned(r.net,0)}</td><td>${labSigned(r.points)}</td><td>${N(r.ref,2)}</td><td>${N(r.post,2)}</td><td>${N(r.corrected)}</td><td>${N(r.introduced)}</td><td>${N(r.unchanged)}</td>`:`<td colspan="7">${signs[r.sign]}</td>`}</tr>`
+   return `<tr data-row="${i}" data-balance="${r.sign}"><td><a href="${link(r)}">${r.k} ↳</a></td><td>${r.zone}</td><td>${N(r.total)}</td>${scored?`<td>${labSigned(r.net,0)}</td><td>${labSigned(r.points)}</td><td>${N(r.ref,2)}</td><td>${N(r.post,2)}</td><td>${N(r.corrected)}</td><td>${N(r.introduced)}</td><td>${N(r.unchanged)}</td>`:`<td colspan="7">${signs[r.sign]}</td>`}</tr>`
   }).join('')}</tbody></table>`;
   $('labRows').scrollTop=0;
   for(const b of $('labRows').querySelectorAll('button'))b.onclick=()=>{reverse=sort===b.dataset.order?!reverse:false;sort=b.dataset.order;table()};
@@ -1833,7 +1833,7 @@ function labWeights(){
  }).join('')}</div></div>
  <div><h3>${L('Le poids des petites zones','The weight of small regions')}</h3><p>${intro}</p>
  <div id="weightRegion" aria-live="polite"></div></div></div>
- <section class="weightBlock"><div class="labIntro"><h2>${L('Quand les mêmes centres reviennent','When the same centers recur')}</h2><a href="${go(focus)}">${L('Voir la zone','View region')} ${focus} ↗</a></div>
+ <section class="weightBlock"><div class="labIntro"><h2>${L('Quand les mêmes centres reviennent','When the same centers recur')}</h2><a href="${go(focus)}">${L('Voir la zone','View region')} ${focus} ↳</a></div>
  <p>${summary}</p>
  <p>${L('Si chacun des ','Giving each of the ')}${base.unique_centers}${L(' centres compte une seule fois, le gain atteint ',' centers equal weight gives a gain of ')}<strong>${txt(perCenter)} pt</strong>. ${L('On calcule d’abord le gain parmi les comparaisons de chaque centre, puis la moyenne entre centres. Ce calcul de sensibilité inclut les deux membres de chaque paire.','First average over each center’s own comparisons, then average across centers. This sensitivity check includes both endpoints of every pair.')}</p>
  <div class="weightGrid">
@@ -1855,11 +1855,11 @@ function labWeights(){
  <p>${L('Dans chaque zone de 128 µm de côté, on compare les centres PanCK élevés à nombre égal de voisins de profil fibroblastique dans un rayon de 20 µm. Un centre est positif si au moins un de ces voisins contient au moins un transcrit ACTA2. Les profils sont estimés. Chaque paire oppose un centre positif et un négatif.','Within each 128 µm square, PanCK-high centers are matched on fibroblast-like neighbor count within 20 µm. A center is positive if at least one such neighbor contains at least one ACTA2 transcript. Profiles are estimated. Each pair includes one positive and one negative center.')}</p>
  <p>${L('Gain local = 100 × (corrections − erreurs introduites) / nombre de paires. Pour la moyenne par zone, chaque gain local est divisé par le nombre de zones. Pour la moyenne par paire, chaque gain local est multiplié par la part des paires de sa zone. On additionne les contributions sans arrondir.','Local gain = 100 × (corrections − errors introduced) / pair count. For the region mean each local gain is divided by the number of regions. For the pair mean each local gain is multiplied by its region’s share of pairs. Contributions are summed before rounding.')}</p>
  <p class="hint">${L('Scores archivés hors fichier d’apprentissage, entraînement limité aux centres ayant au moins un voisin fibroblastique. ACTA2 est exclu des contrôles ARN et reste présent dans l’entrée de Laminar. Aucun réentraînement.','Archived scores held out by file. Training was restricted to centers with at least one fibroblast-like neighbor. RNA controls exclude ACTA2, which remains in the Laminar input. No refitting.')}</p>
- <div class="weightLinks">${Object.entries(weightTitles).map(([k,t])=>`<a href="${archive(k)}">${t} ↗</a>`).join('')}</div></section>`;
+ <div class="weightLinks">${Object.entries(weightTitles).map(([k,t])=>`<a href="${archive(k)}">${t} ↳</a>`).join('')}</div></section>`;
  function showRegion(z){
   const r=regions.find(s=>s.zone===z),pieces=local('strata').filter(h=>h.zone===z);
   for(const btn of $('weightPlot').children)btn.setAttribute('aria-pressed',String(btn.dataset.zone===z));
-  $('weightRegion').innerHTML=`<div class="labIntro"><h3>${zoneLabel} ${z} · ${sign(r.delta_pp)} pt</h3><a href="${go(z)}">${L('Voir sur la coupe','View on section')} ↗</a></div>
+  $('weightRegion').innerHTML=`<div class="labIntro"><h3>${zoneLabel} ${z} · ${sign(r.delta_pp)} pt</h3><a href="${go(z)}">${L('Voir sur la coupe','View on section')} ↳</a></div>
    <p>${centerLabel} · ${r.centers} &nbsp; ${pairLabel} · ${r.pairs}<br>${L('Bons classements','Correct rankings')} · ${L('RVB','RGB')} (${r.rgb_correct}/${r.pairs}) → 1 024 D (${r.vector_correct}/${r.pairs})</p>
    <p>${L('Poids dans la moyenne','Weight in mean')} · ${N(100/base.zones,2)} % → ${N(100*r.pairs/base.pairs,2)} %</p>
    ${table([L('Voisins fibro.','Fib. neighbors'),L('Centres + × −','Centers + × −'),pairLabel,L('Solde','Net')],pieces.map(h=>[h.n_fib,h.positive+' × '+h.negative,h.pairs,txt(h.net)]))}
@@ -1872,12 +1872,12 @@ function labWeights(){
   const id=$('omitCell').value,o=omits.find(x=>x.omit_center===id),r=people.find(x=>x.center===id),u=reused.find(x=>x.id===id);
   $('weightCenter').innerHTML=`${compare(o)}<p>${links([id])} · ${L('solde retiré','net removed')} ${txt(u.net)} / ${o.pairs_removed}<br>
    ${L('Voisins de profil fibroblastique','Fibroblast-like neighbors')} · ${r.fib} / ${r.neighbors}<br>
-   ACTA2+ · ${links(r.act_fib_ids.split('|'))||'0'}</p><a href="${one(id,true)}">${L('Examiner le voisinage','Inspect neighborhood')} ↗</a>${!six&&['3917','3951'].includes(id)?`<p><a href="${labURL('case3917',{center:id})}">${L('Analyser les dix classements','Inspect all ten rankings')} ↗</a></p>`:''}`
+   ACTA2+ · ${links(r.act_fib_ids.split('|'))||'0'}</p><a href="${one(id,true)}">${L('Examiner le voisinage','Inspect neighborhood')} ↳</a>${!six&&['3917','3951'].includes(id)?`<p><a href="${labURL('case3917',{center:id})}">${L('Analyser les dix classements','Inspect all ten rankings')} ↳</a></p>`:''}`
  };
  $('omitNeighbor').onchange=()=>{
   const id=$('omitNeighbor').value,o=neighbors.find(x=>x.neighbor===id);
   $('weightNeighbor').innerHTML=`${compare(o)}<p>${links([id])} · ${L('solde retiré','net removed')} ${txt(o.net_removed)} / ${o.pairs_removed}<br>
-   ${L('Centres positifs concernés','Affected positive centers')} · ${o.distinct_centers}<br>${links(o.centers.split('|'))}</p><a href="${one(id)}">${L('Voir la cellule en 3D','View cell in 3D')} ↗</a>`
+   ${L('Centres positifs concernés','Affected positive centers')} · ${o.distinct_centers}<br>${links(o.centers.split('|'))}</p><a href="${one(id)}">${L('Voir la cellule en 3D','View cell in 3D')} ↳</a>`
  };
  showRegion(initial);$('omitCell').onchange();$('omitNeighbor').onchange()
 }
@@ -1914,7 +1914,7 @@ function labCase(){
  const keyLabel=L('Centre','Center'),region=L('Zones','Regions'),pairsLabel=L('Paires','Pairs');
  const exportNames={rank:L('Scores des centres','Center scores'),pairs:L('Scores des comparateurs','Comparator scores'),positive:L('Voisinages','Neighborhoods'),holdouts:L('Fichiers exclus','Excluded files'),frequency:L('Fréquences','Frequencies'),aggregate:L('Autres champs','Other fields'),distance:L('Contexte local','Local context')};
  $('labMain').innerHTML=`<div class="labIntro"><h2>${L('ACTA2 · Pourquoi le classement s’inverse','ACTA2 · Why the ranking reverses')}</h2>
-  <a href="${labURL('weights',{unit:'4_13'})}">${L('Pondération du champ 4_13','Field 4_13 weighting')} ↗</a></div>
+  <a href="${labURL('weights',{unit:'4_13'})}">${L('Pondération du champ 4_13','Field 4_13 weighting')} ↳</a></div>
   <div class="weightTabs caseTabs">${cases.map(r=>`<a href="${labURL('case3917',{center:r.center})}" ${r.center===id?'aria-current="page"':''}>${r.field} · #${r.center}</a>`).join('')}</div>
   <p>${intro[id]}</p>
   <div id="labStats" class="weightStats">${mk(L('Zone','Region'),c.zone)}${mk(models.C,hits('C'))}${mk(models.R5,hits('R5'))}${mk('1 024 D · λ 5',hits('V5'))}${mk('1 024 D · λ 50',hits('V50'))}${mk(L('Solde à λ 5','Net at λ 5'),labSigned(+c.net,0))}</div>
@@ -1928,14 +1928,14 @@ function labCase(){
     </div><div class="caseLegend"><span>✓ ${yes}</span><span>× ${no}</span></div>
     <p class="hint">${L('λ règle la pénalisation des coefficients du classifieur. Le réglage principal est 5. Les valeurs 50, 500 et 5 000 étaient déjà archivées. Les contrôles sont communs. Les deux représentations viennent de Laminar.','λ controls the classifier coefficient penalty. The primary setting is 5. Settings 50, 500 and 5,000 were already archived. Both Laminar representations use the same controls.')}</p>
    </div>
-   <div><div class="labIntro"><h3>${keyLabel} #${id} · ${c.field}</h3><a href="${one(id)}">${L('Fiche 3D','3D detail')} ↗</a></div>
+   <div><div class="labIntro"><h3>${keyLabel} #${id} · ${c.field}</h3><a href="${one(id)}">${L('Fiche 3D','3D detail')} ↳</a></div>
     <p>${L('Seul voisin de profil fibroblastique dans les 20 µm','Only fibroblast-like neighbor within 20 µm')} · <a href="${one(c.neighbor)}">#${c.neighbor}</a> · ${N(c.neighbor_distance_um,2)} µm.<br>
     ${L('Transcrits ACTA2 de ce voisin','ACTA2 transcripts in this neighbor')} · ${c.act_fib} · ${c.spots_um.split('|').map(v=>N(v,2)+' µm').join(' / ')} ${L('du centre.','from the center.')}</p>
-    <a class="caseHood" href="${one(id,true)}">${L('Voir le voisinage à 20 µm','View the 20 µm neighborhood')} ↗</a>
+    <a class="caseHood" href="${one(id,true)}">${L('Voir le voisinage à 20 µm','View the 20 µm neighborhood')} ↳</a>
     <div id="caseScores" aria-live="polite"></div>
    </div>
   </div>
-  <section class="weightBlock"><div class="labIntro"><h2>${L('La sensibilité au réglage','Sensitivity to the classifier setting')}</h2><a href="${labURL('lambda',{file:c.field.split('_')[0],set:'all'})}">${L('Comparer λ par lame','Compare λ by slide')} ↗</a></div>
+  <section class="weightBlock"><div class="labIntro"><h2>${L('La sensibilité au réglage','Sensitivity to the classifier setting')}</h2><a href="${labURL('lambda',{file:c.field.split('_')[0],set:'all'})}">${L('Comparer λ par lame','Compare λ by slide')} ↳</a></div>
    <div class="pilotColumns"><div><h3>${L('3917 · dix paires, une cellule positive','3917 · ten pairs, one positive center')}</h3>
    <p>${L('À λ 5, le score de 3917 vaut 2,299. Les dix comparateurs sans signal cible obtiennent de 2,334 à 3,969. À λ 50, le score de 3917 se situe juste au-dessus de leur médiane. Cinq classements redeviennent corrects. À λ 500 et 5 000, neuf le sont.','At λ 5, 3917 scores 2.299. The ten comparators without the target signal score between 2.334 and 3.969. At λ 50, 3917 scores just above their median and five rankings become correct. At λ 500 and 5,000, nine are correct.')}</p>
    <p>${L('Pour le fichier 4, la validation interne sur les autres fichiers avait retenu λ 50 pour le vecteur et λ 5 pour les RVB. En excluant en plus, tour à tour, chacun des sept autres fichiers de l’apprentissage, le vecteur à λ 5 garde zéro à trois réussites contre huit à neuf pour les RVB.','For file 4, internal validation on other files had selected λ 50 for the vector and λ 5 for RGB. When each of the other seven files is also excluded from training in turn, the vector at λ 5 retains zero to three correct rankings versus eight to nine with RGB.')}</p></div>
@@ -1962,7 +1962,7 @@ function labCase(){
   $('caseScores').innerHTML=`<h3>#${id} (+) · #${p.negative} (−)</h3>
   ${tab([L('Modèle','Model'),'#'+id,'#'+p.negative,L('Écart','Gap')],Object.keys(models).map(t=>[metric(t),three(rank[t].score),three(p[t]),`<span class="weightDelta" data-dir="${Math.sign(+p['margin_'+t])}">${labSigned(+p['margin_'+t],3)}</span>`]))}
   <p class="hint">${L('Scores bruts à comparer sur une même ligne. Un écart positif signifie que le centre est bien classé. Les échelles diffèrent selon le modèle.','Compare raw scores within a row. A positive gap means the pair ranks correctly. Models have different score scales.')}</p>
-  <a id="openCasePair" href="${openPair(p.negative)}">${L('Comparer ces voisinages à λ 5','Compare these neighborhoods at λ 5')} ↗</a>`;
+  <a id="openCasePair" href="${openPair(p.negative)}">${L('Comparer ces voisinages à λ 5','Compare these neighborhoods at λ 5')} ↳</a>`;
   history.replaceState(null,'',labURL('case3917',{center:id,peer:p.negative}))
  }
  for(const btn of $('caseMatrix').querySelectorAll('button'))btn.onclick=()=>pick(peers.find(p=>p.negative===btn.dataset.cmp));
@@ -2000,10 +2000,10 @@ function labLambda(){
   const c=trials.filter(t=>t.key===id),v=c.find(t=>t.reference==='R5'&&t.model==='V5');
   return [`<button type="button" data-trial="${id}">${sets[id]}</button>`,v.zones,N(v.pairs),percent(v.before),percent(v.after),signed(v.gain_pp),signed(c[0].gain_pp),signed(c[1].gain_pp)];
  });
- $('labMain').innerHTML=`<div class="labIntro"><h2>${head}</h2><a href="${labURL('case3917')}">${L('Revoir la cellule 3917','Revisit cell 3917')} ↗</a></div>
+ $('labMain').innerHTML=`<div class="labIntro"><h2>${head}</h2><a href="${labURL('case3917')}">${L('Revoir la cellule 3917','Revisit cell 3917')} ↳</a></div>
   <p>${L('Sur les 23 champs réservés, les 1 024 dimensions à λ = 5 classent mieux les paires que les trois couleurs. Passer à λ = 50 fait perdre 3,36 points par zone. La validation interne en fait perdre 1,00.','On the 23 held-out fields, the 1,024 dimensions at λ = 5 rank pairs better than the three colors. Moving to λ = 50 costs 3.36 points per region. Internal selection costs 1.00 point.')}</p>
   <div id="lambdaTrials">${tab([L('Série','Set'),region,pair,L('RVB · λ 5','RGB · λ 5'),'1 024 D · λ 5',L('Δ vs RVB','Δ vs RGB'),'λ 50 − λ 5',chosen+' − λ 5'],trialRows)}</div>
-  <p class="hint">${L('Taux de classement correct, à poids égal par zone. Les trois écarts sont en points. Les deux derniers comparent les réglages du classifieur à 1 024 dimensions. ACTA2 reste visible par Laminar.','Correct ranking rates with equal weight per region. Differences are percentage points. The last two columns compare penalties for the 1,024-dimensional classifier. Laminar still sees ACTA2.')} <a href="${referenceLink}">${L('Voir les 135 nouvelles zones','Explore the 135 new regions')} ↗</a></p>
+  <p class="hint">${L('Taux de classement correct, à poids égal par zone. Les trois écarts sont en points. Les deux derniers comparent les réglages du classifieur à 1 024 dimensions. ACTA2 reste visible par Laminar.','Correct ranking rates with equal weight per region. Differences are percentage points. The last two columns compare penalties for the 1,024-dimensional classifier. Laminar still sees ACTA2.')} <a href="${referenceLink}">${L('Voir les 135 nouvelles zones','Explore the 135 new regions')} ↳</a></p>
   <div class="labFields lambdaOptions">${labSelect('lambdaSet',L('Population','Population'),sets,sample)}${labSelect('lambdaAxis',L('Lecture du graphique','Chart metric'),measures,axis)}
    <button id="lambdaExport">↓ ${L('Résultats par fichier','Results by file')} · CSV</button></div>
   <div id="labStats" aria-live="polite"></div>
@@ -2028,7 +2028,7 @@ function labLambda(){
    }))}
   </section>
   <section class="weightBlock"><h3>${L('Pourquoi 297 zones dans le test des couleurs et 268 ici ?','Why are there 297 regions in the color test and 268 here?')}</h3>
-   <p>${L('Le test initial compare tous les centres de statuts opposés dans chaque zone. Hors fichier, ajouter les couleurs à la référence porte l’AUC moyenne de 0,5932 à 0,6906 sur 297 zones. Ici, on impose aussi le même nombre de voisins de profil fibroblastique et on utilise les contrôles de la comparaison à 1 024 dimensions. Il reste 268 zones. Les gains des deux tests ne s’additionnent pas.','The initial test compares all opposite-status centers within each region. With one file held out at a time, adding color raises mean AUC from 0.5932 to 0.6906 over 297 regions. Here we also match on fibroblast-like neighbor count and use the controls of the 1,024-dimensional comparison. That leaves 268 regions. The gains from the two tests cannot be added.')} <a href="${labURL('tables',{table:'CosMx/rgb-297'})}">${L('AUC par zone','AUC by region')} ↗</a></p>
+   <p>${L('Le test initial compare tous les centres de statuts opposés dans chaque zone. Hors fichier, ajouter les couleurs à la référence porte l’AUC moyenne de 0,5932 à 0,6906 sur 297 zones. Ici, on impose aussi le même nombre de voisins de profil fibroblastique et on utilise les contrôles de la comparaison à 1 024 dimensions. Il reste 268 zones. Les gains des deux tests ne s’additionnent pas.','The initial test compares all opposite-status centers within each region. With one file held out at a time, adding color raises mean AUC from 0.5932 to 0.6906 over 297 regions. Here we also match on fibroblast-like neighbor count and use the controls of the 1,024-dimensional comparison. That leaves 268 regions. The gains from the two tests cannot be added.')} <a href="${labURL('tables',{table:'CosMx/rgb-297'})}">${L('AUC par zone','AUC by region')} ↳</a></p>
   </section>
   <section class="weightBlock"><h3>${L('Protocole et limites','Design and limitations')}</h3>
   <p>${L('Sur 80 champs, 77 contiennent une paire comparable, dont 21 des 23 champs réservés. Le réglage initial est λ = 5. Les filtres par effectif et le retrait de 4_13 portent sur les 57 champs historiques. Chaque paire oppose deux centres PanCK élevés de la même zone, à nombre égal de voisins de profil fibroblastique dans les 20 µm. Le score doit être supérieur pour celui dont au moins un tel voisin contient ACTA2. Les paires peuvent partager des cellules.','Of 80 fields, 77 contain a comparable pair, including 21 of the 23 held-out fields. The initial setting is λ = 5. Count filters and the exclusion of 4_13 apply to the historical 57 fields. Each pair matches two PanCK-high centers from one region with equal counts of fibroblast-like neighbors within 20 µm. The center with ACTA2 in at least one such neighbor should score higher. Pairs can share cells.')}</p>
@@ -2093,7 +2093,7 @@ function labSources(){
  const table=(headers,data)=>`<div class="labScroll" tabindex="0"><table><thead><tr>${headers.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${data.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${headers[i]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
  const columns=[L('Champs','Fields'),L('Zones','Regions'),L('Voisinages','Neighborhoods'),L('Centre ×1','Center ×1'),L('Centre ×10','Center ×10'),L('Centre et voisins ×10','Center and neighbors ×10'),L('Δ vs ×1','Δ vs ×1'),L('Δ vs ×10','Δ vs ×10')];
  const line=r=>[r.fields,r.zones,N(+r.neighborhoods),pct(r.center_pct),pct(r.center10_pct),pct(r.L_pct),delta(r.change_pp),delta(r.vs_center10_pp)];
- $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Quel profil cellulaire fournit le plus de transcrits ?','Which cell profile contributes the most transcripts?')}</h2><a href="${labURL('tables',{table:'CosMx/source-decisions-80'})}">${L('Décisions par cellule','Cell-level decisions')} ↗</a></div>
+ $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Quel profil cellulaire fournit le plus de transcrits ?','Which cell profile contributes the most transcripts?')}</h2><a href="${labURL('tables',{table:'CosMx/source-decisions-80'})}">${L('Décisions par cellule','Cell-level decisions')} ↳</a></div>
  <p>${L('Dans un rayon de 20 µm, on additionne les transcrits du gène par profil estimé, en excluant la cellule centrale. On compare la prédiction de Laminar à ce comptage dans les voisinages où plusieurs profils contribuent et où un profil domine sans égalité.','Within 20 µm, we count transcripts of the gene by estimated profile, excluding the center cell. We compare Laminar predictions with those counts in neighborhoods where several profiles contribute and one profile leads outright.')}</p>
  <div class="labFields">${labSelect('sourcesSet',L('Série','Set'),choices,start('set',choices,'remaining'))}${labSelect('sourcesGene',L('Détail par gène','Gene details'),genes,start('gene',genes,'IGFBP7'))}<button id="sourcesCSV">↓ ${L('Résultats par fichier','Results by file')} · CSV</button></div>
  <section aria-live="polite"><div id="sourcesTotal"></div>
@@ -2112,7 +2112,7 @@ function labSources(){
   $('sourcesTitle').textContent=gene+' · '+choices[batch];
   $('sourcesFiles').innerHTML=table([L('Fichier','File'),...columns],sel.filter(r=>r.gene===gene&&r.file!=='all').map(r=>[r.file,...line(r)]));
   const k=({remaining:'6_1',previous:'1_5',total:'6_1',remaining_no6:'1_14',initial:'1_5'})[batch];
-  const link=$('sourcesMap');link.href='./'+url(k,{pred:gene});link.textContent=L('Explorer le champ ','Explore field ')+k+' ↗';
+  const link=$('sourcesMap');link.href='./'+url(k,{pred:gene});link.textContent=L('Explorer le champ ','Explore field ')+k+' ↳';
   link.hidden=!Object.values(window.neighborStudy[k].sources).some(r=>r[gene]);
   history.replaceState(null,'',labURL('sources',{set:batch,gene}))
  }
@@ -2150,7 +2150,7 @@ async function labArchive(){
  };
  const title=k=>{const code=k.split('/')[1];return tablesTitle[code]||code.replaceAll('_',' ').replaceAll('-',' · ')};
  const main=$('labMain');
- main.innerHTML=`<div class="labIntro"><h2>${L('Données des figures','Figure data')}</h2><a id="labGuide">${L('Voir dans l’étude','View in study')} ↗</a></div>
+ main.innerHTML=`<div class="labIntro"><h2>${L('Données des figures','Figure data')}</h2><a id="labGuide">${L('Voir dans l’étude','View in study')} ↳</a></div>
   <p>${L('Les noms de colonnes et les codes d’origine sont conservés. Une case vide indique une valeur absente. Les résultats proviennent de plusieurs analyses, avec des populations et des critères différents.','Original column names and codes are preserved. Empty values are missing. These analyses use different populations and criteria.')}</p>
   <p id="tableNote" class="hint" hidden></p>
   <div class="labFields tableFields">
@@ -2246,7 +2246,7 @@ function pilotCompleted(records){
  };
  const tab=(heads,lines)=>`<table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${lines.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${heads[i]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const link=r=>`/${url(r.key,{pred:'ACTA2',gain:'points',region:r.zone,model:'RV',inputs:'controls_only'})}`;
- $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Que reste-t-il du gain sans ACTA2 ?','How much of the gain remains without ACTA2?')}</h2><a href="/Suivi_pilote_ACTA2.html${url('')}">${L('Bilan du pilote','Pilot results')} ↗</a></div>
+ $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Que reste-t-il du gain sans ACTA2 ?','How much of the gain remains without ACTA2?')}</h2><a href="/Suivi_pilote_ACTA2.html${url('')}">${L('Bilan du pilote','Pilot results')} ↳</a></div>
   <p>${L('Les mêmes 424 paires ont été classées deux fois, avec et sans ACTA2 dans les trois champs de test. Chaque zone a le même poids dans l’analyse prévue. L’avantage des 1 024 dimensions sur leur projection en trois couleurs diminue et varie selon le champ.','The same 424 pairs were ranked twice, with and without ACTA2 in the three test fields. Each region has equal weight in the planned analysis. The advantage of the 1,024 dimensions over their three-color projection shrinks and varies by field.')}</p>
   <div class="labFields maskTools">${labSelect('pilotKey',field,keys,selected)}
    ${labSelect('pilotUnit',L('Poids égal pour chaque','Equal weight per'),{region:L('Zone · analyse principale','Region · primary analysis'),pair:L('Paire · sensibilité','Pair · sensitivity')},q.get('weight')==='pair'?'pair':'region')}
@@ -2266,7 +2266,7 @@ function pilotCompleted(records){
   </section>
   <section class="weightBlock"><h3>${L('6_11 · trois classements perdus','6_11 · three lost rankings')}</h3>
    <p>${L('Sur les 42 paires, les couleurs conservent leurs 17 classements corrects. Le vecteur passe de 25 à 22. Une erreur apparaît en A03 pour la paire 721 / 621. En B01, les centres 1255 et 1319 passent tous deux derrière le même comparateur, la cellule 1488. Ces deux changements partagent donc une cellule.','Across 42 pairs, RGB retains its 17 correct rankings. The vector goes from 25 to 22. One new error occurs in A03 for pair 721 / 621. In B01, centers 1255 and 1319 both fall behind the same comparator, cell 1488. These two changes therefore share one cell.')}</p>
-   <div class="weightLinks">${['A03','B01'].map(z=>`<a href="${link({key:'6_11',zone:z})}">${L('Avant retrait','Before removal')} · 6_11 / ${z} ↗</a>`).join('')}</div>
+   <div class="weightLinks">${['A03','B01'].map(z=>`<a href="${link({key:'6_11',zone:z})}">${L('Avant retrait','Before removal')} · 6_11 / ${z} ↳</a>`).join('')}</div>
   </section>
   <section class="weightBlock"><h3>${L('Résultats par zone','Regional results')}</h3><p class="hint">${L('Toutes les zones de la sélection figurent ici. Les liens ouvrent la coupe avant retrait. Les taux indiquent la part des paires bien classées. Les écarts sont exprimés en points.','All selected regions appear here. Links open the original, unmasked map. Rates describe correct rankings. Differences are percentage points.')}</p>
    <div id="pilotRows" class="labScroll maskRows" tabindex="0"></div></section>
@@ -2275,7 +2275,7 @@ function pilotCompleted(records){
     <p>${L('Les 272 centres appariés ont un profil PanCK élevé. Chaque paire oppose deux centres de la même zone avec autant de voisins de profil fibroblastique à 20 µm. Un seul centre a au moins un tel voisin exprimant ACTA2 selon les données initiales.','The 272 matched centers are PanCK-high. Each pair compares two centers from the same region with equal counts of fibroblast-like neighbors within 20 µm. Only one has such a neighbor expressing ACTA2 in the original data.')}</p></div>
     <div><p>${L('On a retiré 3 167 transcrits ACTA2 sur 4 028 759, dont 764 sans cellule assignée. Les quantités d’ARN de contrôle excluent ACTA2 dans les deux conditions. Les mêmes classifieurs à λ = 5 ont été appliqués après huit décalages par champ.','We removed 3,167 ACTA2 transcripts out of 4,028,759, including 764 unassigned transcripts. Control RNA counts exclude ACTA2 in both conditions. The same classifiers at λ = 5 were applied after eight offsets per field.')}</p>
     <p>${L('L’apprentissage utilise les champs initiaux hors fichier testé et conserve ACTA2 dans les représentations. Le retrait peut modifier les groupes de transcrits traités ensemble. Ces trois champs ciblés, issus de deux fichiers, ne permettent pas de conclure que la prédiction est indépendante d’ACTA2.','Training uses initial fields outside the test file and retains ACTA2 in the embeddings. Removal can change which transcripts are processed together. These three selected fields from two files cannot establish ACTA2-independent prediction.')}</p></div></div>
-   <div class="weightLinks"><a href="${labURL('lambda',{set:'complete'})}">${L('Analyse des 80 champs','80-field analysis')} ↗</a><a href="${labURL('weights',{unit:'6_4'})}">${L('Pondération dans 6_4','Weighting in 6_4')} ↗</a></div></section>`;
+   <div class="weightLinks"><a href="${labURL('lambda',{set:'complete'})}">${L('Analyse des 80 champs','80-field analysis')} ↳</a><a href="${labURL('weights',{unit:'6_4'})}">${L('Pondération dans 6_4','Weighting in 6_4')} ↳</a></div></section>`;
  const plot=$('maskPlot'),pick=$('pilotKey'),unit=$('pilotUnit'),omit=$('maskOmit');
  const axis=v=>50+v*250;
  const groupKeys=[...fields,'*'];
@@ -2307,7 +2307,7 @@ function pilotCompleted(records){
   const keep=omit.dataset.group===key&&g.some(r=>r.id===omit.value)?omit.value:g.find(r=>r.id==='6_4/C01')?.id||g[0].id;omit.dataset.group=key;
   omit.innerHTML=options(Object.fromEntries(g.map(r=>[r.id,r.key+' · '+r.zone+' · '+r.n+L(' paires',' pairs')])),keep);impact();
   $('pilotRows').innerHTML=tab([field,zone,pairs,rgb+' · '+before,vector+' · '+before,'Δ '+before,rgb+' · '+after,vector+' · '+after,'Δ '+after,change],
-   g.map(r=>[`<a href="${link(r)}">${r.key} ↗</a>`,r.zone,r.n,pct(r.a),pct(r.b),mark(r.b-r.a),pct(r.c),pct(r.d),mark(r.d-r.c),mark(r.d-r.c-r.b+r.a)]));
+   g.map(r=>[`<a href="${link(r)}">${r.key} ↳</a>`,r.zone,r.n,pct(r.a),pct(r.b),mark(r.b-r.a),pct(r.c),pct(r.d),mark(r.d-r.c),mark(r.d-r.c-r.b+r.a)]));
   history.replaceState(null,'',labURL('pilot',{pilot:key,weight:unit.value}));
  }
  $('pilotExport').onclick=()=>{
@@ -2328,14 +2328,14 @@ function pilotComparison(){
  const visible=labURL('tables',{table:'CosMx/poids-acta2'});
  const main=L('À nombre égal de voisins, la moyenne par zone favorise les 1 024 dimensions de 1,76 point sur les 145 zones évaluables. Elle vaut +2,25 points sur les 117 zones initiales et −0,30 sur les 28 ajoutées. Retirer ACTA2 des contrôles seuls ne modifie aucun des 2 435 classements RVB ou vectoriels.','At equal neighbor counts, the average across 145 evaluable regions favors 1,024 dimensions by 1.76 points. This changes from +2.25 points in the initial 117 regions to −0.30 in the 28 added regions. Removing ACTA2 from controls alone changes none of the 2,435 RGB or vector rankings.');
  const change=L('Deux des 56 champs évaluables changent de signe selon la pondération. Dans 6_4, la zone C01 gagne 3 paires sur 4. Elle contribue pour +6,82 points à la moyenne par zone et +1,57 à la moyenne par paire. G03 perd 10 paires sur 28. Avec au moins deux centres par statut, C01 sort du calcul et le gain moyen du champ passe à −0,29 point sur 10 zones.','Two of the 56 evaluable fields change sign when weighting changes. In 6_4, region C01 gains 3 of 4 pairs. It contributes +6.82 points to the region mean and +1.57 to the pair mean. G03 loses 10 of 28 pairs. Requiring at least two centers per status excludes C01 and the field mean falls to −0.29 points across 10 regions.');
- return `<section class="pilotCheck"><div class="labIntro"><h2>${L('Avant le réencodage · analyse des 57 premiers champs','Before re-encoding · first 57 fields')}</h2><a href="${previous}">${L('Examiner les 80 champs','Explore all 80 fields')} ↗</a></div>
+ return `<section class="pilotCheck"><div class="labIntro"><h2>${L('Avant le réencodage · analyse des 57 premiers champs','Before re-encoding · first 57 fields')}</h2><a href="${previous}">${L('Examiner les 80 champs','Explore all 80 fields')} ↳</a></div>
   <div class="pilotColumns"><div><h3>${L('1 024 dimensions contre RVB','1,024 dimensions versus RGB')}</h3><p>${main}</p></div>
-  <div><h3>${L('Pourquoi la moyenne change','Why the average changes')}</h3><p>${change}</p><div class="row"><a href="${pick('6_4')}">6_4 ↗</a><a href="${pick('4_13')}">4_13 ↗</a><a href="${visible}">${L('Décomposer les écarts','Breakdown by region')} ↗</a></div></div></div>
+  <div><h3>${L('Pourquoi la moyenne change','Why the average changes')}</h3><p>${change}</p><div class="row"><a href="${pick('6_4')}">6_4 ↳</a><a href="${pick('4_13')}">4_13 ↳</a><a href="${visible}">${L('Décomposer les écarts','Breakdown by region')} ↳</a></div></div></div>
   <p class="hint">${L('Résultats descriptifs. Une inversion selon le poids donné aux zones ne suffit pas à établir une différence biologique. La comparaison commune après retrait attend les trois champs.','Descriptive findings. A sign change under different weights cannot establish a biological difference. The pooled post-removal comparison requires all three fields.')}</p></section>`
 }
 
 async function labPilot(){
- $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Réencodage sans ACTA2','Re-encoding without ACTA2')}</h2><a href="/Suivi_pilote_ACTA2.html${url('')}">${L('Suivi local','Local progress')} ↗</a></div>
+ $('labMain').innerHTML=`<div class="labIntro"><h2>${L('Réencodage sans ACTA2','Re-encoding without ACTA2')}</h2><a href="/Suivi_pilote_ACTA2.html${url('')}">${L('Suivi local','Local progress')} ↳</a></div>
  <p>${L('Trois champs entiers sélectionnés pour ce pilote exploratoire. Les modèles et les paires sont figés. On retire ACTA2 des entrées au moment de la prédiction, y compris les ARN non assignés. L’apprentissage initial conserve ACTA2.','Three whole fields selected for this exploratory pilot. Models and pairs are fixed. ACTA2 is removed at prediction time, including unassigned transcripts. Original training retains ACTA2.')}</p>
  <div class="labFields">${labSelect('pilotKey',field,{'*':L('Tous','All'),'6_11':'6_11','6_4':'6_4','1_12':'1_12'},'*')}
  <button id="pilotRefresh">${L('Actualiser','Refresh')}</button><a href="/Suivi_pilote_ACTA2.csv" download>↓ CSV</a></div>
@@ -2361,7 +2361,7 @@ async function labPilot(){
   const scoreText=data.every(r=>r.rgb&&r.vec)&&filter!=='*'?L(' · Écart avant retrait ',' · Difference before removal ')+format(data.reduce((s,r)=>s+Number(r.gain),0)/data.length,true)+' pt':'';
   $('pilotState').textContent='CosMx · '+nr+'/80   ·   '+data.filter(valid).length+'/'+data.length+L(' zones avec résultat après retrait',' regions with a post-removal result')+scoreText+(completed&&filter==='*'?L(' · Écart moyen avant puis après ',' · Mean difference before and after ')+['gain','gain_after'].map(k=>format(all.reduce((a,r)=>a+Number(r[k]),0)/all.length,true)+' pt').join(' → '):'');
   const heads=[field,L('Zone','Region'),L('Paires','Pairs'),L('RVB avant %','RGB before %'),L('1 024 D avant %','1,024 D before %'),L('Δ avant','Δ before'),L('RVB après %','RGB after %'),L('1 024 D après %','1,024 D after %'),L('Δ après','Δ after')];
-  $('pilotRows').innerHTML=`<table><thead><tr>${heads.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${data.map(r=>`<tr><td><a href="./${url(r.key,{pred:'ACTA2',gain:'points',region:r.zone,model:'RV',inputs:'controls_only'})}">${r.key} ↗</a></td><td>${r.zone}</td><td>${N(r.pairs)}</td>${['rgb','vec','gain','R_after','V_after','gain_after'].map(k=>`<td>${format(r[k],k.startsWith('gain'))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('pilotRows').innerHTML=`<table><thead><tr>${heads.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${data.map(r=>`<tr><td><a href="./${url(r.key,{pred:'ACTA2',gain:'points',region:r.zone,model:'RV',inputs:'controls_only'})}">${r.key} ↳</a></td><td>${r.zone}</td><td>${N(r.pairs)}</td>${['rgb','vec','gain','R_after','V_after','gain_after'].map(k=>`<td>${format(r[k],k.startsWith('gain'))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  }
  const safe=()=>render().catch(()=>{$('pilotState').textContent=L('Suivi indisponible.','Tracking unavailable.');$('pilotRows').replaceChildren()});
  $('pilotKey').onchange=()=>drawPilot(pilotRows);$('pilotRefresh').onclick=()=>refresh().then(safe);viewer.refresh=safe;
@@ -2417,7 +2417,7 @@ function amasCard(g,i){
   : `<span class="amasVue" data-fields="${g.fields.map(f=>f.k).join(',')}"></span>`;
  return `<a class="windowLink amasLink${ouvrable?'':' off'}"${ouvrable?` href="${u}"`:' aria-disabled="true"'}>
  ${vue}
- <b>${titre}${ouvrable?' <span aria-hidden="true">&#8599;</span>':''}</b>
+ <b>${titre}${ouvrable?' <span aria-hidden="true">&#8627;</span>':''}</b>
  <small>${N(g.cells)} ${L('cellules','cells')}<br>${arn?N(arn)+' '+L('transcrits','transcripts'):L('contours seuls','outlines only')}${ouvrable?'':` &middot; <em>${L('à venir','pending')}</em>`}</small></a>`
 }
 // Ce que le visualiseur doit savoir d'un amas avant d'y caler sa camera :
