@@ -176,7 +176,6 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 .ends{margin-top:clamp(40px,4.4vw,66px);padding-top:20px;border-top:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:10px 24px;font-size:.9rem}
 
-@media (max-width:1040px){#rubrics{display:none}#menu{display:inline-flex}}
 @media (max-width:860px){
   .shell{grid-template-columns:minmax(0,1fr)}
   #rail{display:none}

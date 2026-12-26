@@ -46,3 +46,19 @@
 .topbar.topbar #rubrics{flex-wrap:nowrap;flex:none;width:auto;
   margin-left:auto;margin-right:0}
 .topbar.topbar #tool span{font-size:.9rem;font-weight:500;color:inherit}
+
+/* ---------- écran étroit ---------- */
+/* La barre ne se repliait pas : ses rubriques poussaient la page à 578 px sur
+   l'étude et 701 px sur le champ de tissu, alors que la règle prévue vivait
+   dans style.css, où `#rubrics` perd contre `.topbar #rubrics`. Elle est donc
+   ici, dans la feuille de la barre, à la mesure où le rail cède au tiroir.
+   Là où la page porte un bouton de menu, les rubriques lui laissent la place ;
+   ailleurs il n'y a pas de tiroir, alors elles se resserrent et défilent
+   plutôt que de disparaître. */
+@media (max-width:860px){
+  .topbar.topbar:has(#menu) #rubrics{display:none}
+  .topbar.topbar #menu{display:inline-flex}
+  .topbar.topbar #rubrics{min-width:0;flex:0 1 auto;padding-left:14px;gap:16px;
+    overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .topbar.topbar #rubrics::-webkit-scrollbar{width:0;height:0}
+}
