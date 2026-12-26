@@ -297,7 +297,8 @@
   // que les lecteurs d'écran ignorent. La clé de la figure 1 est dans ce cas.
   var HORS = 'a,button,svg,code,kbd,h1,h2,h3,summary,script,style,select,option,' +
              '[aria-hidden="true"],' +
-             '.topbar,.gl,.scope,.phase-index,#people-strip,figcaption,.profile,.nw-trace,.lab,.k-player,.fighead,.step';
+             '.topbar,.gl,.scope,.phase-index,#people-strip,figcaption,.profile,.nw-trace,.lab,.k-player,.fighead,.step,' +
+             '.codesrc';  // un chemin de fichier n'est pas du vocabulaire
 
   function langue() {
     var l = document.documentElement.lang;
@@ -365,10 +366,27 @@
     bulle.style.top = Math.round(Math.max(marge, y)) + 'px';
   }
 
+  // Une cible d'infobulle : un terme du lexique, ou n'importe quel élément
+  // portant data-bulle. Les extraits de code s'en servent pour leur note.
+  function cible(n) {
+    return n && n.closest ? n.closest('span.gl,[data-bulle]') : null;
+  }
+
   function montrer(el) {
+    if (!bulle) creer();
+    if (el.dataset.bulle) {
+      bulle.textContent = '';
+      var seul = document.createElement('span');
+      seul.textContent = el.dataset.bulle;
+      bulle.appendChild(seul);
+      bulle.dataset.vu = '';
+      el.setAttribute('aria-describedby', 'gl-bulle');
+      vise = el;
+      placer(el);
+      return;
+    }
     var lex = LEX[langue()], e = lex.G[el.dataset.t];
     if (!e) return;
-    if (!bulle) creer();
     bulle.textContent = '';
     var titre = document.createElement('b'); titre.textContent = e.t;
     bulle.appendChild(titre);
@@ -403,18 +421,18 @@
 
   function brancher() {
     document.addEventListener('mouseover', function (e) {
-      var el = e.target.closest ? e.target.closest('span.gl') : null;
+      var el = cible(e.target);
       if (!el || el === vise) return;
       cacher();
       attente = setTimeout(function () { montrer(el); }, 110);
     });
     document.addEventListener('mouseout', function (e) {
-      var el = e.target.closest ? e.target.closest('span.gl') : null;
+      var el = cible(e.target);
       if (el && el === vise && !el.contains(e.relatedTarget)) cacher();
       else if (el) clearTimeout(attente);
     });
     document.addEventListener('focusin', function (e) {
-      var el = e.target.closest ? e.target.closest('span.gl') : null;
+      var el = cible(e.target);
       if (el) { cacher(); montrer(el); }
     });
     document.addEventListener('focusout', function (e) {

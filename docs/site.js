@@ -12,7 +12,109 @@
   const cite = s => s.replace(/\[(\d{1,2})\]/g,
     (m, n) => '<a class="cit" href="#references" aria-label="Reference ' + n + '">' + n + '</a>');
 
-  function block(b) {
+  // Coloration minimale, choisie par le langage que déclare l'extrait. Trois
+  // tons, tous déjà dans la palette : commentaire, chaîne, mot-clé. Aucune
+  // information n'est portée par la couleur seule — le code se lit en entier
+  // en noir et blanc, et un langage non reconnu reste sans couleur.
+  const PYTHON = new RegExp([
+    '(#[^\\n]*)',
+    '(\'\'\'[\\s\\S]*?\'\'\'|"""[\\s\\S]*?"""|\'(?:\\\\.|[^\'\\\\\\n])*\'|"(?:\\\\.|[^"\\\\\\n])*")',
+    '\\b(def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|import|'
+    + 'from|as|with|try|except|finally|raise|lambda|yield|assert|pass|break|continue|global|del)\\b'
+  ].join('|'), 'g');
+
+  function colorer(code, langage) {
+    const sortie = document.createDocumentFragment();
+    if (langage !== 'python') { sortie.appendChild(document.createTextNode(code)); return sortie; }
+    let fin = 0, m;
+    PYTHON.lastIndex = 0;
+    while ((m = PYTHON.exec(code))) {
+      if (m.index > fin) sortie.appendChild(document.createTextNode(code.slice(fin, m.index)));
+      const s = document.createElement('span');
+      s.className = m[1] ? 'c-com' : m[2] ? 'c-str' : 'c-kw';
+      s.textContent = m[0];
+      sortie.appendChild(s);
+      fin = m.index + m[0].length;
+    }
+    if (fin < code.length) sortie.appendChild(document.createTextNode(code.slice(fin)));
+    return sortie;
+  }
+
+  const DESSINS = {
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5M12 7.6h.01"/>',
+    copie: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5.2A2 2 0 0 1 7 3h9"/>',
+    fait: '<path d="m5 12.5 4.5 4.5L19 7"/>'
+  };
+
+  function bouton(classe, dessin, etiquette) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = classe;
+    b.setAttribute('aria-label', etiquette);
+    b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+      + DESSINS[dessin] + '</svg>';
+    return b;
+  }
+
+  // Un extrait de code, découpé dans sa source par tools/extraits.py. Le site ne
+  // le retape jamais : il affiche le fichier et les lignes d'où il vient. La
+  // note explicative tient dans l'infobulle du lexique, la même pour la page.
+  function extrait(id, t) {
+    const e = (window.EXTRAITS || {})[id];
+    if (!e) return null;
+    const box = document.createElement('div');
+    box.className = 'code';
+
+    const barre = document.createElement('div');
+    barre.className = 'codebar';
+    const info = bouton('codeinfo', 'info', t.aPropos);
+    info.dataset.bulle = e.note[t.lang] || e.note.fr;
+    const copy = bouton('copy', 'copie', t.copier);
+    copy.addEventListener('click', () => {
+      const confirme = () => {
+        const svg = copy.firstChild;
+        copy.classList.add('fait');
+        svg.innerHTML = DESSINS.fait;
+        copy.setAttribute('aria-label', t.copie);
+        setTimeout(() => {
+          copy.classList.remove('fait');
+          svg.innerHTML = DESSINS.copie;
+          copy.setAttribute('aria-label', t.copier);
+        }, 1600);
+      };
+      // Le presse-papiers moderne est refusé hors contexte sûr et quand la page
+      // n'a pas le focus. Le secours fonctionne partout, y compris en file://.
+      const secours = () => {
+        const z = document.createElement('textarea');
+        z.value = e.code;
+        z.setAttribute('readonly', '');
+        z.style.cssText = 'position:fixed;top:0;left:-9999px';
+        document.body.appendChild(z);
+        z.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        z.remove();
+        if (ok) confirme();
+      };
+      if (!navigator.clipboard) return secours();
+      navigator.clipboard.writeText(e.code).then(confirme, secours);
+    });
+    barre.append(info, copy);
+
+    const pre = document.createElement('pre');
+    const c = document.createElement('code');
+    c.appendChild(colorer(e.code, e.langage));
+    pre.appendChild(c);
+
+    const src = document.createElement('p');
+    src.className = 'codesrc';
+    src.textContent = e.fichier + ':' + e.de + (e.a > e.de ? '-' + e.a : '');
+
+    box.append(barre, pre, src);
+    return box;
+  }
+
+  function block(b, t) {
     const out = [];
     if (b.p)    { const p = document.createElement('p'); p.innerHTML = cite(b.p); out.push(p); }
     if (b.note) { const p = document.createElement('p'); p.className = 'note'; p.innerHTML = b.note; out.push(p); }
@@ -51,8 +153,9 @@
         const d = document.createElement('div'); d.innerHTML = line; e.appendChild(d);
       }
       f.appendChild(e);
+      let dl = null;
       if (b.eq.where) {
-        const dl = document.createElement('dl');
+        dl = document.createElement('dl');
         for (const [sym, def] of b.eq.where) {
           const dt = document.createElement('dt'); dt.innerHTML = sym;
           const dd = document.createElement('dd'); dd.textContent = def;
@@ -60,7 +163,54 @@
         }
         f.appendChild(dl);
       }
+      // La formule et son code sont deux vues du même objet : on passe de l'une
+      // à l'autre, sans empiler, pour que la place du bloc ne bouge pas.
+      const code = b.eq.code ? extrait(b.eq.code, t) : null;
+      if (code) {
+        const sw = document.createElement('div');
+        sw.className = 'eqswitch';
+        const bf = document.createElement('button'), bc = document.createElement('button');
+        bf.type = bc.type = 'button';
+        bf.textContent = t.motFormule;
+        bc.textContent = t.motCode;
+        bf.setAttribute('aria-label', t.voirFormule);
+        bc.setAttribute('aria-label', t.voirCode);
+        const montre = versLeCode => {
+          code.hidden = !versLeCode;
+          e.hidden = versLeCode;
+          if (dl) dl.hidden = versLeCode;
+          bf.setAttribute('aria-pressed', String(!versLeCode));
+          bc.setAttribute('aria-pressed', String(versLeCode));
+        };
+        bf.addEventListener('click', () => montre(false));
+        bc.addEventListener('click', () => montre(true));
+        sw.append(bf, bc);
+        f.append(sw, code);
+        montre(false);
+      }
       out.push(f);
+    }
+    // Sous un chiffre publié, le script qui le recalcule depuis la table publique.
+    if (b.repro) {
+      const code = extrait(b.repro, t);
+      if (code) {
+        const w = document.createElement('div');
+        w.className = 'repro';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'reprobtn';
+        btn.textContent = t.reproduire;
+        btn.setAttribute('aria-expanded', 'false');
+        code.hidden = true;
+        btn.addEventListener('click', () => {
+          const ouvre = code.hidden;
+          code.hidden = !ouvre;
+          btn.setAttribute('aria-expanded', String(ouvre));
+          btn.textContent = ouvre ? t.masquer : t.reproduire;
+        });
+        w.append(btn, code);
+        out.push(w);
+      }
     }
     if (b.table) {
       const w = document.createElement('div'); w.className = 'tablewrap';
@@ -116,7 +266,7 @@
       const s = document.getElementById(key);
       s.querySelector('h2').textContent = t.h[key];
       const body = s.querySelector('.body'); body.textContent = '';
-      for (const b of t[key]) for (const node of block(b)) body.appendChild(node);
+      for (const b of t[key]) for (const node of block(b, t)) body.appendChild(node);
     }
 
     const rub = one('#rubrics'), tool = one('#tool');

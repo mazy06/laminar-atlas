@@ -8,6 +8,7 @@ ni content.js, ni les données CosMx. Ce script couvre ce qui manque :
 - la présence des fichiers que chaque champ, amas et page réclame ;
 - l'absence d'adresse locale dans ce qui est publié ;
 - les articles expliqués (docs/articles), ancres et parité des langues ;
+- les extraits de code publiés, redécoupés dans leurs sources ;
 - le poids du site, tant que GitHub Pages l'héberge (voir HEBERGEMENT).
 
 Il lit les fichiers et n'en écrit aucun. Toutes les erreurs sont listées avant
@@ -167,6 +168,52 @@ def controle_articles():
     print(f'Articles : {len(ids["fr"])} ancres identiques en fr et en.')
 
 
+def controle_extraits():
+    """Un extrait publié doit encore correspondre à sa source, mot pour mot.
+
+    Le découpage est refait ici depuis les fichiers d'origine. Si une source a
+    bougé sans que docs/extraits.js soit régénéré, le site montrerait du code que
+    le dépôt ne contient plus : c'est une erreur, pas un avertissement.
+    """
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import extraits as generateur
+
+    publie = (SITE / 'extraits.js').read_text(encoding='utf-8')
+    conforme = publie == generateur.rendre(generateur.construire())
+    exige(conforme,
+          'docs/extraits.js a dérivé de ses sources : relancer python3 tools/extraits.py --ecrire')
+    attendus = json.loads(publie[publie.index('{'):publie.rstrip().rstrip(';').rindex('}') + 1])
+
+    textes = langues()
+    for code, texte in textes.items():
+        cites = set(re.findall(r"\b(?:code|repro): ?'([^']+)'", texte))
+        manquants = cites - set(attendus)
+        exige(not manquants, f'content.js ({code}) : extrait(s) inconnu(s) {sorted(manquants)}')
+    appels = {code: sorted(re.findall(r"\b(?:code|repro): ?'([^']+)'", texte))
+              for code, texte in textes.items()}
+    exige(appels['fr'] == appels['en'],
+          f'content.js : extraits différents entre fr et en {set(appels["fr"]) ^ set(appels["en"])}')
+
+    # Le script reproductible annonce son propre résultat. Ce résultat est
+    # recalculé ici depuis la table publiée : il ne peut pas mentir.
+    script = (ROOT / 'tools/reproduire/auc_regionale.py').read_text(encoding='utf-8')
+    with (ROOT / 'results/regions.csv').open(encoding='utf-8', newline='') as f:
+        lignes = list(csv.DictReader(f))
+    deltas = [float(r['delta_auc']) for r in lignes]
+    avant = mean(float(r['auc_baseline']) for r in lignes)
+    apres = mean(float(r['auc_with_color']) for r in lignes)
+    mieux, pires = sum(d > 0 for d in deltas), sum(d < 0 for d in deltas)
+    sortie = [f'# AUC régionale moyenne : {avant:.3f} -> {apres:.3f}  (gain {apres - avant:.3f})',
+              f'# Classement : {mieux} régions meilleures sur {len(deltas)}, '
+              f'{pires} moins bonnes, {len(deltas) - mieux - pires} inchangées']
+    for ligne in sortie:
+        exige(ligne in script,
+              f'tools/reproduire/auc_regionale.py : sortie annoncée fausse, attendu « {ligne} »')
+    etat = 'conformes à leur source' if conforme else 'DÉRIVÉS de leur source'
+    print(f'Extraits : {len(attendus)} {etat}, '
+          f'{len(appels["fr"])} appelés dans les deux langues.')
+
+
 def controle_poids():
     tailles = {f: f.stat().st_size for f in SITE.rglob('*') if f.is_file()}
     total = sum(tailles.values())
@@ -182,7 +229,8 @@ def controle_poids():
 
 
 if __name__ == '__main__':
-    for controle in (controle_texte, controle_donnees, controle_pages, controle_articles, controle_poids):
+    for controle in (controle_texte, controle_donnees, controle_pages, controle_articles,
+                     controle_extraits, controle_poids):
         controle()
     if erreurs:
         print(f'\n{len(erreurs)} erreur(s) :', *erreurs[:40], sep='\n  ')

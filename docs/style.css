@@ -144,7 +144,49 @@ figcaption::before{content:"Figure " counter(fig) ". ";color:var(--ink);font-wei
   gap:5px 14px;font:400 .85rem/1.55 var(--sans);color:var(--muted)}
 .eq dt{font-family:var(--serif);color:var(--ink);white-space:nowrap}
 .eq dd{margin:0}
+/* ---------- code : même composition que les formules ---------- */
+/* Ni cadre ni fond, comme la formule qu'il traduit. Le bloc est centré sous
+   elle, à la largeur de son plus long passage ; le texte, lui, reste aligné à
+   gauche, sans quoi l'indentation ne voudrait plus rien dire.
+   La couleur ne distingue que trois choses, et n'est jamais le seul indice :
+   un commentaire commence par #, une chaîne par un guillemet. */
+.eqswitch{display:flex;gap:16px;justify-content:center;margin-top:.8em}
+.eqswitch button,.reprobtn{appearance:none;background:none;border:0;padding:0;
+  cursor:pointer;font:600 .66rem/1 var(--sans);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted)}
+.eqswitch button[aria-pressed="true"]{color:var(--ink)}
+.eqswitch button[aria-pressed="true"]::before{content:"";display:inline-block;width:14px;
+  height:1px;background:var(--accent);vertical-align:.3em;margin-right:7px}
+.eqswitch button:hover,.reprobtn:hover{color:var(--ink)}
+.eqswitch button:focus-visible,.reprobtn:focus-visible,.codebar button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.reprobtn{color:var(--accent)}
+
+.eq dl[hidden],.eq .expr[hidden],.code[hidden]{display:none}
+.code{position:relative;width:fit-content;max-width:100%;margin:1.1em auto 0;
+  padding:2px 58px 0 16px;border-left:1px solid var(--line)}
+.code pre{margin:0;padding-bottom:5px;overflow-x:auto;overscroll-behavior-x:contain}
+.code code{font:400 .78rem/1.8 var(--mono);color:var(--ink);white-space:pre}
+.c-com{color:var(--muted)}
+.c-str{color:var(--warm)}
+.c-kw{color:var(--accent)}
+
+/* Les deux commandes se tiennent à droite, hors du texte : l'explication au
+   survol et au clavier, la copie d'un geste. */
+.codebar{position:absolute;top:0;right:0;display:flex;gap:2px}
+.codebar button{appearance:none;background:none;border:0;padding:5px;cursor:pointer;
+  color:var(--muted);line-height:0}
+.codebar button:hover{color:var(--ink)}
+.codebar .codeinfo{cursor:help}
+.codebar .copy.fait{color:var(--accent)}
+.codebar .icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.codesrc{margin:.7em 0 0;font:400 .72rem/1.5 var(--mono);color:var(--muted);
+  word-break:break-all}
+.repro{margin-top:1.2em}
+
 @media (max-width:620px){.eq .expr{padding:0 2.2em;text-align:left}
+  .eqswitch{justify-content:flex-start}
   .eq dl{padding-left:0}
   /* Le filet reste : c'est lui qui identifie le passage. */
   .statement{padding-left:14px}}
