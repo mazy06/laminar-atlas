@@ -293,7 +293,10 @@
 
   // Un terme n'est pas marque dans un lien, un bouton, un titre, du code
   // ni dans la barre du haut : il y serait soit deja cliquable, soit decoratif.
+  // [aria-hidden] : un terme y deviendrait un arrêt de tabulation dans une zone
+  // que les lecteurs d'écran ignorent. La clé de la figure 1 est dans ce cas.
   var HORS = 'a,button,svg,code,kbd,h1,h2,h3,summary,script,style,select,option,' +
+             '[aria-hidden="true"],' +
              '.topbar,.gl,.scope,.phase-index,#people-strip,figcaption,.profile,.nw-trace,.lab,.k-player,.fighead,.step';
 
   function langue() {
