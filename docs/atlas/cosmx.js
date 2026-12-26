@@ -138,6 +138,10 @@ window.CosMxPaquet = (function () {
     });
 
     const cellules = { n: x.length, size: null, x, y, c, t, lk, li, r: 5, p };
+    // La segmentation ne rend pas toujours une surface : sous trois points, le
+    // contour est incomplet, comme le dit déjà le détail d'une cellule. Le pied
+    // de page les compte, plutôt que d'annoncer des contours tous mesurés.
+    const incomplets = p.reduce((s, poly) => s + (poly.length < 6 ? 1 : 0), 0);
     const spanX = Math.max(...xs) - x0 + W, spanY = y1 - Math.min(...ys) + H;
     // Le masque compte 256 cases de large et la grille de tuiles 16 × 18 :
     // à 8 µm elles couvrent 2048 × 2304 µm, l'emprise d'une fenêtre Xenium.
@@ -237,7 +241,14 @@ window.CosMxPaquet = (function () {
           labGauche: langue === 'en' ? 'estimated cell types' : 'types cellulaires estimés',
           labDroite: langue === 'en' ? 'embedding field' : "champ d'embeddings",
           nbTerritoires: String(lk.length),
-          empreintes: langue === 'en' ? 'measured outlines' : 'contours mesurés'
+          empreintes: (langue === 'en' ? 'measured outlines' : 'contours mesurés')
+            + (incomplets
+               ? (langue === 'en'
+                  ? ' · ' + nb.format(incomplets)
+                    + (incomplets > 1 ? ' incomplete' : ' incomplete')
+                  : ' · ' + nb.format(incomplets)
+                    + (incomplets > 1 ? ' incomplets' : ' incomplet'))
+               : '')
         }
       }
     };
