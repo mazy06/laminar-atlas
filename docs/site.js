@@ -220,8 +220,8 @@
       const head = b.table.head.map(h => '<th scope="col">' + h + '</th>').join('');
       const rows = b.table.rows.map(r =>
         '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
-      w.innerHTML = '<table><caption></caption><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
-      w.querySelector('caption').textContent = b.table.caption;
+      w.innerHTML = '<p class="cap"></p><div class="tscroll"><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      w.querySelector('.cap').textContent = b.table.caption;
       out.push(w);
     }
     if (b.refs) {

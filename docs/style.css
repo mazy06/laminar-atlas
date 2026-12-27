@@ -110,6 +110,12 @@ section>h2::before{content:counter(sec) ". ";color:var(--muted)}
 section h3{font-size:1.1rem;margin:1.8em 0 .5em;counter-increment:sub;letter-spacing:-.01em}
 section h3::before{content:counter(sec) "." counter(sub) ". ";color:var(--muted);font-weight:500}
 main p+p,main p+ul,main p+ol,ul+p,ol+p{margin-top:1em}
+/* Un bloc suivi de texte respire autant qu'avant lui. Sans cette regle, seul
+   « p + p » porte une marge : un paragraphe placé après une table, une figure
+   ou un bloc de code se collait à son bord. */
+.tablewrap+p,.tablewrap+ul,.tablewrap+ol,
+figure+p,figure+ul,figure+ol,
+.code+p,.code+ul,.code+ol{margin-top:var(--fgap)}
 main ul,main ol{padding-left:1.3em}
 main li+li{margin-top:.35em}
 b,strong{color:var(--ink);font-weight:650}
@@ -191,12 +197,13 @@ figcaption::before{content:"Figure " counter(fig) ". ";color:var(--ink);font-wei
   /* Le filet reste : c'est lui qui identifie le passage. */
   .statement{padding-left:14px}}
 
-.tablewrap{margin-top:var(--fgap);overflow-x:auto;counter-increment:tab}
+.tablewrap{margin-top:var(--fgap);counter-increment:tab}
+.tscroll{overflow-x:auto;overscroll-behavior-x:contain}
 table{border-collapse:collapse;width:100%;font:400 .92rem/1.5 var(--sans)}
-caption{caption-side:top;text-align:left;font:400 .87rem/1.55 var(--sans);color:var(--muted);
-  padding-bottom:10px}
-caption::before{content:"Tableau " counter(tab) ". ";color:var(--ink);font-weight:650}
-:root[lang=en] caption::before{content:"Table " counter(tab) ". "}
+.cap{text-align:left;font:400 .87rem/1.55 var(--sans);color:var(--muted);
+  margin:0 0 10px;max-width:var(--read)}
+.cap::before{content:"Tableau " counter(tab) ". ";color:var(--ink);font-weight:650}
+:root[lang=en] .cap::before{content:"Table " counter(tab) ". "}
 th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
 thead th{font:600 .68rem/1.5 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
   border-bottom:1px solid var(--ink)}

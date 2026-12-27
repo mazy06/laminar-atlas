@@ -37,7 +37,7 @@ window.CONTENT = {
     meta:[['Statut',"Phase 3 · voisinages encodés, aucun score à ce jour"],
           ['Cohortes','13 tumeurs CosMx · antécédent sur 5 fenêtres Xenium'],
           ['Voisinages','20 µm, définis par centres'],
-          ['Révision','26 décembre 2026']],
+          ['Révision','27 décembre 2026']],
     abstractTitle:'Résumé',
     abstract:[
       "Laminar représente chaque transcrit dans le contexte des molécules qui l'entourent. Nous éprouvons ce que ce contexte spatial ajoute au-delà du mélange local de types cellulaires, sur deux tâches mesurables puis sur une troisième encore ouverte.",
@@ -108,7 +108,23 @@ window.CONTENT = {
       {p:"Pendant l’apprentissage, chaque patient porte le même poids total, réparti entre ses cellules. Les prélèvements d’un même patient ne sont jamais séparés : U6-a_1 avec U6-a_2, de même pour T4 et U4. Une classe unique à l’apprentissage, des comptages tous nuls, une non-convergence ou une prédiction invalide suspendent la comparaison concernée au lieu de produire un chiffre."},
       {p:"Les 13 retraits, un patient à la fois, relancent chacun la validation imbriquée complète sur les autres. L’étendue des 13 moyennes mesure la sensibilité à chaque retrait : c’est un diagnostic de stabilité, non un intervalle de confiance, les plis n’étant pas indépendants [6]. Si l’intervalle à 95 % contient zéro, le sens du gain est qualifié d’incertain."},
       {statement:{k:'limite',t:'Ce que ces formules ne disent pas',p:"Un gain de Brier n’est pas une proportion de cellules corrigées, et aucune de ces quantités n’est mesurée à ce jour : les voisinages sont encodés, mais la phase statistique n’a produit aucun score. Les valeurs de pénalité n’ont été retenues sur aucun patient."}},
-      {p:"Le protocole complet, les sources de données et les contrôles figurent dans les méthodes détaillées [5]. Le suivi de l'encodage est accessible depuis la barre du haut."}
+      {p:"Le protocole complet, les sources de données et les contrôles figurent dans les méthodes détaillées [5]. Le suivi de l'encodage est accessible depuis la barre du haut."},
+      {h3:'Coût des traitements',id:'m-traitements'},
+      {p:"Chaque étape a laissé un journal, et le relevé ci-dessous en est dérivé plutôt que recopié : <code>tools/traitements.py</code> lit ces journaux et écrit <code>results/traitements.csv</code>, que le contrôle du site compare ensuite au texte publié. Deux durées y sont distinguées, parce qu’elles ne disent pas la même chose — le temps écoulé, que le calendrier a vu, et le temps de travail, pauses de plus de dix minutes déduites. L’ensemble représente 67,7 heures de calcul effectif à ce jour."},
+      {table:{caption:"Le coût mesuré de la phase IDO1 : le temps que chaque étape a pris, la machine qu’elle a mobilisée, et ce qui en est sorti.",
+        head:['Étape','Écoulé','Travail','Processus','Mémoire','Volume traité'],
+        rows:[
+          ['Plan','10 s','10 s','1','—','71 206 voisinages'],
+          ['Préparation','21,6 min','21,6 min','1','—','297 711 994 ARN'],
+          ['Encodage','71,28 h','<b>62,57 h</b>','5','8,71 Gio','71 206 voisinages'],
+          ['Optimisation','13,7 min','13,7 min','3 à 7','7,19 Gio','gain ×2,36'],
+          ['Comparaison abandonnée','1,30 h','1,30 h','1','—','<b>rien</b>'],
+          ['Plis','3,22 h','3,22 h','2','2,64 Gio','96 min par lot']
+        ]}},
+      {p:"La colonne de mémoire ne se lit pas partout de la même façon, et les tirets ne sont pas des zéros. L’encodage et les essais de parallélisme consignent leur pic, c’est donc un pic. Les plis n’en consignent aucun : la valeur est le plus haut relevé pris sur les processus vivants au fil des régénérations de la table, et non une pointe que le calcul aurait lui-même enregistrée. Le plan, la préparation et la comparaison abandonnée n’ont rien relevé du tout, et rien n’est inventé à leur place. Les 297 711 994 ARN de la préparation se répartissent sur 291 champs."},
+      {p:"L’encodage a été interrompu 31 fois. Entre son premier et son dernier horodatage il y a 71,28 heures, mais la machine n’a calculé que 62,57 : ne publier que le temps écoulé gonflerait son coût d’un tiers."},
+      {p:"Le gain apporté par les processus supplémentaires sature. À cinq processus il vaut ×2,32, à six ×2,36, à sept il redescend à ×2,33, tandis que le pic de mémoire passe de 5,67 à 7,19 Gio. Au-delà de cinq, un cœur de plus ne paie plus, et c’est ce relevé qui a fixé à deux le nombre de processus des plis. Les résultats sont identiques quel que soit ce nombre, ce que chaque essai vérifie."},
+      {p:"L’heure et demie de la comparaison abandonnée figure ici avec sa quantité produite à zéro : elle a été lancée puis arrêtée le 26 décembre 2026, lorsque la mesure du coût réel a montré que la grille d’origine demandait des mois. Deux sondes du même jour n’y figurent pas, leur durée n’existant que dans la prose de l’amendement, sans relevé qui permettrait de la vérifier."}
     ],
     resultats:[
       {p:"Chaque phase porte son statut réel. Deux sont mesurées, une est en préparation, une reste une hypothèse."},
@@ -172,7 +188,7 @@ window.CONTENT = {
     meta:[['Status','Phase 3 · neighbourhoods encoded, no score to date'],
           ['Cohorts','13 CosMx tumours · antecedent on 5 Xenium windows'],
           ['Neighbourhoods','20 µm, defined by centres'],
-          ['Revised','26 December 2026']],
+          ['Revised','27 December 2026']],
     abstractTitle:'Abstract',
     abstract:[
       'Laminar represents each transcript in the context of the molecules around it. We test what that spatial context adds beyond the local mix of cell types, on two measurable tasks and then on a third that remains open.',
@@ -243,7 +259,23 @@ window.CONTENT = {
       {p:'During training each patient carries the same total weight, shared among its cells. Samples from one patient are never split apart: U6-a_1 with U6-a_2, likewise for T4 and U4. A single class in training, counts all zero, a failure to converge or an invalid prediction suspend the comparison concerned instead of producing a figure.'},
       {p:'The 13 withdrawals, one patient at a time, each re-run the full nested validation on the others. The spread of those 13 means measures the sensitivity to each withdrawal: it is a diagnostic of stability, not a confidence interval, since the folds are not independent [6]. If the 95% interval contains zero, the direction of the gain is called uncertain.'},
       {statement:{k:'limite',t:'What these formulas do not say',p:'A Brier gain is not a proportion of cells put right, and none of these quantities is measured to date: the neighbourhoods are encoded, but the statistical phase has produced no score. No penalty value has been chosen on any patient.'}},
-      {p:'The full protocol, data sources and controls are in the detailed methods [5]. The encoding monitor is reachable from the top bar.'}
+      {p:'The full protocol, data sources and controls are in the detailed methods [5]. The encoding monitor is reachable from the top bar.'},
+      {h3:'Cost of the processing runs',id:'m-traitements'},
+      {p:'Every step left a log, and the table below is derived from those logs rather than copied out of them: <code>tools/traitements.py</code> reads them and writes <code>results/traitements.csv</code>, which the site check then compares against the published text. Two durations are kept apart, because they do not say the same thing — elapsed time, which the calendar saw, and working time, with pauses longer than ten minutes deducted. Together they come to 67.7 hours of actual computation to date.'},
+      {table:{caption:'The measured cost of the IDO1 phase: the time each step took, the machine it called on, and what came out of it.',
+        head:['Step','Elapsed','Working','Processes','Memory','Volume processed'],
+        rows:[
+          ['Plan','10 s','10 s','1','—','71,206 neighbourhoods'],
+          ['Preparation','21.6 min','21.6 min','1','—','297,711,994 RNA'],
+          ['Encoding','71.28 h','<b>62.57 h</b>','5','8.71 GiB','71,206 neighbourhoods'],
+          ['Optimisation','13.7 min','13.7 min','3 to 7','7.19 GiB','gain ×2.36'],
+          ['Comparison abandoned','1.30 h','1.30 h','1','—','<b>nothing</b>'],
+          ['Folds','3.22 h','3.22 h','2','2.64 GiB','96 min per batch']
+        ]}},
+      {p:'The memory column does not read the same way throughout, and the dashes are not zeros. Encoding and the parallelism trials record their peak, so a peak is what is shown. The folds record none: the value is the highest reading taken off the live processes across regenerations of the table, rather than a peak the computation recorded itself. The plan, the preparation and the abandoned comparison recorded nothing at all, and nothing is invented in their place. The 297,711,994 RNA of the preparation are spread across 291 fields.'},
+      {p:'Encoding was interrupted 31 times. Between its first and its last timestamp lie 71.28 hours, but the machine computed for only 62.57: publishing the elapsed time alone would inflate its cost by a third.'},
+      {p:'The gain from extra processes saturates. At five processes it is ×2.32, at six ×2.36, at seven it falls back to ×2.33, while peak memory rises from 5.67 to 7.19 GiB. Past five, one more core no longer pays, and it is this reading that set the folds at two processes. The results are identical whatever that number, which every trial checks.'},
+      {p:'The hour and a half of the abandoned comparison appears here with its output at zero: it was launched and then stopped on 26 December 2026, when the measurement of the real cost showed that the original grid would take months. Two probes from the same day are absent, their duration existing only in the prose of the amendment, with no reading that would let it be checked.'}
     ],
     resultats:[
       {p:'Each phase carries its real status. Two are measured, one is in preparation, one remains a hypothesis.'},

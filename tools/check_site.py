@@ -267,10 +267,73 @@ def controle_poids():
           f'plafond {limite["plafond"] / 1e6:.0f} ({limite["nom"]}).')
 
 
+def controle_traitements():
+    """Le coût publié ne doit pas dévier de results/traitements.csv.
+
+    La table est produite par tools/traitements.py depuis les journaux des
+    traitements. Les chiffres sont comparés sur le texte normalisé des deux
+    langues, où « 62,57 » et « 62.57 » sont la même valeur : une dérive dans
+    une seule langue est donc une erreur comme une autre.
+    """
+    chemin = ROOT / 'results/traitements.csv'
+    if not chemin.is_file():
+        exige(False, 'results/traitements.csv manquant : lancer tools/traitements.py')
+        return
+    with chemin.open(encoding='utf-8', newline='') as f:
+        etapes = {r['etape']: r for r in csv.DictReader(f)}
+    textes = langues()
+
+    def publie(valeur, quoi):
+        for code, texte in textes.items():
+            exige(valeur in texte,
+                  f'content.js ({code}) : {quoi} = {valeur} attendu d\'après traitements.csv')
+
+    attendus = []
+    enc = etapes.get('encodage')
+    if enc:
+        attendus += [(enc['ecoule_h'], 'encodage, temps écoulé'),
+                     (enc['travail_h'], 'encodage, temps de travail'),
+                     (enc['pic_gio'], 'encodage, pic de mémoire'),
+                     (enc['quantite'], 'encodage, voisinages')]
+    else:
+        exige(False, 'traitements.csv : étape « encodage » absente')
+
+    prep = etapes.get('préparation')
+    if prep:
+        attendus += [(prep['quantite'], 'préparation, ARN vérifiés'),
+                     (f"{float(prep['travail_s']) / 60:.1f}", 'préparation, minutes')]
+
+    arret = etapes.get('comparaison principale abandonnée')
+    if arret:
+        attendus.append((arret['travail_h'], 'comparaison abandonnée, durée'))
+
+    plis = etapes.get('plis de la comparaison principale')
+    if plis:
+        attendus += [(plis['travail_h'], 'plis, durée'),
+                     (plis['quantite'], 'plis, minutes par lot')]
+        if plis['pic_gio']:
+            attendus.append((plis['pic_gio'], 'plis, mémoire relevée'))
+
+    optim = [r for n, r in etapes.items() if n.startswith('optimisation')]
+    if optim:
+        total = sum(float(r['travail_s']) for r in optim) / 60
+        attendus += [(f'{total:.1f}', 'optimisation, minutes'),
+                     (f"{max(float(r['quantite']) for r in optim):.2f}",
+                      'optimisation, gain au mieux')]
+
+    travail = sum(float(r['travail_s']) for r in etapes.values()) / 3600
+    attendus.append((f'{travail:.1f}', 'coût total des traitements'))
+
+    for valeur, quoi in attendus:
+        publie(valeur, quoi)
+    print(f'Traitements : {len(etapes)} étapes, {travail:.1f} h de travail, '
+          f'{len(attendus)} chiffres comparés à results/traitements.csv.')
+
+
 if __name__ == '__main__':
     for controle in (controle_texte, controle_donnees, controle_pages, controle_articles,
                      controle_clair,
-                     controle_extraits, controle_poids):
+                     controle_extraits, controle_traitements, controle_poids):
         controle()
     if erreurs:
         print(f'\n{len(erreurs)} erreur(s) :', *erreurs[:40], sep='\n  ')

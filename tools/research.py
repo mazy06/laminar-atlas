@@ -16,7 +16,12 @@ FILE = ROOT / 'docs/data/research.bin'
 
 
 def build():
-    files = {f.stem: f.read_text(encoding='utf-8') for f in sorted((ROOT/'results').glob('*.csv'))}
+    # L'edition archivee emporte les tables de preuve de l'etude, pas le releve de
+    # cout des traitements, qui decrit l'execution de la phase IDO1 et non ce que
+    # l'etude demontre. results/traitements.csv est donc ecarte : l'archive est
+    # gelee et ne change que pour corriger une erreur.
+    files = {f.stem: f.read_text(encoding='utf-8')
+             for f in sorted((ROOT/'results').glob('*.csv')) if f.stem != 'traitements'}
     # These exports contain only numbers, region identifiers and controlled codes.
     for text in files.values():
         assert '"' not in text and '<' not in text
